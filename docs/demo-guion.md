@@ -22,7 +22,7 @@ Reglas del guion:
 
 ## Escena 2 · Cobro LIVE: hueco de evidencia (1:15 a 2:00)
 
-**No grabar hasta que Ulises haga el cobro real de $0.01** con su OK y sus cuentas (ver `docs/live-runbook.md`, cuando se mezcle). Si no hay cobro LIVE verificado el día de grabar, **corta esta escena** y di en la escena 1 que LIVE sigue pendiente. No la rellenes con DEMO.
+**No grabar hasta que Ulises haga el cobro real de $0.01** con su OK y sus cuentas (ver `docs/live-runbook.md`). Si no hay cobro LIVE verificado el día de grabar, **corta esta escena** y di en la escena 1 que LIVE sigue pendiente. No la rellenes con DEMO.
 
 | Tiempo | En pantalla | Voz | Texto en pantalla |
 |---|---|---|---|
@@ -32,7 +32,7 @@ Reglas del guion:
 
 ## Escena 3 · Un agente crea el cobro desde Claude Code (2:00 a 2:45)
 
-Usa [`payvro-mcp`](https://github.com/GNOSIXSI/payvro-mcp). Grábala en **DEMO** salvo que ya exista una corrida LIVE medida (ver `docs/mcp-live.md`, cuando se mezcle). En DEMO el servidor responde `DEMO_ONLY`: dilo.
+Usa [`payvro-mcp`](https://github.com/GNOSIXSI/payvro-mcp). Grábala en **DEMO** salvo que ya exista una corrida LIVE medida (ver `docs/mcp-live.md`). En DEMO el servidor responde `DEMO_ONLY`: dilo.
 
 | Tiempo | En pantalla | Voz | Texto en pantalla |
 |---|---|---|---|

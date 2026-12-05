@@ -37,7 +37,7 @@ PAYVRO OS es código disponible (fair-code): una instalación para un negocio, c
 ```mermaid
 flowchart LR
   C[Cliente paga con CoDi] --> P[pey]
-  P -. "webhook: el timbre" .-> V
+  P -. "webhook: diseñado, aún no implementado" .-> V
   S[Barrido cada minuto] --> V
   Q[Sondeo mientras alguien mira el cobro] --> V
   V["Convex: GET autenticado a pey (la verdad)"] --> R{¿Monto, cuenta y método coinciden?}
@@ -45,7 +45,7 @@ flowchart LR
   R -- no --> E[En revisión, nunca se libera solo]
 ```
 
-El webhook no prueba nada: solo avisa que hay que preguntar. Si se pierde, el sondeo o el barrido llegan al mismo GET.
+El diseño trata al webhook como timbre: avisa que hay que preguntar y no prueba nada. **Esa ruta todavía no está implementada en este repositorio**; hoy la detección usa solo el sondeo y el barrido, que llegan al mismo GET.
 
 **Qué está medido y qué falta.**
 
@@ -56,6 +56,7 @@ El webhook no prueba nada: solo avisa que hay que preguntar. Si se pierde, el so
 | Conexión LIVE por QR CoDi | Verificada con una lectura a pey; no con un cobro |
 | **Cobro LIVE de $0.01 verificado y liberado** | **Pendiente.** Lo corre el fundador; no hay evidencia todavía |
 | MCP contra pey real | Pendiente. Probado con stubs y en DEMO (Claude Code, Codex CLI y Cursor CLI en Linux) |
+| Webhook de pey | Diseñado en `ARCHITECTURE.md`, no implementado: no hay ruta HTTP en `convex/` |
 | MCP en Windows | No soportado: fallan 2 tests |
 | PAYVRO Cloud | Hoja de ruta. No existe como producto |
 
@@ -110,7 +111,7 @@ Un solo motor, cuatro pasos:
 | 3 | **Pago verificado** | PAYVRO consulta a pey con tu llave y compara monto y cuenta. |
 | 4 | **Liberación** | El pedido pasa a «Liberado» y queda en la bitácora. |
 
-La verdad del pago es siempre una consulta autenticada a pey. El aviso que manda pey (webhook) solo sirve de timbre: nos dice que vayamos a preguntar. Un barrido periódico rescata los avisos que se pierdan.
+La verdad del pago es siempre una consulta autenticada a pey. En el diseño, el aviso que manda pey (webhook) solo sirve de timbre: nos dice que vayamos a preguntar; esa ruta aún no está implementada. Un barrido periódico rescata los avisos que se pierdan.
 
 La primera plantilla es **Pedido que se libera**, pensada para quien vende por WhatsApp o Instagram. Siguen anticipo de cita, cotización que arranca y mostrador.
 
