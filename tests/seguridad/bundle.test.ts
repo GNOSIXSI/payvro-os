@@ -40,7 +40,7 @@ case "$*" in
     if [[ -n "\${E2E_BUNDLE_FIXTURE:-}" ]]; then
       printf '%s\\n' "$E2E_BUNDLE_FIXTURE" > .next/static/chunks/e2e.js
     fi ;;
-  'run typecheck'|'run lint'|'test') : ;;
+  'run typecheck'|'run lint'|'run publico'|'test') : ;;
   *) exit 99 ;;
 esac
 `, { mode: 0o700 });

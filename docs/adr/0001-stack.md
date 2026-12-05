@@ -6,7 +6,7 @@
 ## Context
 
 Facts
-- The hackathon requires CoDi through the pey API, a public repo and, preferably, a live app by Sun 2026-11-15 13:00 CDMX. About 24 hours from this decision.
+- The product needs CoDi through the pey API, a public repo and a live DEMO. The first version had about 24 hours.
 - pey delivers webhooks once, without retries, and has no idempotency, no cancel and no expiry event. So the app needs durable state, scheduled work and a place to receive HTTP.
 - Convex gives transactional mutations, scheduled functions, crons, HTTP actions and reactive queries in one deployment. Clerk and Convex have an official integration. Clerk and Convex both document Next.js.
 - The team's earlier private bootstrap of the pey integration was written on Next.js.

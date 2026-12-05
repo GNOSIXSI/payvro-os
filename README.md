@@ -92,7 +92,7 @@ Hecho con Next.js, Clerk, Convex y la API de pey. El detalle está en [`ARCHITEC
 | `tests/` y `e2e/` | Pruebas unitarias (Vitest) y de punta a punta (Playwright). |
 | `scripts/` | `gate.sh`, `doctor.mjs` y `smoke-demo.mjs`. |
 | `public/brand/` | Logos de PAYVRO. No se modifican. |
-| `docs/` | `adr/` (decisiones), `wp/` (paquetes de trabajo), `bitacora/` (diario), `decisiones/` y `design/` (referencia de pantallas). |
+| `docs/` | `adr/` (decisiones), `wp/` (paquetes de trabajo), `bitacora/` (diario). |
 
 ## Cómo se construye
 

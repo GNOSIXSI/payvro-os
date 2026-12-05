@@ -516,7 +516,7 @@ Screens of M1 follow the approved prototype (presentation, slides 6 and 7):
 |---|---|
 | `/` | What this install is, mode tag, button to the panel. |
 | `/panel` | Three tiles (Cobrado hoy, Por liberar, En revisión) and the cobros table: folio, concepto, monto, estado chip. |
-| `/panel/nuevo` | Concepto + monto → creates the cobro. Then: native CoDi QR (fixed amount, 24-hour expiration); "Pagar con link" is offered only after the QR intento is terminal or expired. A disabled "Enviar por WhatsApp" carries the note "Disponible en PAYVRO Cloud (plan Pro)". |
+| `/panel/nuevo` | Concepto + monto → creates the cobro. Then: native CoDi QR (fixed amount, 24-hour expiration); "Pagar con link" is offered only after the QR intento is terminal or expired. A disabled "Enviar por WhatsApp" carries the note "No disponible en esta instalación". |
 | `/panel/cobros/[publicId]` | Detail, estado, timeline (Cobro creado · Pago verificado · Liberado) from the bitácora. Shows the native CoDi QR; offers "Pagar con link" only when the QR intento is terminal or expired. |
 | `/panel/ajustes` | Nombre, giro, color, and the pause switch for new cobros. Read-only: mode, whether the account is `ACTIVE`. Never shows the key, the account id or a CLABE. |
 | `/pagar/[publicId]` | Payer page: business name on its color, amount, concept, native CoDi QR with a 24-hour expiration, link fallback when available, estado chip, DEMO button "Simular pago" when in DEMO. |

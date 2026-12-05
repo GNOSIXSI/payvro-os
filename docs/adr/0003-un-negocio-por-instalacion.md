@@ -1,11 +1,11 @@
 # ADR-0003 — PAYVRO OS serves one business per installation
 
-- Status: Accepted (locked by the founders, 2026-11-14)
+- Status: Accepted
 
 ## Context
 
 Facts
-- Each business charges into its own bank account with its own pey API key. Pooled accounts are prohibited by pey's terms (clause 5.4, as read by the founders) and by PAYVRO's own money rules.
+- Each business charges into its own bank account with its own pey API key. Pooled accounts are against PAYVRO's own money rules.
 - Multi-tenant isolation is the hardest security property of a payments product and needs negative tests, staff tooling and key custody.
 - OS is installed by the owner's coding agent, possibly on a laptop.
 

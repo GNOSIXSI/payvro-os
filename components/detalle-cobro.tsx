@@ -122,7 +122,7 @@ function WhatsAppDeshabilitado() {
       <Button type="button" variant="outline" disabled>
         Enviar por WhatsApp
       </Button>
-      <p className="text-sm text-muted">Disponible en PAYVRO Cloud (plan Pro)</p>
+      <p className="text-sm text-muted">No disponible en esta instalación</p>
     </div>
   );
 }

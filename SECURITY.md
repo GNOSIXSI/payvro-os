@@ -98,4 +98,4 @@ A public deployment needs a privacy notice (LFPDPPP) before it serves real custo
 
 Do not open a public issue for a vulnerability. Use GitHub's private vulnerability reporting on this repository ("Security" tab → "Report a vulnerability"). Include steps to reproduce and the affected commit. Do not test against other people's installs or with other people's money; a DEMO install reproduces almost everything.
 
-We aim to acknowledge within 3 business days. This is a hackathon-stage project maintained by a two-person team: there is no bounty.
+We aim to acknowledge within 3 business days. This is a small project maintained by two people: there is no bounty.
