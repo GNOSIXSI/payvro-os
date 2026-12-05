@@ -60,3 +60,22 @@ export const actualizarPerfil = mutation({
     return { ok: true };
   },
 });
+
+export const pausarCobros = mutation({
+  args: { pausados: v.boolean() },
+  returns: v.object({ ok: v.boolean() }),
+  handler: async (ctx, args) => {
+    const { negocioId, modo: modoResuelto, actor } = await resolverNegocioEscritura(ctx);
+    const negocio = await ctx.db.get(negocioId);
+    if (!negocio || negocio.modo !== modoResuelto) {
+      throw new ConvexError({ codigo: "MODO_INVALIDO", mensaje: "El modo del negocio no coincide con la instalación." });
+    }
+    if (modoResuelto === "demo") await consumirLimite(ctx, `pausa:${negocioId}`, 10);
+    if (negocio.cobrosPausados === args.pausados) return { ok: true };
+    await ctx.db.patch(negocioId, { cobrosPausados: args.pausados });
+    await registrar(ctx, {
+      negocioId, modo: modoResuelto, tipo: "cobros.pausados", actor, detalle: { pausados: args.pausados },
+    });
+    return { ok: true };
+  },
+});

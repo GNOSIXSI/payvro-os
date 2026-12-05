@@ -27,10 +27,10 @@ Ask these, one message, in Spanish:
 |---|---|---|
 | Customer opens | `https://<your-app>/pagar/cob_…` | The native CoDi QR shown in the panel; the pey payment link is the fallback |
 | Needs | Vercel + Convex + Clerk accounts | Convex + Clerk accounts, this machine on while charging |
-| How payment is detected | Polling while the page is open, sweep every minute, optional webhook | Polling while the panel is open, sweep every minute, optional webhook |
+| How payment is detected | Polling while the page is open, sweep every minute | Polling while the panel is open, sweep every minute |
 | Public URL | Yes | No |
 
-In both shapes the payment truth is the same: an authenticated read to pey. The webhook is optional everywhere.
+In both shapes the payment truth is the same: an authenticated read to pey. There is no webhook in this version (see §6).
 
 ## 2. Prerequisites
 
@@ -180,19 +180,13 @@ npm run dev
 
 What changes in local mode:
 - The customer cannot open `localhost`. The owner shows the **native CoDi QR** from the panel; the pey payment link ("Pagar con link") is the fallback.
-- After paying, the customer lands on a small page served by Convex that says the payment is being verified.
+- There is no return page served by Convex in this version: the payment link (`successUrl`) points to `PAYVRO_PUBLIC_URL` when it is set and otherwise to a placeholder. The owner watches the panel; the QR path does not need a return page.
 - Detection relies on polling: every 1–2 s while the charge is open in the panel, and a sweep every minute otherwise. Keep `npm run dev` running while charging; the sweep itself runs in Convex and keeps working if the laptop sleeps.
 - Use `npx convex dev` against a Convex **cloud** dev deployment. A fully offline Convex backend has no HTTPS URL, and pey requires HTTPS return URLs for payment links.
 
-## 6. Optional: webhook
+## 6. Webhook: not implemented
 
-Not required. It only makes detection faster when nobody has the charge open.
-
-1. The endpoint is `https://<your-convex-deployment>.convex.site/webhooks/pey` (the `.convex.site` URL is shown in the Convex dashboard). It is public HTTPS in both shapes.
-2. The owner registers that URL in pey and copies the signing secret into the Convex environment as `PEY_WEBHOOK_SECRET` (dashboard, same as §4.3).
-3. Without the secret the route answers 503 by design.
-
-pey sends each event once and does not retry, so PAYVRO never depends on it.
+This version has no webhook route. Do not register anything in pey and do not set `PEY_WEBHOOK_SECRET`. Detection does not need it: while a cobro is open on screen, a poll reads pey with an authenticated GET about every 2 seconds, and a sweep every minute catches anything nobody is watching. The design (ADR-0004) treats the webhook only as a doorbell, so the system is complete without it. If a webhook is added later, it will be documented here.
 
 ## 7. The $0.01 test charge
 
@@ -228,5 +222,3 @@ Leave no secret in the shell history, in notes or in files you created. Delete a
 | `CUENTA_NO_ACTIVA` when creating a charge | pey account not `ACTIVE` | Wait for pey; stay in DEMO. |
 | Charge stuck in "Creando…" then "No se pudo crear" | pey rejected the request (bitácora shows the http status and pey's `requestId`) | Report it; give the `requestId` to pey support. |
 | `next build` fails with linked `node_modules` | Worktree with symlinked dependencies | `rm -rf node_modules && npm ci` in that directory. |
-| Webhook returns 401 | Wrong signing secret | Owner re-copies it from pey. |
-| Webhook returns 503 | Secret not set | Expected. Set it or ignore webhooks. |

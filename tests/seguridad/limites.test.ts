@@ -61,7 +61,7 @@ it("exige clasificar toda mutación o acción pública para la cobertura de lím
   expect(publicas.sort()).toEqual([
     "cobros:cancelar", "cobros:crear", "cobros:reintentar", "demo:simularPago", "negocio:actualizarPerfil",
     // Bootstrap idempotent: creates the DEMO singleton if and only if it is missing.
-    "negocio:preparar", "publico:vigilar",
+    "negocio:pausarCobros", "negocio:preparar", "publico:vigilar",
   ]);
 });
 
@@ -109,6 +109,17 @@ it("limita cancelar sin gastar el cupo de creación ni cancelar el excedente", a
   await expect(t.mutation(api.cobros.crear, entrada(80))).resolves.toMatchObject({ estado: "borrador" });
   vi.setSystemTime(Date.now() + 60_001);
   await expect(cancelar(10)).resolves.toEqual({ estado: "cancelado" });
+});
+
+it("limita pausarCobros, también cuando no cambia nada, sin registrar el excedente", async () => {
+  const t = nuevoLiveHarness();
+  const pausar = (pausados: boolean) => t.mutation(api.negocio.pausarCobros, { pausados });
+  for (let i = 0; i < 10; i++) await expect(pausar(i % 2 === 0)).resolves.toEqual({ ok: true });
+  await expect(pausar(false)).rejects.toThrow(limitado);
+  await expect(pausar(true)).rejects.toThrow(limitado);
+  expect(await t.query(api.negocio.obtener, {})).toMatchObject({ cobrosPausados: false });
+  vi.setSystemTime(Date.now() + 60_001);
+  await expect(pausar(true)).resolves.toEqual({ ok: true });
 });
 
 it("limita actualizarPerfil sin cambiar el perfil ni registrar el excedente", async () => {

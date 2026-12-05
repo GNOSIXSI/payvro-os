@@ -23,6 +23,7 @@ export type NegocioAjustes = {
   colorMarca: string;
   modo: "demo" | "live";
   cuentaLista: boolean;
+  cobrosPausados: boolean;
 };
 
 export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
@@ -56,6 +57,7 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
       >
         {pendiente ? "Guardando…" : "Guardar"}
       </Button>
+      <BloquePausa pausados={negocio.cobrosPausados} />
       <BloqueModo modo={negocio.modo} cuentaLista={negocio.cuentaLista} />
     </div>
   );
@@ -174,4 +176,37 @@ async function guardarPerfil(args: {
   } finally {
     args.setPendiente(false);
   }
+}
+
+function BloquePausa({ pausados }: { pausados: boolean }) {
+  const pausar = useMutation(api.negocio.pausarCobros);
+  const [error, setError] = useState<string | null>(null);
+  const [pendiente, setPendiente] = useState(false);
+
+  async function cambiar() {
+    setPendiente(true);
+    setError(null);
+    try {
+      await pausar({ pausados: !pausados });
+    } catch (causa) {
+      setError(mensajeDeError(causa));
+    } finally {
+      setPendiente(false);
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-3" aria-labelledby="pausa-titulo">
+      <h2 id="pausa-titulo" className="text-sm font-medium text-ink">Cobros</h2>
+      <p className="text-sm text-muted">
+        {pausados
+          ? "Cobros pausados: no se pueden crear cobros nuevos. Los que ya existen se siguen verificando."
+          : "Cobros activos. Si pausas, no se crean cobros nuevos y los que ya existen se siguen verificando."}
+      </p>
+      {error ? <MensajeOperacion texto={error} /> : null}
+      <Button type="button" variant="outline" disabled={pendiente} onClick={() => void cambiar()}>
+        {pendiente ? "Guardando…" : pausados ? "Reanudar cobros" : "Pausar cobros"}
+      </Button>
+    </section>
+  );
 }
