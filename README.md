@@ -19,8 +19,45 @@ PAYVRO OS es código disponible (fair-code): una instalación para un negocio, c
 
 > **Estado:** en construcción, en público, durante el Hackatón México (14-nov a 12-dic de 2026).
 > - **Hito 1, listo para DEMO (parcial, 15-nov):** pantallas, motor en modo DEMO con verificación y una sola liberación por cobro, conexión LIVE por QR CoDi verificada con una lectura a pey, y el camino feliz probado de punta a punta en DEMO. Falta para cerrarlo: un cobro real de $0.01 verificado y liberado.
-> - **Sigue:** endurecer el motor de verificación y después LIVE: Clerk, llaves de pey y un cobro real de $0.01. Aún no hay un cobro LIVE hecho.
+> - **Sigue:** LIVE de punta a punta: Clerk, llaves de pey y un cobro real de $0.01. El endurecimiento del motor (PV-04) y el alta de dueño LIVE (PV-02) ya están en `main`. Aún no hay un cobro LIVE hecho.
 > - El orden y los paquetes de trabajo están en [`PLAN.md`](PLAN.md). El diario de construcción está en [`docs/bitacora/`](docs/bitacora/).
+
+## Para el jurado
+
+**Qué es, en tres líneas.** Un negocio crea un cobro, su cliente paga con CoDi desde su banco y PAYVRO le pregunta directo a pey, con la llave del negocio, si el dinero llegó por el monto correcto. Solo entonces libera el pedido; si algo no cuadra, queda **En revisión**. El dinero va de tu cliente a tu cuenta y PAYVRO no cobra comisión.
+
+**Cómo verlo.**
+
+- Sin instalar nada: [payvro-os.vercel.app](https://payvro-os.vercel.app) corre en modo DEMO. Sigue los seis pasos de la sección siguiente.
+- En tu computadora: necesitas Node 24 y una cuenta de Convex (el login abre el navegador). Los comandos están más abajo. No medimos el tiempo en una máquina limpia; cuenta con unos minutos.
+- Desde un agente de código: [`payvro-mcp`](https://github.com/GNOSIXSI/payvro-mcp) (MIT) deja que un agente de código cree y consulte cobros CoDi con tu llave de pey. Probado en DEMO con Claude Code, Codex CLI y Cursor CLI en Linux; no se ha corrido contra pey real y en Windows no está soportado.
+
+**Arquitectura en una imagen** (detalle en [`ARCHITECTURE.md`](ARCHITECTURE.md) y [ADR-0004](docs/adr/0004-get-es-la-verdad.md)):
+
+```mermaid
+flowchart LR
+  C[Cliente paga con CoDi] --> P[pey]
+  P -. "webhook: el timbre" .-> V
+  S[Barrido cada minuto] --> V
+  Q[Sondeo mientras alguien mira el cobro] --> V
+  V["Convex: GET autenticado a pey (la verdad)"] --> R{¿Monto, cuenta y método coinciden?}
+  R -- sí --> L[Liberado, con bitácora]
+  R -- no --> E[En revisión, nunca se libera solo]
+```
+
+El webhook no prueba nada: solo avisa que hay que preguntar. Si se pierde, el sondeo o el barrido llegan al mismo GET.
+
+**Qué está medido y qué falta.**
+
+| | Estado |
+|---|---|
+| Camino completo en DEMO (cobro, pago simulado, verificación, liberación, bitácora) | Probado de punta a punta en CI (`npm run gate` incluye Playwright en DEMO) y con `npm run smoke:demo` |
+| Endurecimiento del motor de verificación (PV-04) y alta de dueño LIVE (PV-02) | Mezclado en `main` con su gate en verde |
+| Conexión LIVE por QR CoDi | Verificada con una lectura a pey; no con un cobro |
+| **Cobro LIVE de $0.01 verificado y liberado** | **Pendiente.** Lo corre el fundador; no hay evidencia todavía |
+| MCP contra pey real | Pendiente. Probado con stubs y en DEMO (Claude Code, Codex CLI y Cursor CLI en Linux) |
+| MCP en Windows | No soportado: fallan 2 tests |
+| PAYVRO Cloud | Hoja de ruta. No existe como producto |
 
 ## Pruébalo en un minuto (modo DEMO)
 
@@ -110,7 +147,7 @@ Cada paquete de trabajo vive en [`docs/wp/`](docs/wp/) y se entrega en una rama 
 
 ## PAYVRO OS y PAYVRO Cloud
 
-El motor está disponible bajo FSL-1.1-ALv2; la nube es el servicio. PAYVRO OS es para quien quiere instalarlo y operarlo por su cuenta. PAYVRO Cloud es el servicio hospedado por GNOSIX para quien prefiere no instalar nada. Los dos usan el mismo motor.
+El motor está disponible bajo FSL-1.1-ALv2. PAYVRO OS es para quien quiere instalarlo y operarlo por su cuenta, con su propia llave de pey. PAYVRO Cloud, un servicio hospedado por GNOSIX para quien prefiera no instalar nada, es **hoja de ruta**: todavía no existe como producto ni hay lista de espera. Cuando exista, usará el mismo motor.
 
 ## Licencia
 
