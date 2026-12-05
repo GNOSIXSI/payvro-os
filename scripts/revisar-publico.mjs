@@ -6,10 +6,15 @@ import { pathToFileURL } from "node:url";
 
 const patrones = [
   { nombre: "ruta de Linux de una cuenta", re: /\/home\/[a-z_][a-z0-9_-]*\//i },
-  { nombre: "ruta de Windows de una cuenta", re: /[A-Za-z]:(\\|\/)+Users(\\|\/)/ },
+  { nombre: "ruta de Windows de una cuenta", re: /[A-Za-z]:(\\|\/)+Users(\\|\/)/i },
   { nombre: "carpeta interna de encargos", re: /(^|[\s"'`(/~])encargos\//i },
   { nombre: "enlace de sesión de agente", re: /claude\.ai\/code/i },
   { nombre: "trailer de sesión", re: /^\s*Claude-Session\s*:/im },
+];
+// AGENTS.md prohíbe estos trailers en commits y cuerpos de PR.
+const patronesCommit = [
+  { nombre: "trailer Co-Authored-By", re: /^\s*Co-Authored-By\s*:/im },
+  { nombre: "marca de generación", re: /generated with/i },
 ];
 const propios = new Set(["scripts/revisar-publico.mjs", "tests/scripts/publico.test.ts"]);
 
@@ -35,13 +40,18 @@ export function revisarArchivos(cwd) {
 }
 
 export function revisarCommits(cwd, base = "origin/main") {
-  try { git(["rev-parse", "--verify", "--quiet", base], cwd); } catch { return { omitido: true, hallazgos: [] }; }
+  try { git(["rev-parse", "--verify", "--quiet", base], cwd); } catch {
+    // En CI no hay excusa: sin origin/main el chequeo quedaría apagado sin avisar.
+    if (process.env.CI) return { omitido: false, hallazgos: [`no existe ${base}: no se pueden revisar los commits`] };
+    return { omitido: true, hallazgos: [] };
+  }
   const hallazgos = [];
   const registros = git(["log", "--format=%H%x01%B%x02", `${base}..HEAD`], cwd).split("\x02").map((r) => r.trim()).filter(Boolean);
   for (const registro of registros) {
     const [sha, cuerpo = ""] = registro.split("\x01");
-    if (/^\s*Claude-Session\s*:/im.test(cuerpo) || /claude\.ai\/code/i.test(cuerpo)) {
-      hallazgos.push(`commit ${sha.slice(0, 7)}: trailer o enlace de sesión`);
+    const prohibidos = [...patrones, ...patronesCommit].filter((p) => p.re.test(cuerpo));
+    if (prohibidos.length > 0) {
+      hallazgos.push(`commit ${sha.slice(0, 7)}: ${prohibidos.map((p) => p.nombre).join(", ")}`);
     }
   }
   return { omitido: false, hallazgos };

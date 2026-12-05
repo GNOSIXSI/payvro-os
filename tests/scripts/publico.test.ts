@@ -57,7 +57,38 @@ describe("revisar-publico", () => {
     commit("docs: otro\n\nClaude-Session: abc123");
     const r = correr();
     expect(r.exit).toBe(1);
-    expect(r.salida).toContain("trailer o enlace de sesión");
+    expect(r.salida).toContain("commit ");
+    expect(r.salida).toContain("trailer de sesión");
+  });
+
+  it("falla con Co-Authored-By en un commit nuevo", () => {
+    writeFileSync(join(dir, "docs/otro.md"), "otro\n");
+    commit("docs: otro\n\nCo-Authored-By: Alguien <a@example.invalid>");
+    const r = correr();
+    expect(r.exit).toBe(1);
+    expect(r.salida).toContain("Co-Authored-By");
+  });
+
+  it("falla con una ruta de Windows en mayúsculas", () => {
+    writeFileSync(join(dir, "docs/malo.md"), String.raw`D:\USERS\alguien\x` + "\n");
+    commit("agrega malo");
+    expect(correr().exit).toBe(1);
+  });
+
+  it("en CI falla cerrado si no existe origin/main", () => {
+    git("update-ref", "-d", "refs/remotes/origin/main");
+    const r = spawnSync("node", [script], { cwd: dir, encoding: "utf8", env: { ...process.env, CI: "true" } });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("origin/main");
+  });
+
+  it("fuera de CI avisa y sigue si no existe origin/main", () => {
+    git("update-ref", "-d", "refs/remotes/origin/main");
+    const env = { ...process.env };
+    delete env.CI;
+    const r = spawnSync("node", [script], { cwd: dir, encoding: "utf8", env });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain("aviso");
   });
 
   it("no culpa a un commit que ya estaba en origin/main", () => {

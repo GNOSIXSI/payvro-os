@@ -24,7 +24,7 @@ Two repositories.
 
 The engine — verification, state machine, bitácora, pey client — is always in OS and available under FSL-1.1-ALv2. Cloud consumes it and never forks it (ADR-0008). Public copy describes the repository as código disponible (fair-code).
 
-What goes where: if a business running alone needs it to charge and release safely, it belongs in OS. If it exists only because many businesses share one service, it belongs in Cloud.
+What goes where: if a business running alone needs it to charge and release safely, it belongs in OS. If it exists only because many businesses share one service (isolation, billing, staff tooling) or because it costs money per use (messaging, a hosted agent), it belongs in Cloud.
 
 ## Consequences
 

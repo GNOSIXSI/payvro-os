@@ -54,7 +54,7 @@ Facts we do not have yet. Each names who can answer and what it blocks.
 
 | Risk | Signal | Response |
 |---|---|---|
-| The pey sandbox behaves differently from the spec | First LIVE GET returns an unexpected shape | Schema validation fails closed → cobro stays `esperando_pago`; record the real shape in `CONTEXT.md`, adjust `cliente.ts`. |
+| A real pey account behaves differently from the spec (there is no sandbox) | First LIVE GET returns an unexpected shape | Schema validation fails closed → cobro stays `esperando_pago`; record the real shape in `CONTEXT.md`, adjust `cliente.ts`. |
 | pey throttles polling | 429 during the sondeo | Back-off is built in; raise the interval; rely on the sweep. |
 | A builder touches the engine and the UI in one PR | Diff crosses `ARCHITECTURE.md` §3 boundaries | Reviewer blocks; split. |
 | Secrets or account data leak into the public repo | gitleaks hit, or a CLABE-shaped number in a diff | Stop, rotate at the provider, rewrite the branch before it is merged. Never "fix forward" on `main`. |
