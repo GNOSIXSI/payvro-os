@@ -35,7 +35,7 @@ export PEY_BANK_ACCOUNT_ID="<id de pey de tu cuenta, no la CLABE>"   # para QR
 exec /ruta/absoluta/a/payvro-mcp/bin/payvro-mcp
 ```
 
-Variables, verificadas en `internal/direct/direct.go:91-125`:
+Variables, verificadas en `internal/direct/direct.go:91-135` (y `PAYVRO_MCP_MODE` en `internal/tools/tools.go:135`):
 
 | Variable | Obligatoria | Nota |
 |---|---|---|
