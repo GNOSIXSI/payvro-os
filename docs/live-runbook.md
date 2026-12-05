@@ -67,7 +67,7 @@ Solo con tu OK para **este** cobro.
 2. En LIVE solo se crean cobros **CoDi QR**; no hay cobro por link (`convex/motor/cobros.ts:73`, `:184`). El QR es de monto fijo y vence a las 24 horas (`convex/motor/cobros.ts:87`). Debería aparecer el estado **Esperando pago**.
 3. Paga el QR con la app de **tu** banco, con CoDi, hacia tu propia cuenta registrada en pey. Pey recomienda probar en producción con $0.01 (descripción del OpenAPI de pey). No está medido que pey acepte ese monto en tu cuenta: si lo rechaza, la bitácora lo dirá (`intento.fallido` con el código HTTP de pey; el `requestId` de pey no se guarda en la bitácora: `convex/motor/intentos.ts:76-88`).
 4. No toques nada. La página de pago hace sondeo mientras está abierta y un barrido corre cada minuto (`convex/crons.ts:7`). Debería pasar a **Pago verificado** y luego **Liberado**. Pasa solo si pey, leído con tu llave, devuelve el monto base y la cuenta que coinciden (`convex/motor/verificar.ts`, ADR-0004); de lo contrario queda **En revisión** y no se libera.
-5. Si pasan más de 2 minutos sin cambio, **no crees otro cobro**. Corre `npm run doctor`, abre la bitácora del cobro y anota la última entrada. Un cobro sin resolver no se reintenta a ciegas: un resultado incierto queda como `intento.incierto`.
+5. Si pasan más de 2 minutos sin cambio, **no crees otro cobro**. Corre `npm run doctor`, abre la bitácora del cobro y anota la última entrada. Un resultado incierto se registra como `intento.incierto` y, a los 60 s, el sistema lo descarta (`intento.descartado`, motivo `incierto_60s`; `convex/motor/intentos.ts:107-133`). Descartado no quiere decir que pey no recibió la orden: antes de reintentar, revisa en el panel de pey si el cobro existe.
 
 ## 5. Cómo comprobarlo y qué guardar
 
