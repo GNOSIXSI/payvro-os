@@ -2,7 +2,7 @@
 
 Video corto, claro y cinematográfico. Se arma con HyperFrames: planos de personas, pantallas del producto con movimiento de cámara suave y texto en pantalla. Ulises sale a cámara en varios ángulos. Voz en español de México, directa y sin adjetivos de relleno.
 
-Arco en tres actos: **el problema**, **por qué es código disponible**, **lo que viene con la Nube**. El entregable del Hackatón es **payvro-os con un cobro LIVE**. La Nube se muestra como lo que sigue y se dice que está en construcción.
+Arco en tres actos: **el problema**, **por qué es código disponible**, **lo que viene con la Nube**. El entregable del Hackatón es **payvro-os con un cobro LIVE, más payvro-mcp**. La Nube se muestra como lo que sigue y se dice que está en construcción.
 
 Las reglas del Hackatón piden un video de máximo 3 minutos con el flujo CoDi completo, desde que se genera el cobro hasta que el proyecto reacciona a su resultado. El acto 2 lo cumple y debe llevar la evidencia real.
 
@@ -12,7 +12,7 @@ Las reglas del Hackatón piden un video de máximo 3 minutos con el flujo CoDi c
 - **Regla 16.4 del Hackatón:** ningún dato real de terceros. En pantalla no aparecen CLABE, números de teléfono, nombres reales, ids de cuenta ni correos. Pagos con CoDi en cámara: el teléfono de Ulises o de alguien que firme su autorización, con la pantalla del banco **recortada o difuminada**, nunca la cuenta real a la vista. En las tomas del cobro LIVE no se usa una pantalla ficticia: si no se puede mostrar sin datos reales, se muestra solo la confirmación de pago y el resultado en el panel.
 - **Sin aval.** No decir ni sugerir que pey, Banxico o CoDi avalan, certifican o son aliados de PAYVRO.
 - **Nunca decir** «nos conectamos a su backend» ni «el cliente solo crea cuenta con nosotros», ni como modelo actual ni como futuro. PAYVRO OS usa la llave de pey del propio negocio. De la Nube solo se dice que está en construcción y que su modelo con pey se está definiendo.
-- **La Nube no se vende como disponible.** Va con la tarjeta «En construcción» visible todo el acto 3. Lo que se enseña de ella son bocetos de producto, no una demo funcional.
+- **La Nube no se vende como disponible.** Va con la tarjeta «En construcción» visible durante todo el bloque de la Nube (2:25 a 2:35) y solo ahí: no debe cubrir la parte del MCP, que ya existe. Lo que se enseña de ella son bocetos de producto, no una demo funcional.
 - **Sin promesas fiscales.** «Reportes para tu contador», no «deducibles garantizados». Qué cuenta como deducible lo decide el SAT y tu contador, y eso no se mide aquí.
 - **Etiqueta `DEMO` siempre visible** en cualquier toma del modo DEMO. Logos de `public/brand/` sin modificar; petróleo `#076B76`.
 
@@ -30,7 +30,7 @@ Las reglas del Hackatón piden un video de máximo 3 minutos con el flujo CoDi c
 | Tiempo | Plano | Voz | Texto en pantalla |
 |---|---|---|---|
 | 0:30 a 0:45 | Ulises en ángulo lateral, escribiendo; pantalla con la terminal y el prompt «Lee INSTALL.md de github.com/GNOSIXSI/payvro-os e instálame PAYVRO.» | «PAYVRO es código disponible: lo puedes leer y operar tú. Puedes levantarlo con tu propio agente de código y tus propias llaves; hay una guía para el agente, y empieza por el modo DEMO.» | **Código disponible (fair-code) · FSL-1.1-ALv2** · `github.com/GNOSIXSI/payvro-os` |
-| 0:45 a 0:55 | Panel de Convex, solo la lista de nombres de variables (sin valores). Cámara lenta | «Tu llave de pey la pones tú en tu panel. El agente nunca la ve, y PAYVRO nunca te pide tu CLABE.» | Tu llave, tu cuenta, tu dinero |
+| 0:45 a 0:55 | Salida de `npm run doctor` en la terminal (`presente` o `falta` por nombre, nunca valores). No se graba el panel de Convex: ahí los valores, como `PAYVRO_OWNER_EMAILS`, quedan a la vista. Cámara lenta | «Tu llave de pey la pones tú en tu panel. El agente nunca la ve, y PAYVRO nunca te pide tu CLABE.» | Tu llave, tu cuenta, tu dinero |
 | 0:55 a 1:08 | Panel de PAYVRO LIVE, sin etiqueta DEMO. **Nuevo cobro**: «Prueba PAYVRO», $0.01. Aparece el QR CoDi y **Esperando pago** `[PENDIENTE: toma real del despliegue LIVE]` | «Creo un cobro. Un centavo, a mi propia cuenta.» | Cobro LIVE · $0.01 |
 | 1:08 a 1:25 | Plano cenital: una persona sostiene el teléfono sobre el QR de la pantalla y paga desde la app de su banco. Segundo ángulo sobre el hombro, pantalla del banco recortada o difuminada (nunca ficticia en LIVE) `[PENDIENTE: toma real; regla 16.4]` | «Mi cliente paga con CoDi desde la app de su banco.» | Pago con CoDi |
 | 1:25 a 1:45 | La página de pago pasa a **Pago verificado**; el panel, a **Liberado** `[PENDIENTE: toma real]`. Acercamiento a la bitácora con `pey.llamada` y `pago.verificado` | «PAYVRO le pregunta directo a pey, con mi llave, si el dinero llegó por el monto y a la cuenta correctos. Solo entonces libera el pedido. Si algo no cuadra, queda En revisión.» | **Verificado con una lectura autenticada a pey** |
