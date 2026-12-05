@@ -19,7 +19,8 @@ PAYVRO OS es código disponible (fair-code): una instalación para un negocio, c
 
 > **Estado:** en construcción, en público, durante el Hackatón México (14-nov a 12-dic de 2026).
 > - **Hito 1, listo para DEMO (parcial, 15-nov):** pantallas, motor en modo DEMO con verificación y una sola liberación por cobro, conexión LIVE por QR CoDi verificada con una lectura a pey, y el camino feliz probado de punta a punta en DEMO. Falta para cerrarlo: un cobro real de $0.01 verificado y liberado.
-> - **Sigue:** endurecer el motor de verificación y después LIVE: Clerk, llaves de pey y un cobro real de $0.01. Aún no hay un cobro LIVE hecho.
+> - **Sigue:** LIVE de punta a punta: Clerk, llaves de pey y un cobro real de $0.01. El endurecimiento del motor de verificación y el alta de dueño LIVE ya están en `main`. Aún no hay un cobro LIVE hecho.
+> - Guías: [`docs/runbooks/alta-dueno-live.md`](docs/runbooks/alta-dueno-live.md), [`docs/live-runbook.md`](docs/live-runbook.md) (variables, despliegue, primer cobro y rollback) y [`docs/mcp-live.md`](docs/mcp-live.md) (el servidor MCP contra pey real).
 > - El orden y los paquetes de trabajo están en [`PLAN.md`](PLAN.md). El diario de construcción está en [`docs/bitacora/`](docs/bitacora/).
 
 ## Pruébalo en un minuto (modo DEMO)
@@ -73,7 +74,7 @@ Un solo motor, cuatro pasos:
 | 3 | **Pago verificado** | PAYVRO consulta a pey con tu llave y compara monto y cuenta. |
 | 4 | **Liberación** | El pedido pasa a «Liberado» y queda en la bitácora. |
 
-La verdad del pago es siempre una consulta autenticada a pey. El aviso que manda pey (webhook) solo sirve de timbre: nos dice que vayamos a preguntar. Un barrido periódico rescata los avisos que se pierdan.
+La verdad del pago es siempre una consulta autenticada a pey. Mientras alguien tiene el cobro abierto, un sondeo consulta a pey cada pocos segundos; un barrido periódico rescata lo que nadie estaba mirando. En el diseño, el aviso de pey (webhook) sería solo un timbre; esa ruta todavía no está implementada.
 
 La primera plantilla es **Pedido que se libera**, pensada para quien vende por WhatsApp o Instagram. Siguen anticipo de cita, cotización que arranca y mostrador.
 
@@ -107,10 +108,6 @@ Cada paquete de trabajo vive en [`docs/wp/`](docs/wp/) y se entrega en una rama 
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Módulos, datos, estados y flujos. |
 | [`SECURITY.md`](SECURITY.md) | Modelo de amenazas y cómo reportar una vulnerabilidad. |
 | [`PLAN.md`](PLAN.md) | Hitos y paquetes de trabajo. |
-
-## PAYVRO OS y PAYVRO Cloud
-
-El motor está disponible bajo FSL-1.1-ALv2; la nube es el servicio. PAYVRO OS es para quien quiere instalarlo y operarlo por su cuenta. PAYVRO Cloud es el servicio hospedado por GNOSIX para quien prefiere no instalar nada. Los dos usan el mismo motor.
 
 ## Licencia
 
