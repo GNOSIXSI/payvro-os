@@ -23,6 +23,7 @@ paso npm run typecheck
 paso npm run lint
 paso npm test
 paso npm run audit
+paso npm run publico
 paso npm run build
 paso npm run bundle:revisar
 paso npm run e2e

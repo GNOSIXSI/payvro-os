@@ -1,6 +1,6 @@
 # AGENTS — rules for any agent working in this repo
 
-This repo is PAYVRO OS: public, source-available under FSL-1.1-ALv2 (Apache-2.0 after two years), the Hackatón México submission. It handles verification of real payments. Read in this order before touching anything: `CONTEXT.md` (words and invariants), `ARCHITECTURE.md` (the spec), your work package in `docs/wp/`, then `SECURITY.md`.
+This repo is PAYVRO OS: public, source-available under FSL-1.1-ALv2 (Apache-2.0 after two years). It handles verification of real payments. Read in this order before touching anything: `CONTEXT.md` (words and invariants), `ARCHITECTURE.md` (the spec), your work package in `docs/wp/`, then `SECURITY.md`.
 
 If you are an agent **installing** PAYVRO for a business owner, you are in the wrong file: read `INSTALL.md`.
 
@@ -57,7 +57,7 @@ Secrets and people
 - Never print, log, echo, commit or paste a secret value. Names and paths yes, values never.
 - Never put a real CLABE, a real person's name, a phone number or an email in code, a fixture, a test, a doc, a screenshot or a commit message. Fixtures use `000000000000000000` and "Dulces Ana — Ejemplo".
 - Never call `api.pey.mx` from a test. Tests use the simulator or recorded shapes.
-- Never run a LIVE charge without the founder's explicit OK for that charge. LIVE charges are $0.01 on the event's test accounts.
+- Never run a LIVE charge without the founder's explicit OK for that charge. LIVE charges are $0.01 on the operator's own account.
 
 Repo hygiene (this repo is public)
 - No session links, no tool or model trailers, no `Co-Authored-By`, no "generated with" lines in commits or PR bodies.
@@ -141,5 +141,4 @@ The reviewer is never the builder's vendor. Give the reviewer the repo, not only
 | `docs/adr/` | Locked decisions. |
 | `docs/wp/` | One file per work package. |
 | `docs/bitacora/` | Public build diary (Spanish). |
-| `docs/decisiones/`, `docs/design/` | Founders' decisions; UX reference prototype. |
 | `public/brand/` | Brand SVGs, never edited. |

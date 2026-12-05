@@ -140,7 +140,7 @@ Transactions
 Bank accounts
 - **[FACT]** `POST /bank-account` registers a CLABE under the API key; status goes `PENDING → PROCESSING → ACTIVE` (or `ERROR`) and takes up to 5 business days. Only `ACTIVE` accounts receive payments.
 - **[FACT]** `GET /bank-account/{id}` returns the full `clabe` and holder `name`. PAYVRO reads `codiStatus` from it and stores neither.
-- M1 runs on the hackathon's pre-authorized test accounts with $0.01 charges.
+- M1 runs on pre-authorized test accounts with $0.01 charges.
 
 Webhooks
 - **[FACT]** The OpenAPI snapshot has an empty `webhooks` section. Nothing below is in the spec.
@@ -153,7 +153,7 @@ Limits
 - **[OPEN]** CoDi cap per charge (sources disagree: 1,500 or 6,000 UDIS).
 
 Rules that are not pey's API
-- Charging a commission on CoDi is prohibited (founders' reading of the rules; no legal opinion yet). PAYVRO's rule is stricter anyway: invariant 2.
+- PAYVRO never charges a commission on a payment: invariant 2.
 - PAYVRO is not affiliated with, endorsed by or certified by pey, Banxico or CoDi. Never write copy that suggests it.
 
 ## 7. Out of the domain (M1)

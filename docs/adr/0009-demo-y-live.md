@@ -1,6 +1,6 @@
 # ADR-0009 — DEMO and LIVE are separate deployments; DEMO is a simulator behind the same port
 
-- Status: Accepted (locked: DEMO never calls pey, LIVE uses $0.01 on the event's test accounts; mechanism designed 2026-11-14)
+- Status: Accepted (locked: DEMO never calls pey, LIVE uses $0.01 on the operator's own account; mechanism designed 2026-11-14)
 
 ## Context
 
@@ -18,7 +18,7 @@ Facts
 4. DEMO needs no pey key and no Clerk keys. The panel is open; writes are rate limited; DEMO rows older than 24 h are purged by a cron. The `DEMO` tag is on every screen.
 5. `demo.simularPago` offers variants (`exacto`, `monto_distinto`, `duplicado`, `tarjeta`) so the review paths can be shown without money.
 6. Every row also records `modo`, as an audit field. It is never used to decide authorization.
-7. LIVE tests during the hackathon are $0.01 charges on the event's pre-authorized test accounts, each one with the founder's OK. Those accounts' CLABEs and holders' names never enter the repo.
+7. LIVE tests are $0.01 charges on the operator's own account, each one with the owner's explicit OK. CLABEs and holders' names never enter the repo.
 
 ## Consequences
 
