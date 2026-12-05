@@ -47,14 +47,17 @@ Sustituye 0:55 a 1:45. Etiqueta `DEMO` visible en todas las tomas. Es peor video
 | 1:15 a 1:30 | Clic en **Simular pago**; «Verificando con pey…» y luego **Pago verificado** | «PAYVRO pregunta antes de liberar nada: monto y cuenta tienen que coincidir.» | Pago verificado |
 | 1:30 a 1:45 | Panel: **Liberado**; se abre la bitácora con las entradas en orden | «Solo entonces libera el pedido. Todo queda en una bitácora. El cobro real con CoDi sigue pendiente.» | Liberado · LIVE: pendiente |
 
-## Acto 3 · Lo que sigue: la Nube y los agentes (1:55 a 2:40)
+## Acto 3 · Los agentes y lo que sigue (1:55 a 2:40)
+
+El MCP es parte del entregable (payvro-os + payvro-mcp) y se muestra primero y con más tiempo. La Nube va después, corta y como hoja de ruta.
 
 | Tiempo | Plano | Voz | Texto en pantalla |
 |---|---|---|---|
-| 1:55 a 2:05 | Ulises de tres cuartos, camina hacia la cámara; transición a un boceto de producto | «Instalarlo tú mismo no es para todos. Por eso estamos construyendo PAYVRO Cloud.» | **PAYVRO Cloud · En construcción** (tarjeta fija) |
-| 2:05 a 2:25 | Bocetos de pantalla (no demo funcional), un plano por idea con movimiento lento: crear tu cuenta; el seguimiento del dinero de tus cobros; un reporte mensual para tu contador | «Crear una cuenta, ver tus cobros y a dónde fue tu dinero, y sacar un reporte para tu contador. Sin mandar comprobantes: la confirmación la hace PAYVRO preguntando a pey. El modelo exacto de la Nube se está definiendo; hoy lo que funciona es PAYVRO OS.» | Cuenta · Seguimiento · Reportes para tu contador |
-| 2:25 a 2:35 | Terminal en Linux o WSL con Claude Code: el agente crea un cobro con el servidor MCP de PAYVRO, en DEMO. Respuesta `DEMO_ONLY` | «Y un agente de código ya puede crear cobros: este es el servidor MCP, con licencia MIT. En DEMO responde con una simulación.» | payvro-mcp · MIT · `DEMO_ONLY` |
-| 2:35 a 2:40 | Cierre: logo PAYVRO, `github.com/GNOSIXSI/payvro-os` | «PAYVRO. Cobra y libera, sin comprobantes.» | **Cobra y libera, sin comprobantes.** · PAYVRO es un proyecto independiente, no afiliado a pey ni a Banxico |
+| 1:55 a 2:05 | Terminal en Linux o WSL con Claude Code; `claude mcp add payvro …` ya hecho. Ulises escribe: «Crea un cobro CoDi de $149.00 por "Curso de prueba" y revisa su estado» | «Un agente de código también puede crear cobros: este es el servidor MCP de PAYVRO, con licencia MIT.» | payvro-mcp · MIT |
+| 2:05 a 2:15 | Claude pide confirmar monto y concepto; Ulises confirma. Acercamiento al tope de monto en el script envoltorio (solo el nombre `PAYVRO_MAX_AMOUNT_CENTAVOS`, sin llaves) | «Pide confirmación a una persona, y el servidor tiene un tope de monto que el agente no puede cambiar.» | Confirmación humana · Tope de monto fijo |
+| 2:15 a 2:25 | Respuesta de las dos herramientas: `DEMO_ONLY` `[o PENDIENTE: PAID si ya hubo corrida LIVE medida]` | «En DEMO responde con una simulación y no toca a pey. Con la llave de cada negocio está pensado para hablar con pey; esa corrida todavía no la hemos medido.» | `DEMO_ONLY` · LIVE con MCP: pendiente |
+| 2:25 a 2:35 | Ulises de tres cuartos, camina hacia la cámara; transición a bocetos de producto, un plano lento por idea: cuenta, seguimiento del dinero, reporte para tu contador | «Lo que sigue es PAYVRO Cloud, para quien no quiera instalar nada: cuenta, seguimiento de tus cobros y reportes para tu contador. Está en construcción y su modelo con pey se está definiendo.» | **PAYVRO Cloud · En construcción** (tarjeta fija) · Cuenta · Seguimiento · Reportes |
+| 2:35 a 2:40 | Cierre: logo PAYVRO, `github.com/GNOSIXSI/payvro-os` | «PAYVRO. Cobra y libera, sin comprobantes.» | **Cobra y libera, sin comprobantes.** · Proyecto independiente, no afiliado a pey ni a Banxico |
 
 ## Notas de producción (HyperFrames)
 
