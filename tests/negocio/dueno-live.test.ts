@@ -96,6 +96,7 @@ const funciones = {
   negocio: {
     obtener: (t) => t.query(api.negocio.obtener, {}),
     actualizarPerfil: (t) => t.mutation(api.negocio.actualizarPerfil, perfil),
+    pausarCobros: (t) => t.mutation(api.negocio.pausarCobros, { pausados: true }),
     preparar: (t) => t.mutation(api.negocio.preparar, {}),
   },
   panel: { bitacora: (t) => t.query(api.panel.bitacora, { paginationOpts }) },

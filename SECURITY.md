@@ -63,6 +63,8 @@ Inside an install:
 
 ## 6. Webhook verification
 
+> **Status 2026-12-04:** this route is not implemented in this version (no `convex/http.ts`). This section is the design a future implementation must meet; today nothing from a webhook reaches Convex.
+
 1. Route: `POST /webhooks/pey` (Convex HTTP action). If `PEY_WEBHOOK_SECRET` is unset → 503.
 2. Reject bodies over 256 KiB before reading them fully.
 3. Verify the Standard Webhooks signature (`webhook-id`, `webhook-timestamp`, `webhook-signature`) over the **original bytes**, before parsing JSON. HMAC-SHA256 over `{id}.{timestamp}.{body}`, constant-time compare, timestamp within 5 minutes.

@@ -15,6 +15,8 @@ Vocabulary: `CONTEXT.md`. Decisions and their reasons: `docs/adr/`.
 | Tests | Vitest + convex-test, Playwright | |
 | Runtime | Node 24, npm, exact versions pinned in `package.json` | WP-OS-01 pins them; do not float. |
 
+> **Status 2026-12-04:** the HTTP actions for the pey webhook (`/webhooks/pey`) and the return page are designed here but **not implemented**. There is no `convex/http.ts`. Payment detection runs on the poll (`publico.vigilar` → `tickSondeo`, about every 2 s while the cobro is open) and the cron sweep (every minute), both ending in the same authenticated GET (ADR-0004). Read every webhook mention below as design, not as shipped behaviour.
+
 Not in M1: Postgres, Rust, a queue, a second service, any AI model on the payment path (ADR-0001).
 
 ## 2. Shape
@@ -490,6 +492,7 @@ Names are final; WP-OS-01 ships them as typed stubs, WP-OS-02 implements them.
 |---|---|---|---|
 | `negocio.obtener()` | query | panel | `{nombre, giro, colorMarca, modo, cobrosPausados, cuentaLista}` |
 | `negocio.actualizarPerfil({nombre, giro, colorMarca})` | mutation | dueño | `{ok}`. Cannot touch mode or destination. |
+| `negocio.pausarCobros({pausados})` | mutation | dueño | `{ok}`. Sets the kill switch: while paused `cobros.crear` and `cobros.reintentar` throw `COBROS_PAUSADOS`; verification, expiry and cancel keep working. Writes `cobros.pausados` to the bitácora only when the value changes. DEMO: 10 calls/min. |
 | `cobros.crear({claveIdempotencia, concepto, montoCentavos, tipo?})` | mutation | dueño | `{publicId, folio, estado}`. `tipo` defaults to `qr`. |
 | `cobros.listar({estado?, paginationOpts})` | query | panel | page of `{publicId, folio, concepto, montoCentavos, estado, alerta?, creadoEn}` |
 | `cobros.obtener({publicId})` | query | panel | cobro + intento activo (`urlPago`, `qrString`) + pago summary |
@@ -515,7 +518,7 @@ Screens of M1 follow the approved prototype (presentation, slides 6 and 7):
 | `/panel` | Three tiles (Cobrado hoy, Por liberar, En revisión) and the cobros table: folio, concepto, monto, estado chip. |
 | `/panel/nuevo` | Concepto + monto → creates the cobro. Then: native CoDi QR (fixed amount, 24-hour expiration); "Pagar con link" is offered only after the QR intento is terminal or expired. A disabled "Enviar por WhatsApp" carries the note "Disponible en PAYVRO Cloud (plan Pro)". |
 | `/panel/cobros/[publicId]` | Detail, estado, timeline (Cobro creado · Pago verificado · Liberado) from the bitácora. Shows the native CoDi QR; offers "Pagar con link" only when the QR intento is terminal or expired. |
-| `/panel/ajustes` | Nombre, giro, color. Read-only: mode, whether the account is `ACTIVE`. Never shows the key, the account id or a CLABE. |
+| `/panel/ajustes` | Nombre, giro, color, and the pause switch for new cobros. Read-only: mode, whether the account is `ACTIVE`. Never shows the key, the account id or a CLABE. |
 | `/pagar/[publicId]` | Payer page: business name on its color, amount, concept, native CoDi QR with a 24-hour expiration, link fallback when available, estado chip, DEMO button "Simular pago" when in DEMO. |
 
 An order's QR is scanned from the payer's bank app and carries the fixed cobro amount. A payment link is a separately reserved fallback; it is not created while the QR intento remains active.
