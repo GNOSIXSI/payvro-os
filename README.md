@@ -19,46 +19,9 @@ PAYVRO OS es código disponible (fair-code): una instalación para un negocio, c
 
 > **Estado:** en construcción, en público, durante el Hackatón México (14-nov a 12-dic de 2026).
 > - **Hito 1, listo para DEMO (parcial, 15-nov):** pantallas, motor en modo DEMO con verificación y una sola liberación por cobro, conexión LIVE por QR CoDi verificada con una lectura a pey, y el camino feliz probado de punta a punta en DEMO. Falta para cerrarlo: un cobro real de $0.01 verificado y liberado.
-> - **Sigue:** LIVE de punta a punta: Clerk, llaves de pey y un cobro real de $0.01. El endurecimiento del motor (PV-04) y el alta de dueño LIVE (PV-02) ya están en `main`. Aún no hay un cobro LIVE hecho.
+> - **Sigue:** LIVE de punta a punta: Clerk, llaves de pey y un cobro real de $0.01. El endurecimiento del motor de verificación y el alta de dueño LIVE ya están en `main`. Aún no hay un cobro LIVE hecho.
+> - Guías: [`docs/runbooks/alta-dueno-live.md`](docs/runbooks/alta-dueno-live.md), [`docs/live-runbook.md`](docs/live-runbook.md) (variables, despliegue, primer cobro y rollback) y [`docs/mcp-live.md`](docs/mcp-live.md) (el servidor MCP contra pey real).
 > - El orden y los paquetes de trabajo están en [`PLAN.md`](PLAN.md). El diario de construcción está en [`docs/bitacora/`](docs/bitacora/).
-
-## Para el jurado
-
-**Qué es, en tres líneas.** Un negocio crea un cobro, su cliente paga con CoDi desde su banco y PAYVRO le pregunta directo a pey, con la llave del negocio, si el dinero llegó por el monto correcto. Solo entonces libera el pedido; si algo no cuadra, queda **En revisión**. El dinero va de tu cliente a tu cuenta y PAYVRO no cobra comisión.
-
-**Cómo verlo.**
-
-- Sin instalar nada: [payvro-os.vercel.app](https://payvro-os.vercel.app) corre en modo DEMO. Sigue los seis pasos de la sección siguiente.
-- En tu computadora: necesitas Node 24 y una cuenta de Convex (el login abre el navegador). Los comandos están más abajo. No medimos el tiempo en una máquina limpia; cuenta con unos minutos.
-- Desde un agente de código: [`payvro-mcp`](https://github.com/GNOSIXSI/payvro-mcp) (MIT) deja que un agente de código cree y consulte cobros CoDi con tu llave de pey. Probado en DEMO con Claude Code, Codex CLI y Cursor CLI en Linux; no se ha corrido contra pey real y en Windows no está soportado.
-
-**Arquitectura en una imagen** (detalle en [`ARCHITECTURE.md`](ARCHITECTURE.md) y [ADR-0004](docs/adr/0004-get-es-la-verdad.md)):
-
-```mermaid
-flowchart LR
-  C[Cliente paga con CoDi] --> P[pey]
-  P -. "webhook: diseñado, aún no implementado" .-> V
-  S[Barrido cada minuto] --> V
-  Q[Sondeo mientras alguien mira el cobro] --> V
-  V["Convex: GET autenticado a pey (la verdad)"] --> R{¿Monto, cuenta y método coinciden?}
-  R -- sí --> L[Liberado, con bitácora]
-  R -- no --> E[En revisión, nunca se libera solo]
-```
-
-El diseño trata al webhook como timbre: avisa que hay que preguntar y no prueba nada. **Esa ruta todavía no está implementada en este repositorio**; hoy la detección usa solo el sondeo y el barrido, que llegan al mismo GET.
-
-**Qué está medido y qué falta.**
-
-| | Estado |
-|---|---|
-| Camino completo en DEMO (cobro, pago simulado, verificación, liberación, bitácora) | Probado de punta a punta en CI (`npm run gate` incluye Playwright en DEMO) y con `npm run smoke:demo` |
-| Endurecimiento del motor de verificación (PV-04) y alta de dueño LIVE (PV-02) | Mezclado en `main` con su gate en verde |
-| Conexión LIVE por QR CoDi | Verificada con una lectura a pey; no con un cobro |
-| **Cobro LIVE de $0.01 verificado y liberado** | **Pendiente.** Lo corre el fundador; no hay evidencia todavía |
-| MCP contra pey real | Pendiente. Probado con stubs y en DEMO (Claude Code, Codex CLI y Cursor CLI en Linux) |
-| Webhook de pey | Diseñado en `ARCHITECTURE.md`, no implementado: no hay ruta HTTP en `convex/` |
-| MCP en Windows | No soportado: fallan 2 tests |
-| PAYVRO Cloud | Hoja de ruta. No existe como producto |
 
 ## Pruébalo en un minuto (modo DEMO)
 
@@ -111,7 +74,7 @@ Un solo motor, cuatro pasos:
 | 3 | **Pago verificado** | PAYVRO consulta a pey con tu llave y compara monto y cuenta. |
 | 4 | **Liberación** | El pedido pasa a «Liberado» y queda en la bitácora. |
 
-La verdad del pago es siempre una consulta autenticada a pey. En el diseño, el aviso que manda pey (webhook) solo sirve de timbre: nos dice que vayamos a preguntar; esa ruta aún no está implementada. Un barrido periódico rescata los avisos que se pierdan.
+La verdad del pago es siempre una consulta autenticada a pey. Mientras alguien tiene el cobro abierto, un sondeo consulta a pey cada pocos segundos; un barrido periódico rescata lo que nadie estaba mirando. En el diseño, el aviso de pey (webhook) sería solo un timbre; esa ruta todavía no está implementada.
 
 La primera plantilla es **Pedido que se libera**, pensada para quien vende por WhatsApp o Instagram. Siguen anticipo de cita, cotización que arranca y mostrador.
 
@@ -145,10 +108,6 @@ Cada paquete de trabajo vive en [`docs/wp/`](docs/wp/) y se entrega en una rama 
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Módulos, datos, estados y flujos. |
 | [`SECURITY.md`](SECURITY.md) | Modelo de amenazas y cómo reportar una vulnerabilidad. |
 | [`PLAN.md`](PLAN.md) | Hitos y paquetes de trabajo. |
-
-## PAYVRO OS y PAYVRO Cloud
-
-El motor está disponible bajo FSL-1.1-ALv2. PAYVRO OS es para quien quiere instalarlo y operarlo por su cuenta, con su propia llave de pey. PAYVRO Cloud, un servicio hospedado por GNOSIX para quien prefiera no instalar nada, es **hoja de ruta**: todavía no existe como producto ni hay lista de espera. Cuando exista, usará el mismo motor.
 
 ## Licencia
 

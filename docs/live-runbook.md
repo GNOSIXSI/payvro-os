@@ -1,6 +1,6 @@
 # Runbook LIVE: del despliegue al primer cobro de $0.01
 
-Para el fundador. Cubre dónde va cada variable, el despliegue, el cobro real de un centavo, cómo comprobarlo y cómo deshacerlo. Nada de esto se ha corrido contra pey real: **no hay todavía un cobro LIVE hecho**. Cada paso dice qué debería pasar; lo que pase de verdad es lo que se anota como evidencia.
+Guía para quien opera su propia instalación de PAYVRO OS. Cubre dónde va cada variable, el despliegue, el cobro real de un centavo, cómo comprobarlo y cómo deshacerlo. Nada de esto se ha corrido contra pey real: **no hay todavía un cobro LIVE hecho**. Cada paso dice qué debería pasar; lo que pase de verdad es lo que se anota como evidencia.
 
 Reglas que no se rompen: nunca pegues una llave, una CLABE ni un id de cuenta en un chat, un commit, una captura o un log. Este runbook usa solo **nombres** de variables. Cada cobro real exige tu OK explícito; el OK de uno no vale para el siguiente.
 
@@ -51,7 +51,7 @@ La comprobación de la cuenta de pey (`doctor`) va en el §3, después del alta:
 ## 3. Despliegue
 
 1. Alta del dueño según [`runbooks/alta-dueno-live.md`](runbooks/alta-dueno-live.md): deployment LIVE **nuevo y separado** del DEMO. No cambies de modo una instalación DEMO.
-2. Next.js en Vercel: importa el repo, pon las variables de §1 y usa como build command `npx convex deploy --cmd 'npm run build'` (`INSTALL.md` §5A.3; el repo no trae `vercel.json`). `payvro-os.vercel.app` hoy es DEMO: el sitio LIVE debe ser otro proyecto o dejar de ser el que ve el jurado. **Esa decisión es tuya.**
+2. Next.js en Vercel: importa el repo, pon las variables de §1 y usa como build command `npx convex deploy --cmd 'npm run build'` (`INSTALL.md` §5A.3; el repo no trae `vercel.json`). Un sitio DEMO y uno LIVE son proyectos distintos: no conviertas un despliegue DEMO en LIVE.
 3. Define `PAYVRO_PUBLIC_URL` con el dominio final.
 4. **Diagnóstico sin ver valores**, ya con el alta hecha: `npm run doctor` corre `diagnostico:revisar` contra el deployment que diga `CONVEX_DEPLOYMENT` en tu `.env.local` (`scripts/doctor.mjs:74`, sin `--prod`): comprueba que apunta al deployment LIVE, o ejecuta la acción `diagnostico:revisar` desde **Functions** en el dashboard del LIVE. Debe dar `presente` en `PEY_API_KEY`, `PEY_BANK_ACCOUNT_ID`, `CLERK_JWT_ISSUER_DOMAIN` y `PAYVRO_OWNER_EMAILS`, y `cuenta en pey` en `ACTIVE`. `PEY_WEBHOOK_SECRET` y `PAYVRO_PUBLIC_URL` pueden decir `falta` sin que sea un error (`scripts/doctor.mjs:50-53`). Si dice `PENDING` o `PROCESSING`, pey aún no activó la cuenta (hasta 5 días hábiles según pey): quédate en DEMO. La cuenta se revisa al pedir el diagnóstico y cada 24 h (`convex/motor/cuenta.ts:58-69`, `convex/crons.ts:8`).
 5. Abre el sitio **sin sesión**: `/panel` debe mandarte a `/entrar`. Entra con tu correo de la lista: el panel carga **sin** la etiqueta `DEMO`. Con otro correo debe negarte (`NO_AUTORIZADO`, `convex/puertos.ts:43-45`).
@@ -75,26 +75,26 @@ La verdad es la lectura autenticada a pey que hace Convex (`leerTransaccion`, `l
 
 La bitácora del cobro debe mostrar, en este orden: `cobro.creado`, `intento.reservado`, `pey.llamada`, `intento.creado`, `pago.verificado`, `cobro.liberado` (nombres emitidos en `convex/motor/`; el orden es el de `INSTALL.md` §7 y está por confirmar con el primer cobro real).
 
-Evidencia a guardar (para el video y la bitácora pública):
+Evidencia a guardar de la prueba:
 
 - [ ] Captura del panel con el cobro en **Liberado**, sin etiqueta DEMO.
 - [ ] Captura de la bitácora con las seis entradas y su hora.
-- [ ] Una línea en `docs/bitacora/<fecha>.md`: fecha y hora, monto, resultado, y qué se vio distinto de lo esperado.
-- [ ] Antes de publicar cualquier captura, tapa o recorta: nombre real, CLABE, id de cuenta de pey, correo y teléfono (las reglas del Hackatón §16.4 prohíben datos reales de terceros en demos, videos y repos).
+- [ ] Una nota con fecha y hora, monto, resultado, y qué se vio distinto de lo esperado.
+- [ ] Antes de compartir cualquier captura, tapa o recorta: nombre real, CLABE, id de cuenta de pey, correo y teléfono.
 
 ## 6. Lo que este checkout no tiene (para no prometerlo)
 
 - **Webhook.** `INSTALL.md` §6 y `ARCHITECTURE.md` describen `/webhooks/pey`, pero no hay `convex/http.ts` ni ruta alguna en este checkout. La detección usa sondeo y barrido. No registres nada en pey.
 - **Cobro por link en LIVE:** no existe (§4.2).
-- **Pausar cobros desde el panel:** el campo `cobrosPausados` existe y se respeta al crear (`convex/motor/cobros.ts:76`, `:187`), pero ninguna función lo pone en `true`. No cuentes con él para el rollback.
-- **Pey real:** nunca se ha corrido. Lo no medido sigue siendo «pendiente».
+- **Pey real:** nunca se ha corrido contra una cuenta real en este repositorio. Lo no medido sigue siendo «pendiente».
 
 ## 7. Rollback
 
 Orden, de menos a más drástico:
 
-1. **Dejar de cobrar:** borra `PEY_API_KEY` en el dashboard de Convex. Sin ella no se pueden crear cobros ni leer a pey (`CUENTA_NO_ACTIVA`, `convex/puertos.ts:92-94`). Un QR que ya emitiste puede seguir pagándose en el banco y el dinero llega a tu cuenta, pero PAYVRO no podrá verificarlo hasta que restituyas la llave; no lo des por pagado a ojo.
-2. **Revocar la llave en pey** y crear otra si hubo cualquier duda sobre exposición. Borrar el archivo no revoca nada.
-3. **Cerrar el acceso al panel:** vacía `PAYVRO_OWNER_EMAILS` (nadie entra, `convex/puertos.ts:43`) y revoca la sesión del dueño en Clerk.
-4. **Volver a DEMO:** no cambies el modo del deployment LIVE. Deja `payvro-os.vercel.app` como DEMO y el sitio LIVE apagado o sin llaves.
-5. Anota en la bitácora qué se deshizo y por qué.
+1. **Pausar cobros nuevos:** en **Ajustes** pulsa **Pausar cobros** (`negocio.pausarCobros`, `convex/negocio.ts`). Mientras está pausado no se crean ni se reintentan cobros (`COBROS_PAUSADOS`, `convex/motor/cobros.ts:76,187`); los cobros que ya existen se siguen verificando y los QR ya emitidos siguen siendo pagables.
+2. **Dejar de cobrar del todo:** borra `PEY_API_KEY` en el dashboard de Convex. Sin ella no se pueden crear cobros ni leer a pey (`CUENTA_NO_ACTIVA`, `convex/puertos.ts:92-94`). Un QR que ya emitiste puede seguir pagándose en el banco y el dinero llega a tu cuenta, pero PAYVRO no podrá verificarlo hasta que restituyas la llave; no lo des por pagado a ojo.
+3. **Revocar la llave en pey** y crear otra si hubo cualquier duda sobre exposición. Borrar el archivo no revoca nada.
+4. **Cerrar el acceso al panel:** vacía `PAYVRO_OWNER_EMAILS` (nadie entra, `convex/puertos.ts:43`) y revoca la sesión del dueño en Clerk.
+5. **Volver a DEMO:** no cambies el modo del deployment LIVE. Deja el sitio DEMO como está y el sitio LIVE apagado o sin llaves.
+6. Anota qué se deshizo y por qué.

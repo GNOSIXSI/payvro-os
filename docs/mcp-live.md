@@ -1,6 +1,6 @@
 # MCP en LIVE: crear un cobro desde Claude Code
 
-Para el fundador. Describe cómo correr [`payvro-mcp`](https://github.com/GNOSIXSI/payvro-mcp) en modo LIVE. **Todavía no se ha corrido contra pey real.** Lo que sigue sale de leer el código y el README de `payvro-mcp` (main `23dd220`), no de una corrida. Lo único medido es DEMO en Linux.
+Guía para quien opera su propia cuenta de pey. Describe cómo correr [`payvro-mcp`](https://github.com/GNOSIXSI/payvro-mcp) en modo LIVE. **Todavía no se ha corrido contra pey real.** Lo que sigue sale de leer el código y el README de `payvro-mcp` (main `23dd220`), no de una corrida. Lo único medido es DEMO en Linux.
 
 ## Qué es y qué no es
 
@@ -84,7 +84,7 @@ El POST a pey tuvo un resultado desconocido. **No reintentes y no borres el jour
 ## 7. Evidencia
 
 - [ ] Captura de la conversación en Claude Code con `chargeId` y estado (tapa `qrPayload`, ids de cuenta y cualquier dato personal).
-- [ ] Captura del cobro `PAID` y la línea de bitácora pública con fecha, monto y resultado.
+- [ ] Captura del cobro `PAID`, con fecha, monto y resultado.
 - [ ] Nota de qué se vio distinto de lo escrito aquí: este documento se corrige con eso.
 
 ## Pendiente de medir
