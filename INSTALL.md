@@ -106,13 +106,15 @@ Antes de desplegar, confirma con el dueño el destino y el proyecto. Después, a
 
 ### 4.5 Comprobar configuración LIVE
 
-Con el CLI apuntando al deployment LIVE correcto y el perfil creado, ejecuta:
+Con el perfil creado, comprueba explícitamente el deployment de **Production** del proyecto LIVE:
 
 ```bash
-npm run doctor
+npx convex run --prod diagnostico:revisar
 ```
 
-El diagnóstico muestra nombres de variables y si están presentes; nunca imprime sus valores. En LIVE deben estar presentes `PEY_API_KEY`, `PEY_BANK_ACCOUNT_ID`, `CLERK_JWT_ISSUER_DOMAIN` y `PAYVRO_OWNER_EMAILS`, y el estado de la cuenta debe ser `ACTIVE`. Si no lo es, no crees cobros y resuelve la configuración con el proveedor correspondiente.
+También puedes ejecutar `diagnostico:revisar` desde **Functions** en el dashboard, seleccionando el deployment **Production** del proyecto LIVE. Confirma que el CLI o dashboard apunta al proyecto correcto. El diagnóstico muestra nombres de variables y si están presentes; nunca imprime sus valores. En LIVE deben estar presentes `PEY_API_KEY`, `PEY_BANK_ACCOUNT_ID`, `CLERK_JWT_ISSUER_DOMAIN` y `PAYVRO_OWNER_EMAILS`, y el estado de la cuenta debe ser `ACTIVE`. Si no lo es, no crees cobros y resuelve la configuración con el proveedor correspondiente.
+
+`npm run doctor` ejecuta `diagnostico:revisar` sin `--prod`; lee el deployment indicado por `CONVEX_DEPLOYMENT` en `.env.local` (el deployment dev configurado en 4.1), por lo que no comprueba Production. **Nunca cargues variables LIVE en el deployment dev para que `npm run doctor` pase.**
 
 El dueño selecciona el monto de cualquier prueba real y debe autorizarla explícitamente antes de crear el cobro. En esta versión, LIVE admite cobros CoDi QR. El dueño paga desde la aplicación bancaria de su negocio; PAYVRO verifica con pey y muestra **Liberado** solo cuando la evidencia coincide. Si el cobro queda **En revisión**, no lo fuerces ni crees otro cobro para sustituirlo: revisa la bitácora.
 
