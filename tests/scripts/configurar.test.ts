@@ -25,7 +25,7 @@ function crearDependencias({
   const ejecutarConvex = vi.fn((args: string[], input?: Buffer) => {
     argumentos.push([...args]);
     if (input) entradas.push(Buffer.from(input));
-    if (args[1] === "get") {
+    if (args[2] === "get") {
       return {
         status: 0,
         stdout: Buffer.from(`Environment variable not found (on prod deployment ${DEPLOYMENT})`),
@@ -79,7 +79,7 @@ describe("configurar", () => {
     expect(deps.ejecutarConvex.mock.calls
       .filter(([, entrada]) => entrada)
       .every(([, entrada]) => (entrada as Buffer).every((byte) => byte === 0))).toBe(true);
-    expect(deps.argumentos.filter((args) => args[1] === "set").map((args) => args[3])).toEqual([
+    expect(deps.argumentos.filter((args) => args[2] === "set").map((args) => args[4])).toEqual([
       "PEY_API_KEY",
       "PAYVRO_OWNER_EMAILS",
       "CLERK_JWT_ISSUER_DOMAIN",
@@ -89,7 +89,7 @@ describe("configurar", () => {
     expect(salida).not.toContain(API_KEY);
     expect(salida).not.toContain(CUENTA_ID);
     expect(salida).not.toContain("No imprimir");
-    expect(deps.argumentos.filter((args) => args[1] === "set").every((args) => args[2] === "--prod")).toBe(true);
+    expect(deps.argumentos.filter((args) => args[2] === "set").every((args) => args[3] === "--prod")).toBe(true);
   });
 
   it("does not write when pey rejects the API key and exits nonzero", async () => {

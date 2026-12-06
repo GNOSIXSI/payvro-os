@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { createInterface, emitKeypressEvents } from "node:readline";
+import { emitKeypressEvents } from "node:readline";
+import { createInterface } from "node:readline/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -122,7 +123,7 @@ function capturarTexto(valor) {
 
 function obtenerDeploymentProduction(ejecutarConvex, aleatorio) {
   const nombreSonda = `_PAYVRO_CONFIGURAR_${aleatorio()}`;
-  const resultado = ejecutarConvex(["env", "get", "--prod", nombreSonda]);
+  const resultado = ejecutarConvex(["convex", "env", "get", "--prod", nombreSonda]);
   let captura = `${capturarTexto(resultado?.stdout)}\n${capturarTexto(resultado?.stderr)}`;
   try {
     const coincidencia = captura.replace(REGEX_ANSI, "").match(REGEX_DEPLOYMENT);
@@ -249,7 +250,7 @@ export async function configurar({
       const entrada = Buffer.from(asignacion.valor, "utf8");
       let resultado;
       try {
-        resultado = ejecutarConvex(["env", "set", "--prod", asignacion.nombre], entrada);
+        resultado = ejecutarConvex(["convex", "env", "set", "--prod", asignacion.nombre], entrada);
       } finally {
         entrada.fill(0);
       }
