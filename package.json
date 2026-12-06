@@ -21,6 +21,7 @@
     "secrets": "gitleaks dir . --redact --no-banner && gitleaks git . --log-opts=--all --redact --no-banner",
     "doctor": "node scripts/doctor.mjs",
     "smoke:demo": "node scripts/smoke-demo.mjs",
+    "configurar": "node scripts/configurar.mjs",
     "audit": "node scripts/revisar-bundle.mjs --audit",
     "publico": "node scripts/revisar-publico.mjs",
     "bundle:revisar": "node scripts/revisar-bundle.mjs",
