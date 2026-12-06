@@ -65,7 +65,8 @@ DEMO y LIVE comparten el motor de estados y verificación; DEMO usa un simulador
 | `convex/` | Funciones de backend, almacenamiento y tareas periódicas. |
 | `packages/engine/` | Estados, manejo de montos, verificación y adaptadores de pago. |
 | `tests/`, `e2e/` | Pruebas unitarias, del backend y de interfaz. |
-| `docs/` | Contexto, arquitectura, decisiones, instalación y paquetes de trabajo. |
+| `CONTEXT.md`, `ARCHITECTURE.md`, `SECURITY.md`, `INSTALL.md` | Contexto, arquitectura, seguridad e instalación (archivos en la raíz). |
+| `docs/` | Decisiones, guías operativas y paquetes de trabajo. |
 | `public/brand/` | Recursos de marca. |
 
 ## Instalar o contribuir
