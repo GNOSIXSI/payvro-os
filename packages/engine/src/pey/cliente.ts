@@ -7,6 +7,7 @@ import {
   normalizarPaginaTransacciones,
   normalizarRespuestaQr,
   normalizarTransaccionPey,
+  validarSobrePaginaTransacciones,
   validarPayvroId,
   validarQrId,
   validarUlid,
@@ -240,7 +241,7 @@ export function crearClientePey(opciones: PeyClienteOpciones): PeyPuerto {
     listarTransaccionesCuenta,
     leerCuenta: async () => {
       if (bankAccountId === undefined) {
-        await getJson("/transaction/api-key", normalizarPaginaTransacciones);
+        await getJson("/transaction/api-key", validarSobrePaginaTransacciones);
         return { codiStatus: "CUENTA_DE_LA_LLAVE" };
       }
       return getJson(`/bank-account/${encodeURIComponent(bankAccountId)}`, (body) => normalizarCuenta(body, bankAccountId));

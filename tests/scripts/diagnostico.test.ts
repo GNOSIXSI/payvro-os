@@ -15,6 +15,7 @@ function harness() {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 describe("diagnostico.revisar", () => {

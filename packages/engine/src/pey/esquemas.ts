@@ -204,6 +204,12 @@ export function normalizarPaginaTransacciones(value: unknown): PaginaTransaccion
   return { transactions, nextToken, descartadas: idsDescartadas.length, idsDescartadas, datosDescartadas };
 }
 
+export function validarSobrePaginaTransacciones(value: unknown): void {
+  const page = record(value);
+  if (!Array.isArray(page.items)) return invalid();
+  if (Object.hasOwn(page, "nextToken")) token(page.nextToken);
+}
+
 export function normalizarRespuestaQr(value: unknown): { id: string; qrString: string } {
   const response = record(value);
   const qrString = string(response.qrString, 16_384);

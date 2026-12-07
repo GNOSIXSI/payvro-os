@@ -68,6 +68,36 @@ describe("LIVE pey QR client", () => {
     expect(falso.llamadas.map(({ url }) => new URL(url).pathname)).toEqual(["/codi/qr", "/transaction/api-key"]);
   });
 
+  it("validates only the API-key transaction page envelope when no account id is configured", async () => {
+    const falso = fetchFalso([{
+      status: 200,
+      body: {
+        items: [{ id: TX_ID, status: "FAILED", payableType: "API_CODI_QR", payableId: QR_ID }],
+        nextToken: null,
+      },
+    }]);
+    const pey = crearClientePey({ apiKey: "sentinel", fetch: falso.fetcher, modo: "live" });
+
+    await expect(pey.leerCuenta()).resolves.toEqual({ codiStatus: "CUENTA_DE_LA_LLAVE" });
+    expect(falso.llamadas).toHaveLength(1);
+  });
+
+  it("accepts an API-key transaction page without nextToken when no account id is configured", async () => {
+    const falso = fetchFalso([{ status: 200, body: { items: [] } }]);
+    const pey = crearClientePey({ apiKey: "sentinel", fetch: falso.fetcher, modo: "live" });
+
+    await expect(pey.leerCuenta()).resolves.toEqual({ codiStatus: "CUENTA_DE_LA_LLAVE" });
+    expect(falso.llamadas).toHaveLength(1);
+  });
+
+  it("still rejects an unauthorized API-key transaction listing when no account id is configured", async () => {
+    const falso = fetchFalso([{ status: 401, body: {} }]);
+    const pey = crearClientePey({ apiKey: "sentinel", fetch: falso.fetcher, modo: "live" });
+
+    await expect(pey.leerCuenta()).rejects.toMatchObject({ codigo: "PEY_HTTP", httpStatus: 401 });
+    expect(falso.llamadas).toHaveLength(1);
+  });
+
   it("rejects a malformed configured bank account id instead of treating it as absent", () => {
     const falso = fetchFalso([]);
     expect(() => crearClientePey({ apiKey: "sentinel", bankAccountId: "not-a-ulid", fetch: falso.fetcher, modo: "live" })).toThrow();
