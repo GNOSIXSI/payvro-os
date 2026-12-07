@@ -7,6 +7,7 @@ export { evaluar } from "./verificacion";
 export type { Esperado, Evidencia, Veredicto, MotivoRevision } from "./verificacion";
 export { crearSimulador } from "./pey/simulador";
 export { crearClientePey, PeyClientError } from "./pey/cliente";
+export { validarUlid } from "./pey/esquemas";
 export type { PeyClienteOpciones } from "./pey/cliente";
 export type { VariantePago, SimStore } from "./pey/simulador";
 export type { PeyPuerto, ResultadoCrear } from "./pey/puerto";

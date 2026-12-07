@@ -10,7 +10,7 @@ export interface ResolucionNegocio {
 }
 export interface CredencialPey {
   apiKey: string;
-  bankAccountId: string;
+  bankAccountId?: string;
   webhookSecret?: string;
 }
 

@@ -120,6 +120,28 @@ describe("LIVE QR verification and heartbeat at the Convex caller boundary", () 
     expect(state.pagos[0].resultado).toBe(expected);
   });
 
+  it("verifies key-linked QR evidence without querying a bank-account listing", async () => {
+    vi.stubEnv("PEY_BANK_ACCOUNT_ID", undefined);
+    const t = nuevoLiveHarness();
+    const negocioId = await insertarNegocioLive(t);
+    const { intentoId, cobroId } = await insertarIntentoLive(t, negocioId);
+    await t.run((ctx) => ctx.db.patch(intentoId, { destino: "cuenta_de_la_llave" }));
+    const tx = transaccionWire(TX_ID);
+    const fetcher = fixtureFetch((url) => {
+      if (url.pathname === `/transaction/codi/qr/${QR_ID}`) return respuestaJson(200, { items: [{ id: TX_ID }], nextToken: null });
+      if (url.pathname === `/transaction/${TX_ID}`) return respuestaJson(200, tx);
+      throw new Error(`unexpected pey request: ${url.pathname}`);
+    });
+
+    await expect(t.action(internal.motor.verificar.verificarIntento, { intentoId, origen: "sondeo" }))
+      .resolves.toEqual({ ok: true, resultado: "coincide" });
+    const result = await t.run((ctx) => ctx.db.get(cobroId));
+    expect(result?.estado).toBe("liberado");
+    expect(fetcher.mock.calls.map(([input]) => new URL(String(input)).pathname)).toEqual([
+      `/transaction/codi/qr/${QR_ID}`, `/transaction/${TX_ID}`,
+    ]);
+  });
+
   it("requires account-list membership from a later page before releasing", async () => {
     const t = nuevoLiveHarness();
     const negocioId = await insertarNegocioLive(t);

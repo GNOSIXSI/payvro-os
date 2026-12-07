@@ -88,6 +88,38 @@ describe("doctor", () => {
     expect(salida).not.toContain(SENTINELA_CORREO);
   });
 
+  it("keeps LIVE green without the optional id and names the key-linked CoDi account", () => {
+    const corrida = correr({
+      modo: "live",
+      peyApiKey: true,
+      peyBankAccountId: false,
+      peyWebhookSecret: false,
+      clerkJwtIssuerDomain: true,
+      payvroPublicUrl: false,
+      ownerEmails: 1,
+      cuentaPey: "CUENTA_DE_LA_LLAVE",
+    });
+
+    expect(corrida.status).toBe(0);
+    expect(texto(corrida)).toContain("cuenta CoDi ligada a la llave");
+    expect(texto(corrida)).not.toContain("no se pudo consultar");
+  });
+
+  it("does not report LIVE ready when key validation could not be completed", () => {
+    const corrida = correr({
+      modo: "live",
+      peyApiKey: true,
+      peyBankAccountId: false,
+      peyWebhookSecret: false,
+      clerkJwtIssuerDomain: true,
+      payvroPublicUrl: false,
+      ownerEmails: 1,
+      cuentaPey: "no_se_pudo_consultar",
+    });
+
+    expect(corrida.status).toBe(1);
+  });
+
   it("does not echo an invalid mode string", () => {
     const corrida = correr({
       modo: SENTINELA_LLAVE,

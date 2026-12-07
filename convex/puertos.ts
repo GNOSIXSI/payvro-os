@@ -5,6 +5,7 @@ import { internalQuery } from "./_generated/server";
 import type { ActionCtx, MutationCtx, QueryCtx } from "./_generated/server";
 import type { Modo, PuertosMotor, ResolucionNegocio } from "./motor/puertos";
 import { nuevoId } from "@payvro/engine/ids";
+import { validarUlid } from "@payvro/engine";
 
 export function modo(): Modo {
   const configurado = process.env.PAYVRO_MODE;
@@ -89,14 +90,29 @@ export async function credencialPey(ctx: ActionCtx, negocioId: Id<"negocios">) {
   }
   const apiKey = process.env.PEY_API_KEY;
   const bankAccountId = process.env.PEY_BANK_ACCOUNT_ID;
-  if (!apiKey || !bankAccountId) {
-    throw new ConvexError({ codigo: "CUENTA_NO_ACTIVA", mensaje: "Falta la configuración de pagos. Verifica la cuenta antes de crear cobros." });
+  if (!apiKey) {
+    throw new ConvexError({ codigo: "CUENTA_NO_ACTIVA", mensaje: "Falta la llave de pey. Configúrala antes de crear cobros." });
   }
-  return { apiKey, bankAccountId, ...(process.env.PEY_WEBHOOK_SECRET ? { webhookSecret: process.env.PEY_WEBHOOK_SECRET } : {}) };
+  return {
+    apiKey,
+    ...(bankAccountId ? { bankAccountId } : {}),
+    ...(process.env.PEY_WEBHOOK_SECRET ? { webhookSecret: process.env.PEY_WEBHOOK_SECRET } : {}),
+  };
 }
 
 export function peyConfiguracionDisponible(): boolean {
-  return Boolean(process.env.PEY_API_KEY && process.env.PEY_BANK_ACCOUNT_ID);
+  return Boolean(process.env.PEY_API_KEY);
+}
+
+export function peyCuentaEspecificaConfigurada(): boolean {
+  const bankAccountId = process.env.PEY_BANK_ACCOUNT_ID;
+  if (bankAccountId === undefined || bankAccountId === "") return false;
+  try {
+    validarUlid(bankAccountId);
+  } catch {
+    throw new ConvexError({ codigo: "CUENTA_NO_ACTIVA", mensaje: "El id de cuenta de pey no tiene un formato válido." });
+  }
+  return true;
 }
 
 export function urlsRetorno(cobroPublicId: string) {

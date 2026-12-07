@@ -15,6 +15,7 @@ const cuentaInforme = v.union(
   v.literal("ERROR"),
   v.literal("no_se_pudo_consultar"),
   v.literal("no_aplica"),
+  v.literal("CUENTA_DE_LA_LLAVE"),
 );
 
 function presente(valor: string | undefined): boolean {
@@ -34,8 +35,8 @@ function contarDueños(valor: string | undefined): number {
 
 function cuentaVisible(
   estado: string,
-): "ACTIVE" | "PENDING" | "PROCESSING" | "ERROR" | "no_se_pudo_consultar" {
-  if (estado === "ACTIVE" || estado === "PENDING" || estado === "PROCESSING" || estado === "ERROR") return estado;
+): "ACTIVE" | "PENDING" | "PROCESSING" | "ERROR" | "no_se_pudo_consultar" | "CUENTA_DE_LA_LLAVE" {
+  if (estado === "ACTIVE" || estado === "PENDING" || estado === "PROCESSING" || estado === "ERROR" || estado === "CUENTA_DE_LA_LLAVE") return estado;
   return "no_se_pudo_consultar";
 }
 
@@ -53,7 +54,7 @@ export const revisar = internalAction({
   }),
   handler: async (ctx) => {
     const modo = modoDe(process.env.PAYVRO_MODE);
-    let cuentaPey: "ACTIVE" | "PENDING" | "PROCESSING" | "ERROR" | "no_se_pudo_consultar" | "no_aplica" = "no_aplica";
+    let cuentaPey: "ACTIVE" | "PENDING" | "PROCESSING" | "ERROR" | "no_se_pudo_consultar" | "no_aplica" | "CUENTA_DE_LA_LLAVE" = "no_aplica";
     if (modo === "live") {
       const revision: { ok: boolean; estado: string } = await ctx.runAction(internal.motor.cuenta.comprobarCuenta, {});
       cuentaPey = cuentaVisible(revision.estado);

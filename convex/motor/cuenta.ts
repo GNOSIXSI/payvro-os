@@ -7,9 +7,9 @@ import { crearPeyPuerto } from "./peyPuerto";
 
 const estadoCuenta = v.union(
   v.literal("ACTIVE"), v.literal("PENDING"), v.literal("PROCESSING"), v.literal("ERROR"),
-  v.literal("CONFIGURACION_AUSENTE"), v.literal("NO_DISPONIBLE"),
+  v.literal("CONFIGURACION_AUSENTE"), v.literal("NO_DISPONIBLE"), v.literal("CUENTA_DE_LA_LLAVE"),
 );
-type EstadoCuenta = "ACTIVE" | "PENDING" | "PROCESSING" | "ERROR" | "CONFIGURACION_AUSENTE" | "NO_DISPONIBLE";
+type EstadoCuenta = "ACTIVE" | "PENDING" | "PROCESSING" | "ERROR" | "CONFIGURACION_AUSENTE" | "NO_DISPONIBLE" | "CUENTA_DE_LA_LLAVE";
 
 export const negocioLive = internalQuery({
   args: {},
@@ -46,6 +46,7 @@ async function leerEstadoCuenta(ctx: ActionCtx, negocioId: Id<"negocios">): Prom
       case "PENDING":
       case "PROCESSING":
       case "ERROR":
+      case "CUENTA_DE_LA_LLAVE":
         return resultado.codiStatus;
       default:
         return "NO_DISPONIBLE";
@@ -65,6 +66,6 @@ export const comprobarCuenta = internalAction({
     if (!negocio) return { ok: false, estado: "NO_DISPONIBLE" };
     const estado = await leerEstadoCuenta(ctx, negocio.negocioId);
     await ctx.runMutation(internal.motor.cuenta.guardarEstado, { negocioId: negocio.negocioId, estado });
-    return { ok: estado === "ACTIVE", estado };
+    return { ok: estado === "ACTIVE" || estado === "CUENTA_DE_LA_LLAVE", estado };
   },
 });

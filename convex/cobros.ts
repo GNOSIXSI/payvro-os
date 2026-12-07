@@ -1,7 +1,7 @@
 import { paginationOptsValidator, paginationResultValidator } from "convex/server";
 import { v } from "convex/values";
 import { mutation, query, type MutationCtx } from "./_generated/server";
-import { peyConfiguracionDisponible, resolverNegocio, resolverNegocioEscritura } from "./puertos";
+import { peyConfiguracionDisponible, peyCuentaEspecificaConfigurada, resolverNegocio, resolverNegocioEscritura } from "./puertos";
 import { cancelarCobro, crearCobro, reintentarCobro } from "./motor/cobros";
 import { consumirLimite } from "./motor/limites";
 
@@ -51,7 +51,8 @@ export const crear = mutation({
   handler: async (ctx, args) => {
     const resolucion = await resolverNegocioEscritura(ctx);
     const peyConfigPresente = resolucion.modo === "live" ? peyConfiguracionDisponible() : true;
-    return await crearCobro(ctx, args, resolucion.negocioId, resolucion.modo, resolucion.actor, peyConfigPresente, () => limitarReserva(ctx, resolucion));
+    const cuentaEspecifica = resolucion.modo === "live" && peyCuentaEspecificaConfigurada();
+    return await crearCobro(ctx, args, resolucion.negocioId, resolucion.modo, resolucion.actor, peyConfigPresente, cuentaEspecifica, () => limitarReserva(ctx, resolucion));
   },
 });
 
@@ -131,6 +132,7 @@ export const reintentar = mutation({
   handler: async (ctx, args) => {
     const resolucion = await resolverNegocioEscritura(ctx);
     const peyConfigPresente = resolucion.modo === "live" ? peyConfiguracionDisponible() : true;
-    return await reintentarCobro(ctx, resolucion.negocioId, resolucion.modo, resolucion.actor, args.publicId, args.claveIdempotencia, peyConfigPresente, () => limitarReserva(ctx, resolucion));
+    const cuentaEspecifica = resolucion.modo === "live" && peyCuentaEspecificaConfigurada();
+    return await reintentarCobro(ctx, resolucion.negocioId, resolucion.modo, resolucion.actor, args.publicId, args.claveIdempotencia, peyConfigPresente, cuentaEspecifica, () => limitarReserva(ctx, resolucion));
   },
 });

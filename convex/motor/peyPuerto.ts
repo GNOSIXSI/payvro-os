@@ -181,7 +181,7 @@ export function crearPeyPuerto(ctx: ActionCtx, negocioId: Id<"negocios">, modo: 
   let clienteLive: Promise<PeyPuerto> | undefined;
   const live = (): Promise<PeyPuerto> => {
     clienteLive ??= puertosMotor.credencialPey(ctx, negocioId).then(({ apiKey, bankAccountId }) =>
-      crearClientePey({ apiKey, bankAccountId, fetch: globalThis.fetch, modo }),
+      crearClientePey({ apiKey, ...(bankAccountId === undefined ? {} : { bankAccountId }), fetch: globalThis.fetch, modo }),
     );
     return clienteLive;
   };

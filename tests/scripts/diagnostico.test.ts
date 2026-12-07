@@ -3,6 +3,7 @@ import { convexTest } from "convex-test";
 import { internal } from "../../convex/_generated/api";
 import schema from "../../convex/schema";
 import { revisar } from "../../convex/diagnostico";
+import { insertarNegocioLive, respuestaJson } from "../motor/live-support";
 
 const SENTINELA_LLAVE = "SENTINEL_LLAVE_9f3a";
 const SENTINELA_CUENTA = "SENTINEL_CUENTA_01J";
@@ -43,6 +44,26 @@ describe("diagnostico.revisar", () => {
     expect(serializado).not.toContain(SENTINELA_LLAVE);
     expect(serializado).not.toContain(SENTINELA_CUENTA);
     expect(serializado).not.toContain("sentinel.invalid");
+  });
+
+  it("reports key-linked CoDi routing as ready when the optional account id is absent", async () => {
+    vi.stubEnv("PAYVRO_MODE", "live");
+    vi.stubEnv("PEY_API_KEY", SENTINELA_LLAVE);
+    vi.stubEnv("PEY_BANK_ACCOUNT_ID", undefined);
+    vi.stubEnv("PAYVRO_OWNER_EMAILS", SENTINELA_CORREO);
+    const t = harness();
+    await insertarNegocioLive(t);
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      expect(new URL(String(input)).pathname).toBe("/transaction/api-key");
+      return respuestaJson(200, { items: [], nextToken: null });
+    });
+    vi.stubGlobal("fetch", fetcher);
+
+    const resultado = await t.action(internal.diagnostico.revisar, {});
+
+    expect(resultado).toMatchObject({ modo: "live", peyApiKey: true, peyBankAccountId: false, cuentaPey: "CUENTA_DE_LA_LLAVE" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(resultado)).not.toContain(SENTINELA_LLAVE);
   });
 
   it("reports a missing live key as false and does not echo it", async () => {

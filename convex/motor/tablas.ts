@@ -12,7 +12,7 @@ const intentoEstado = v.union(
 );
 const estadoCuentaPey = v.union(
   v.literal("ACTIVE"), v.literal("PENDING"), v.literal("PROCESSING"), v.literal("ERROR"),
-  v.literal("CONFIGURACION_AUSENTE"), v.literal("NO_DISPONIBLE"),
+  v.literal("CONFIGURACION_AUSENTE"), v.literal("NO_DISPONIBLE"), v.literal("CUENTA_DE_LA_LLAVE"),
 );
 const detalleBitacora = v.object({
   folio: v.optional(v.number()),

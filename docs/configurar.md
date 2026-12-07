@@ -17,7 +17,7 @@ Después pide, en orden:
 
 Antes de cambiar variables, el comando identifica el deployment Production del proyecto, muestra su nombre y las variables que escribirá. Escribe `si` para confirmar. Los valores se envían a `npx convex env set --prod NOMBRE` por stdin, nunca como argumentos del proceso. La salida del CLI se captura y descarta para evitar que un valor aparezca en pantalla; ante un fallo solo se muestra un error genérico.
 
-Si se omite el id de cuenta, `PEY_BANK_ACCOUNT_ID` no se escribe. Si se omite `PAYVRO_PUBLIC_URL`, tampoco se escribe esa variable. El modo se configura como `PAYVRO_MODE=live`. Si falla una escritura, el comando se detiene; las variables de pasos anteriores podrían ya estar configuradas. Corrige el problema y vuelve a ejecutar el comando para completar la configuración.
+Si se omite el id de cuenta, `PEY_BANK_ACCOUNT_ID` no se escribe y pey deposita en la cuenta CoDi ligada a la llave. Si se omite `PAYVRO_PUBLIC_URL`, tampoco se escribe esa variable. El modo se configura como `PAYVRO_MODE=live`. Si falla una escritura, el comando se detiene; las variables de pasos anteriores podrían ya estar configuradas. Corrige el problema y vuelve a ejecutar el comando para completar la configuración.
 
 ## Simulación sin escribir en Convex
 
