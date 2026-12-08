@@ -10,7 +10,7 @@ const NOMBRES = [
   ["clerkJwtIssuerDomain", "CLERK_JWT_ISSUER_DOMAIN"],
   ["payvroPublicUrl", "PAYVRO_PUBLIC_URL"],
 ];
-const CUENTAS = new Set(["ACTIVE", "PENDING", "PROCESSING", "ERROR", "no_se_pudo_consultar", "no_aplica"]);
+const CUENTAS = new Set(["ACTIVE", "PENDING", "PROCESSING", "ERROR", "no_se_pudo_consultar", "no_aplica", "CUENTA_DE_LA_LLAVE"]);
 
 export function interpretar(entrada) {
   const crudo = entrada && typeof entrada === "object" ? entrada : {};
@@ -38,10 +38,18 @@ export function redactar(estado) {
   const filas = [];
   if (estado.modo === "demo" || estado.modo === "live") filas.push(linea("PAYVRO_MODE", true, estado.modo));
   else filas.push(linea("PAYVRO_MODE", false));
-  for (const [campo, nombre] of NOMBRES) filas.push(linea(nombre, estado[campo]));
+  for (const [campo, nombre] of NOMBRES) {
+    if (campo === "peyBankAccountId" && estado.modo === "live" && !estado.peyBankAccountId) {
+      filas.push(linea(nombre, false, "opcional; se usa la cuenta CoDi ligada a la llave"));
+    } else {
+      filas.push(linea(nombre, estado[campo]));
+    }
+  }
   filas.push(linea("PAYVRO_OWNER_EMAILS", estado.ownerEmails > 0, estado.ownerEmails > 0 ? String(estado.ownerEmails) : undefined));
   if (estado.modo === "live") {
-    const cuenta = estado.cuenta === "no_se_pudo_consultar" ? "no se pudo consultar" : estado.cuenta;
+    const cuenta = estado.cuenta === "no_se_pudo_consultar"
+      ? "no se pudo consultar"
+      : estado.cuenta === "CUENTA_DE_LA_LLAVE" ? "cuenta CoDi ligada a la llave" : estado.cuenta;
     filas.push(`${"cuenta en pey".padEnd(22)} ${cuenta}`);
   }
   return filas.join("\n");
@@ -50,7 +58,8 @@ export function redactar(estado) {
 export function faltaRequerido(estado) {
   if (estado.modo === "invalido") return true;
   if (estado.modo !== "live") return false;
-  return !estado.peyApiKey || !estado.peyBankAccountId || !estado.clerkJwtIssuerDomain || estado.ownerEmails < 1;
+  const cuentaLista = estado.cuenta === "ACTIVE" || estado.cuenta === "CUENTA_DE_LA_LLAVE";
+  return !estado.peyApiKey || !estado.clerkJwtIssuerDomain || estado.ownerEmails < 1 || !cuentaLista;
 }
 
 function binarioConvex() {

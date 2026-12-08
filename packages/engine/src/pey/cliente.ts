@@ -7,6 +7,7 @@ import {
   normalizarPaginaTransacciones,
   normalizarRespuestaQr,
   normalizarTransaccionPey,
+  validarSobrePaginaTransacciones,
   validarPayvroId,
   validarQrId,
   validarUlid,
@@ -36,7 +37,7 @@ export class PeyClientError extends Error {
 
 export interface PeyClienteOpciones {
   apiKey: string;
-  bankAccountId: string;
+  bankAccountId?: string;
   fetch: typeof globalThis.fetch;
   modo: string;
 }
@@ -76,7 +77,9 @@ export function crearClientePey(opciones: PeyClienteOpciones): PeyPuerto {
   if (typeof opciones.apiKey !== "string" || opciones.apiKey.length === 0 || opciones.apiKey.length > 4096 || /[\u0000-\u001f\u007f]/.test(opciones.apiKey))
     throw new PeyClientError("PEY_ARGUMENTO_INVALIDO");
   if (typeof opciones.fetch !== "function") throw new PeyClientError("PEY_ARGUMENTO_INVALIDO");
-  const bankAccountId = argumentoValido(() => validarUlid(opciones.bankAccountId));
+  const bankAccountId = opciones.bankAccountId === undefined || opciones.bankAccountId === ""
+    ? undefined
+    : argumentoValido(() => validarUlid(opciones.bankAccountId));
 
   async function solicitar(path: string, method: "GET" | "POST", body?: unknown): Promise<Response> {
     const controller = new AbortController();
@@ -166,7 +169,7 @@ export function crearClientePey(opciones: PeyClienteOpciones): PeyPuerto {
       concept: evento.concepto,
       expiration: evento.expiraSeg,
       generateImage: false,
-      bankAccountId,
+      ...(bankAccountId === undefined ? {} : { bankAccountId }),
       numRef: evento.numRef,
       metadata: { payvro_cobro: cobroPublicId, payvro_intento: intentoPublicId, payvro_modo: "live" },
     };
@@ -212,6 +215,7 @@ export function crearClientePey(opciones: PeyClienteOpciones): PeyPuerto {
   }
 
   async function listarTransaccionesCuenta(nextToken?: string): Promise<PaginaTransacciones> {
+    if (!bankAccountId) return capacidadNoDisponible();
     const query = queryToken(nextToken);
     return getJson(`/transaction/bank-account/${encodeURIComponent(bankAccountId)}${query}`, normalizarPaginaTransacciones);
   }
@@ -235,7 +239,13 @@ export function crearClientePey(opciones: PeyClienteOpciones): PeyPuerto {
     listarTransaccionesQr,
     listarTransacciones: async (_nextToken?: string): Promise<PaginaTransacciones> => capacidadNoDisponible(),
     listarTransaccionesCuenta,
-    leerCuenta: async () => getJson(`/bank-account/${encodeURIComponent(bankAccountId)}`, (body) => normalizarCuenta(body, bankAccountId)),
+    leerCuenta: async () => {
+      if (bankAccountId === undefined) {
+        await getJson("/transaction/api-key", validarSobrePaginaTransacciones);
+        return { codiStatus: "CUENTA_DE_LA_LLAVE" };
+      }
+      return getJson(`/bank-account/${encodeURIComponent(bankAccountId)}`, (body) => normalizarCuenta(body, bankAccountId));
+    },
   };
   return cliente;
 }

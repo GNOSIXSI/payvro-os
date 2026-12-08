@@ -19,9 +19,16 @@ export interface EntradaCrearCobro {
 
 const CUENTA_FRESCA_MS = 24 * 60 * 60 * 1000;
 
-function exigirCuentaLista(negocio: { estadoCuentaPey?: string; cuentaRevisadaEn?: number }, configPresente: boolean): void {
+function exigirCuentaLista(
+  negocio: { estadoCuentaPey?: string; cuentaRevisadaEn?: number },
+  configPresente: boolean,
+  cuentaEspecifica: boolean,
+): void {
   const revisada = negocio.cuentaRevisadaEn;
-  if (!configPresente || negocio.estadoCuentaPey !== "ACTIVE" || revisada === undefined || Date.now() - revisada > CUENTA_FRESCA_MS || revisada > Date.now()) {
+  const estadoEsperado = cuentaEspecifica ? "ACTIVE" : "CUENTA_DE_LA_LLAVE";
+  const cuentaNoLista = negocio.estadoCuentaPey !== estadoEsperado || revisada === undefined ||
+    Date.now() - revisada > CUENTA_FRESCA_MS || revisada > Date.now();
+  if (!configPresente || cuentaNoLista) {
     throw new ConvexError({ codigo: "CUENTA_NO_ACTIVA", mensaje: "La cuenta pey no está activa o falta configuración. Verifica la cuenta antes de crear cobros." });
   }
 }
@@ -50,6 +57,7 @@ export async function crearCobro(
   modo: Modo,
   actor: Actor,
   peyConfigPresente: boolean,
+  cuentaEspecifica: boolean,
   limitarReserva: () => Promise<void>,
 ): Promise<{ publicId: string; folio: number; estado: EstadoCobro }> {
   const tipo = validarEntrada(entrada);
@@ -71,7 +79,7 @@ export async function crearCobro(
   }
   if (modo === "live") {
     if (tipo !== "qr") throw new ConvexError({ codigo: "TRANSICION_INVALIDA", mensaje: "En LIVE solo se admiten cobros CoDi QR." });
-    exigirCuentaLista(negocio, peyConfigPresente);
+    exigirCuentaLista(negocio, peyConfigPresente, cuentaEspecifica);
   }
   if (negocio.cobrosPausados) {
     throw new ConvexError({ codigo: "COBROS_PAUSADOS", mensaje: "La creación de cobros está pausada." });
@@ -89,7 +97,8 @@ export async function crearCobro(
   });
   const intentoId = await ctx.db.insert("intentos", {
     negocioId, modo, publicId: nuevoIntentoId(), cobroId, tipo, estado: "reservado",
-    montoCentavos: entrada.montoCentavos, destino: tipo === "qr" ? "bank_account_id" : "cuenta_de_la_llave",
+    montoCentavos: entrada.montoCentavos,
+    destino: tipo === "qr" && (modo === "demo" || cuentaEspecifica) ? "bank_account_id" : "cuenta_de_la_llave",
     sondeoActivo: false, sondeos: 0, barridoActivo: true, siguienteBarridoEn: ahora + 45_000,
     claveIdempotencia: entrada.claveIdempotencia, creadoEn: ahora,
   });
@@ -159,6 +168,7 @@ export async function reintentarCobro(
   publicId: string,
   claveIdempotencia: string,
   peyConfigPresente: boolean,
+  cuentaEspecifica: boolean,
   limitarReserva: () => Promise<void>,
 ): Promise<{ publicId: string; estado: "reservado" | "creado" | "pagado" | "incierto" | "fallido" | "descartado" }> {
   validarClave(claveIdempotencia);
@@ -182,7 +192,7 @@ export async function reintentarCobro(
   if (!negocio || negocio.modo !== modo) throw new ConvexError({ codigo: "MODO_INVALIDO", mensaje: "El modo del negocio no coincide con la instalación." });
   if (modo === "live") {
     if ((previo?.tipo ?? "qr") !== "qr") throw new ConvexError({ codigo: "TRANSICION_INVALIDA", mensaje: "En LIVE solo se admiten cobros CoDi QR." });
-    exigirCuentaLista(negocio, peyConfigPresente);
+    exigirCuentaLista(negocio, peyConfigPresente, cuentaEspecifica);
   }
   if (negocio.cobrosPausados) throw new ConvexError({ codigo: "COBROS_PAUSADOS", mensaje: "La creación de cobros está pausada." });
   await limitarReserva();
@@ -190,7 +200,7 @@ export async function reintentarCobro(
   const intentoId = await ctx.db.insert("intentos", {
     negocioId, modo, publicId: nuevoIntentoId(), cobroId: cobro._id,
     tipo: previo?.tipo ?? "qr", estado: "reservado", montoCentavos: cobro.montoCentavos,
-    destino: (previo?.tipo ?? "qr") === "qr" ? "bank_account_id" : "cuenta_de_la_llave",
+    destino: (previo?.tipo ?? "qr") === "qr" && (modo === "demo" || cuentaEspecifica) ? "bank_account_id" : "cuenta_de_la_llave",
     sondeoActivo: false, sondeos: 0, barridoActivo: true, siguienteBarridoEn: ahora + 45_000,
     claveIdempotencia, creadoEn: ahora,
   });

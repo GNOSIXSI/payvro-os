@@ -75,7 +75,7 @@ En el CLI, elige un proyecto Convex nuevo para LIVE y comprueba su nombre en el 
 1. Crea una aplicación Clerk para esta instalación y configura la integración con Convex.
 2. Configura una plantilla de token JWT llamada `convex`, con audiencia `convex` y los claims del correo primario verificado que usa la autorización de PAYVRO.
 3. En **Convex → Settings → Environment Variables → Production** del proyecto LIVE, establece `PAYVRO_MODE` en `live`, `CLERK_JWT_ISSUER_DOMAIN` con el dominio emisor de esa aplicación Clerk y `PAYVRO_OWNER_EMAILS` con los correos primarios verificados que podrán operar el negocio, separados por comas. No guardes esos correos en el repositorio.
-4. En el mismo entorno **Production**, el dueño configura `PEY_API_KEY` (la llave API de su negocio) y `PEY_BANK_ACCOUNT_ID` (el identificador pey de su cuenta bancaria registrada y activa; no es una CLABE). Configura también `PAYVRO_PUBLIC_URL` con el origen HTTPS público de la aplicación, sin diagonal final, cuando esté disponible. Estas variables pertenecen al deployment de producción, no al deployment dev creado en 4.1.
+4. En el mismo entorno **Production**, el dueño configura `PEY_API_KEY` (la llave API de su negocio) y, opcionalmente, `PEY_BANK_ACCOUNT_ID` (el identificador pey de su cuenta bancaria registrada; no es una CLABE). Sin ese id, pey deposita en la cuenta CoDi ligada a la llave. Configura también `PAYVRO_PUBLIC_URL` con el origen HTTPS público de la aplicación, sin diagonal final, cuando esté disponible. Estas variables pertenecen al deployment de producción, no al deployment dev creado en 4.1.
 5. También puedes establecer una variable de forma interactiva, sin escribir su valor en el comando ni en el historial: `npx convex env set --prod NOMBRE_VARIABLE`. Antes, confirma que el CLI está asociado al proyecto Convex LIVE correcto; `--prod` elige la producción de ese proyecto. No añadas valores secretos como argumentos.
 
 En el entorno local de Next.js configura `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY`. La clave privada no lleva el prefijo `NEXT_PUBLIC_`. El dueño introduce las claves directamente en un gestor de secretos o en el entorno local y no las imprime ni las lee de vuelta. No ejecutes `npx convex dev --once` para publicar las funciones de producción: el deploy LIVE se hace en 4.4.
@@ -112,7 +112,7 @@ Con el perfil creado, comprueba explícitamente el deployment de **Production** 
 npx convex run --prod diagnostico:revisar
 ```
 
-También puedes ejecutar `diagnostico:revisar` desde **Functions** en el dashboard, seleccionando el deployment **Production** del proyecto LIVE. Confirma que el CLI o dashboard apunta al proyecto correcto. El diagnóstico muestra nombres de variables y si están presentes; nunca imprime sus valores. En LIVE deben estar presentes `PEY_API_KEY`, `PEY_BANK_ACCOUNT_ID`, `CLERK_JWT_ISSUER_DOMAIN` y `PAYVRO_OWNER_EMAILS`, y el estado de la cuenta debe ser `ACTIVE`. Si no lo es, no crees cobros y resuelve la configuración con el proveedor correspondiente.
+También puedes ejecutar `diagnostico:revisar` desde **Functions** en el dashboard, seleccionando el deployment **Production** del proyecto LIVE. Confirma que el CLI o dashboard apunta al proyecto correcto. El diagnóstico muestra nombres de variables y si están presentes; nunca imprime sus valores. En LIVE deben estar presentes `PEY_API_KEY`, `CLERK_JWT_ISSUER_DOMAIN` y `PAYVRO_OWNER_EMAILS`; `PEY_BANK_ACCOUNT_ID` es opcional. Sin el id, el destino es la cuenta CoDi ligada a la llave; con él, el estado de la cuenta debe ser `ACTIVE`. Si no lo es, no crees cobros y resuelve la configuración con el proveedor correspondiente.
 
 `npm run doctor` ejecuta `diagnostico:revisar` sin `--prod`; lee el deployment indicado por `CONVEX_DEPLOYMENT` en `.env.local` (el deployment dev configurado en 4.1), por lo que no comprueba Production. **Nunca cargues variables LIVE en el deployment dev para que `npm run doctor` pase.**
 
@@ -130,7 +130,7 @@ En una instalación local, el pagador no puede abrir una página alojada en `loc
 |---|---|
 | El panel muestra DEMO en la instalación LIVE | Comprueba el deployment seleccionado y `PAYVRO_MODE` en el entorno de Convex correcto. No cambies el deployment DEMO. |
 | `NO_AUTORIZADO` al entrar | Verifica el correo primario en Clerk, su estado verificado, la plantilla JWT `convex` y `PAYVRO_OWNER_EMAILS`. |
-| `CUENTA_NO_ACTIVA` al crear un cobro | Comprueba que `PEY_API_KEY` y `PEY_BANK_ACCOUNT_ID` estén configurados en LIVE y que pey marque la cuenta como activa. |
+| `CUENTA_NO_ACTIVA` al crear un cobro | Comprueba que `PEY_API_KEY` esté configurada; si configuraste `PEY_BANK_ACCOUNT_ID`, verifica también que pey marque esa cuenta como activa. Sin id, pey deposita en la cuenta CoDi ligada a la llave. |
 | La aplicación no conecta con Convex | Comprueba `NEXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOYMENT` y que Next.js usa el mismo deployment que acabas de configurar. |
 | El smoke DEMO falla | Confirma que el CLI apunta al deployment DEMO y que `PAYVRO_MODE` no sea `live`; no ejecutes el smoke contra LIVE. |
 

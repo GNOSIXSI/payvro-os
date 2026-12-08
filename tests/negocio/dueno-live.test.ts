@@ -32,7 +32,7 @@ afterEach(() => {
 describe("alta administrativa", () => {
   it("instala una sola vez y exige comprobar la cuenta LIVE antes de reservar, incluso con configuración pey", async () => {
     vi.stubEnv("PEY_API_KEY", "pey-fixture-no-network");
-    vi.stubEnv("PEY_BANK_ACCOUNT_ID", "cuenta-ficticia");
+    vi.stubEnv("PEY_BANK_ACCOUNT_ID", "01BBBBBBBBBBBBBBBBBBBBBBBB");
     const fetcher = vi.fn(async () => { throw new Error("Esta prueba no contacta a pey"); });
     vi.stubGlobal("fetch", fetcher);
     // Observe reservations before the scheduled provider action can run, even under a mutant.
