@@ -61,6 +61,7 @@ function leerInforme() {
   const invalido = () => new Error("Informe npm audit inválido o no disponible");
   const resultado = spawnSync("npm", ["audit", "--omit=dev", "--audit-level=high", "--json"], {
     encoding: "utf8", maxBuffer: 8 * 1024 * 1024, timeout: 120_000,
+    ...(process.platform === "win32" ? { shell: true } : {}),
   });
   if (resultado.error || resultado.signal) throw invalido();
   let informe;

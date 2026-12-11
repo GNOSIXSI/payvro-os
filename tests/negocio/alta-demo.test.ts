@@ -36,6 +36,7 @@ describe("alta de un negocio DEMO recién creado", () => {
     });
 
     expect(fresco.nombre).toBe("");
+    expect(fresco.cuentaLista).toBe(true);
     expect(abierto.mostrarAsistente).toBe(true);
     expect(
       debeSalirDeBienvenida({ lista: true, esperandoPerfil: false, mostrarAsistente: abierto.mostrarAsistente }),

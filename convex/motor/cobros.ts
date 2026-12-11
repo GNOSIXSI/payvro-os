@@ -19,16 +19,27 @@ export interface EntradaCrearCobro {
 
 const CUENTA_FRESCA_MS = 24 * 60 * 60 * 1000;
 
+export function esCuentaLista(
+  negocio: { estadoCuentaPey?: string; cuentaRevisadaEn?: number },
+  configPresente: boolean,
+  cuentaEspecifica: boolean,
+): boolean {
+  const revisada = negocio.cuentaRevisadaEn;
+  const estadoEsperado = cuentaEspecifica ? "ACTIVE" : "CUENTA_DE_LA_LLAVE";
+  const ahora = Date.now();
+  return configPresente &&
+    negocio.estadoCuentaPey === estadoEsperado &&
+    revisada !== undefined &&
+    ahora - revisada <= CUENTA_FRESCA_MS &&
+    revisada <= ahora;
+}
+
 function exigirCuentaLista(
   negocio: { estadoCuentaPey?: string; cuentaRevisadaEn?: number },
   configPresente: boolean,
   cuentaEspecifica: boolean,
 ): void {
-  const revisada = negocio.cuentaRevisadaEn;
-  const estadoEsperado = cuentaEspecifica ? "ACTIVE" : "CUENTA_DE_LA_LLAVE";
-  const cuentaNoLista = negocio.estadoCuentaPey !== estadoEsperado || revisada === undefined ||
-    Date.now() - revisada > CUENTA_FRESCA_MS || revisada > Date.now();
-  if (!configPresente || cuentaNoLista) {
+  if (!esCuentaLista(negocio, configPresente, cuentaEspecifica)) {
     throw new ConvexError({ codigo: "CUENTA_NO_ACTIVA", mensaje: "La cuenta pey no está activa o falta configuración. Verifica la cuenta antes de crear cobros." });
   }
 }

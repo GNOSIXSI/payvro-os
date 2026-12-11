@@ -124,3 +124,79 @@ it("niega todas las funciones de dueño sin sesión, sin permiso o sin verificac
   expect(await t.query(api.publico.instalacion, {})).toEqual({ modo: "live" });
   expect(await t.query(api.publico.cobro, { publicId })).toBeNull();
 });
+
+describe("cuentaLista en LIVE", () => {
+  const veinticuatroHorasMs = 24 * 60 * 60 * 1000;
+  const cuentaUlid = "01BBBBBBBBBBBBBBBBBBBBBBBB";
+
+  it("refleja true en negocio.obtener cuando la cuenta LIVE está activa o ligada a la llave con revisión fresca", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-14T12:00:00.000Z"));
+    vi.stubEnv("PEY_API_KEY", "pey-fixture-no-network");
+    const t = harness();
+    await t.mutation(instalar, perfil);
+    const dueno = autorizado(t);
+    const instalado = await t.run((ctx) => ctx.db.query("negocios").withIndex("by_modo", (q) => q.eq("modo", "live")).unique());
+    if (!instalado) throw new Error("Falta el negocio instalado");
+
+    // 1) Con PEY_BANK_ACCOUNT_ID válido y estado ACTIVE fresco (incluye límite exacto de 24h)
+    vi.stubEnv("PEY_BANK_ACCOUNT_ID", cuentaUlid);
+    await t.mutation(internal.motor.cuenta.guardarEstado, { negocioId: instalado._id, estado: "ACTIVE" });
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ modo: "live", cuentaLista: true });
+
+    await t.run((ctx) => ctx.db.patch(instalado._id, { cuentaRevisadaEn: Date.now() - veinticuatroHorasMs }));
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ modo: "live", cuentaLista: true });
+
+    // 2) Sin PEY_BANK_ACCOUNT_ID y estado CUENTA_DE_LA_LLAVE fresco
+    vi.stubEnv("PEY_BANK_ACCOUNT_ID", undefined);
+    await t.mutation(internal.motor.cuenta.guardarEstado, { negocioId: instalado._id, estado: "CUENTA_DE_LA_LLAVE" });
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ modo: "live", cuentaLista: true });
+  });
+
+  it("mantiene false en negocio.obtener cuando la revisión falta, venció, es futura, inactiva o no coincide con la configuración", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-14T12:00:00.000Z"));
+    vi.stubEnv("PEY_API_KEY", "pey-fixture-no-network");
+    vi.stubEnv("PEY_BANK_ACCOUNT_ID", cuentaUlid);
+    const t = harness();
+    await t.mutation(instalar, perfil);
+    const dueno = autorizado(t);
+    const instalado = await t.run((ctx) => ctx.db.query("negocios").withIndex("by_modo", (q) => q.eq("modo", "live")).unique());
+    if (!instalado) throw new Error("Falta el negocio instalado");
+
+    // Sin revisar
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ cuentaLista: false });
+
+    // Vencida (24h + 1ms)
+    await t.run((ctx) => ctx.db.patch(instalado._id, { estadoCuentaPey: "ACTIVE", cuentaRevisadaEn: Date.now() - veinticuatroHorasMs - 1 }));
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ cuentaLista: false });
+
+    // Marca futura
+    await t.run((ctx) => ctx.db.patch(instalado._id, { estadoCuentaPey: "ACTIVE", cuentaRevisadaEn: Date.now() + 1 }));
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ cuentaLista: false });
+
+    // Estados inactivos con marca fresca
+    for (const estado of ["PENDING", "PROCESSING", "ERROR", "CONFIGURACION_AUSENTE", "NO_DISPONIBLE"] as const) {
+      await t.mutation(internal.motor.cuenta.guardarEstado, { negocioId: instalado._id, estado });
+      await expect(dueno.query(api.negocio.obtener, {}), estado).resolves.toMatchObject({ cuentaLista: false });
+    }
+
+    // Desajuste entre configuración y estado guardado (ACTIVE sin id, o CUENTA_DE_LA_LLAVE con id)
+    await t.mutation(internal.motor.cuenta.guardarEstado, { negocioId: instalado._id, estado: "CUENTA_DE_LA_LLAVE" });
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ cuentaLista: false });
+
+    vi.stubEnv("PEY_BANK_ACCOUNT_ID", undefined);
+    await t.mutation(internal.motor.cuenta.guardarEstado, { negocioId: instalado._id, estado: "ACTIVE" });
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ cuentaLista: false });
+
+    // Falta PEY_API_KEY aun con estado y fecha frescos
+    vi.stubEnv("PEY_BANK_ACCOUNT_ID", cuentaUlid);
+    vi.stubEnv("PEY_API_KEY", "");
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ cuentaLista: false });
+
+    // PEY_BANK_ACCOUNT_ID mal formado no rompe la consulta, responde cuentaLista: false
+    vi.stubEnv("PEY_API_KEY", "pey-fixture-no-network");
+    vi.stubEnv("PEY_BANK_ACCOUNT_ID", "not-a-ulid");
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ cuentaLista: false });
+  });
+});

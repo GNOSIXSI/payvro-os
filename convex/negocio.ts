@@ -1,7 +1,13 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { resolverNegocio, resolverNegocioEscritura } from "./puertos";
+import {
+  peyConfiguracionDisponible,
+  peyCuentaEspecificaConfigurada,
+  resolverNegocio,
+  resolverNegocioEscritura,
+} from "./puertos";
 import { registrar } from "./motor/bitacora";
+import { esCuentaLista } from "./motor/cobros";
 import { consumirLimite } from "./motor/limites";
 
 const giro = v.union(v.literal("social"), v.literal("citas"), v.literal("cotizaciones"), v.literal("mostrador"), v.literal("membresias"), v.literal("tienda"));
@@ -10,6 +16,21 @@ const modo = v.union(v.literal("demo"), v.literal("live"));
 const negocioRespuesta = v.object({
   nombre: v.string(), giro, colorMarca, modo, cobrosPausados: v.boolean(), cuentaLista: v.boolean(),
 });
+
+function cuentaListaParaNegocio(
+  negocio: { modo: "demo" | "live"; estadoCuentaPey?: string; cuentaRevisadaEn?: number },
+): boolean {
+  if (negocio.modo === "demo") return true;
+  const configPresente = peyConfiguracionDisponible();
+  if (!configPresente) return false;
+  let cuentaEspecifica: boolean;
+  try {
+    cuentaEspecifica = peyCuentaEspecificaConfigurada();
+  } catch {
+    return false;
+  }
+  return esCuentaLista(negocio, configPresente, cuentaEspecifica);
+}
 
 export const obtener = query({
   args: {},
@@ -23,7 +44,7 @@ export const obtener = query({
     return {
       nombre: negocio.nombre, giro: negocio.giro as "social" | "citas" | "cotizaciones" | "mostrador" | "membresias" | "tienda",
       colorMarca: negocio.colorMarca as "#076B76" | "#EF006D" | "#FF7900" | "#142B3B",
-      modo: negocio.modo, cobrosPausados: negocio.cobrosPausados, cuentaLista: negocio.modo === "demo",
+      modo: negocio.modo, cobrosPausados: negocio.cobrosPausados, cuentaLista: cuentaListaParaNegocio(negocio),
     };
   },
 });
