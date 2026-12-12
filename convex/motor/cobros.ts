@@ -6,6 +6,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { transicionarCobro, transicionarIntento } from "@payvro/engine";
 import type { EstadoCobro } from "@payvro/engine";
 import { nuevoId } from "@payvro/engine/ids";
+import { CONCEPTO_MAX, MONTO_MAX_CODI_CENTAVOS, textoLimpio } from "../../lib/sanitizar";
 import type { Actor, Modo } from "./puertos";
 import { registrar } from "./bitacora";
 import { nuevoIntentoId } from "./intentos";
@@ -50,15 +51,20 @@ function validarClave(clave: string): void {
   }
 }
 
-function validarEntrada(args: EntradaCrearCobro): "qr" | "link" {
+function validarEntrada(args: EntradaCrearCobro): { tipo: "qr" | "link"; concepto: string } {
   validarClave(args.claveIdempotencia);
   if (!Number.isSafeInteger(args.montoCentavos) || args.montoCentavos < 1 || args.montoCentavos > 100_000_000) {
     throw new ConvexError({ codigo: "MONTO_INVALIDO", mensaje: "El monto debe ser un entero positivo en centavos." });
   }
-  if (typeof args.concepto !== "string" || args.concepto.trim().length < 1 || args.concepto.length > 140) {
-    throw new ConvexError({ codigo: "MONTO_INVALIDO", mensaje: "El concepto debe tener entre 1 y 140 caracteres." });
+  const tipo = args.tipo ?? "qr";
+  if (tipo === "qr" && args.montoCentavos > MONTO_MAX_CODI_CENTAVOS) {
+    throw new ConvexError({ codigo: "MONTO_INVALIDO", mensaje: "El monto de un cobro CoDi no puede pasar de $50,000.00 MXN." });
   }
-  return args.tipo ?? "qr";
+  const concepto = typeof args.concepto === "string" ? textoLimpio(args.concepto) : "";
+  if (concepto.length < 1 || concepto.length > CONCEPTO_MAX) {
+    throw new ConvexError({ codigo: "MONTO_INVALIDO", mensaje: "El concepto debe tener entre 1 y 40 caracteres." });
+  }
+  return { tipo, concepto };
 }
 
 export async function crearCobro(
@@ -71,7 +77,7 @@ export async function crearCobro(
   cuentaEspecifica: boolean,
   limitarReserva: () => Promise<void>,
 ): Promise<{ publicId: string; folio: number; estado: EstadoCobro }> {
-  const tipo = validarEntrada(entrada);
+  const { tipo, concepto } = validarEntrada(entrada);
   const negocio = await ctx.db.get(negocioId);
   if (!negocio || negocio.modo !== modo) {
     throw new ConvexError({ codigo: "MODO_INVALIDO", mensaje: "El modo del negocio no coincide con la instalación." });
@@ -83,7 +89,7 @@ export async function crearCobro(
       const intentoOriginal = await ctx.db.get(existente.intentoActivoId);
       if (intentoOriginal?.cobroId === existente._id) tipoExistente = intentoOriginal.tipo;
     }
-    if (existente.concepto !== entrada.concepto || existente.montoCentavos !== entrada.montoCentavos || tipoExistente !== tipo) {
+    if (existente.concepto !== concepto || existente.montoCentavos !== entrada.montoCentavos || tipoExistente !== tipo) {
       throw new ConvexError({ codigo: "CLAVE_REUTILIZADA", mensaje: "La clave ya se usó con otros datos." });
     }
     return { publicId: existente.publicId, folio: existente.folio, estado: existente.estado };
@@ -101,7 +107,7 @@ export async function crearCobro(
   const folio = negocio.folioSiguiente;
   await ctx.db.patch(negocioId, { folioSiguiente: folio + 1 });
   const cobroId = await ctx.db.insert("cobros", {
-    negocioId, modo, publicId: nuevoId("cob_"), folio, plantilla: "pedido", concepto: entrada.concepto,
+    negocioId, modo, publicId: nuevoId("cob_"), folio, plantilla: "pedido", concepto,
     montoCentavos: entrada.montoCentavos, tipoInicial: tipo, moneda: "MXN", estado: "borrador",
     expiraEn: ahora + 24 * 60 * 60 * 1000, claveIdempotencia: entrada.claveIdempotencia,
     creadoPor: actor, creadoEn: ahora, actualizadoEn: ahora,
