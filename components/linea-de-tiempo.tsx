@@ -70,7 +70,7 @@ export function LineaDeTiempo({ entradas }: { entradas: readonly EntradaBitacora
                   {hito.etiqueta}
                 </span>
                 {enCurso ? (
-                  <span className="inline-flex items-center rounded-full border border-petroleo/30 bg-petroleo/10 px-2 py-0.5 text-[11px] font-semibold text-petroleo">
+                  <span className="inline-flex items-center rounded-full border border-petroleo/35 bg-petroleo/12 px-2 py-0.5 text-[11px] font-semibold text-petroleo dark:border-[#00B8B2]/45 dark:bg-[#00B8B2]/15 dark:text-[#7BF4EF]">
                     En progreso
                   </span>
                 ) : null}

@@ -14,8 +14,12 @@ const APARIENCIA_CLERK = {
     borderRadius: "1rem",
   },
   elements: {
-    cardBox: "shadow-[0_24px_60px_-28px_rgba(12,20,26,0.22)] border border-[#E3DFD3] rounded-2xl",
-    footer: "hidden",
+    cardBox: {
+      boxShadow: "0 24px 60px -28px rgba(12, 20, 26, 0.22)",
+      border: "1px solid #E3DFD3",
+      borderRadius: "1rem",
+    },
+    footer: { display: "none" },
   },
 };
 

@@ -46,9 +46,11 @@ export function FlujoPasosLanding() {
         return (
           <li
             key={paso.numero}
+            tabIndex={0}
             onMouseEnter={() => setActivo(idx)}
+            onFocus={() => setActivo(idx)}
             className={cn(
-              "group flex min-w-0 flex-col overflow-hidden rounded-3xl border bg-fondo transition-[border-color,box-shadow,transform] duration-300",
+              "group flex min-w-0 flex-col overflow-hidden rounded-3xl border bg-fondo transition-[border-color,box-shadow,transform] duration-300 focus-visible:outline-2 focus-visible:outline-petroleo",
               enfocado
                 ? "border-petroleo/60 shadow-[0_24px_50px_-30px_rgba(7,107,118,0.35)] -translate-y-0.5"
                 : "border-line hover:border-petroleo/40",
