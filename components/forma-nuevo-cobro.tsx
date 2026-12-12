@@ -121,12 +121,12 @@ export function FormaNuevoCobro({
             value={concepto}
             onChange={(evento) => setConcepto(filtrarTextoEntrada(evento.target.value, CONCEPTO_MAX))}
             required
-            className="flex min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink shadow-sm focus-visible:outline-3 focus-visible:outline-petroleo"
+            className="flex min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink shadow-sm outline-none transition-colors focus:border-ink/45"
           />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="monto">Monto</Label>
-          <div className="flex min-h-11 items-center rounded-md border border-line bg-white shadow-sm focus-within:outline-3 focus-within:outline-petroleo">
+          <div className="flex min-h-11 items-center rounded-md border border-line bg-white shadow-sm transition-colors focus-within:border-ink/45">
             <span className="pl-3 text-base font-semibold text-muted" aria-hidden="true">$</span>
             <input
               id="monto"

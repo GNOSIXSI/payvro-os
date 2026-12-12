@@ -199,8 +199,14 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--petroleo);
-  outline-offset: 3px;
+  outline: 2px solid color-mix(in srgb, var(--petroleo) 55%, transparent);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
 }
 
 ::selection {

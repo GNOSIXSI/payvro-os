@@ -147,7 +147,7 @@ test("panel v2 navigation covers all 4 routes, cobros search/filter, grounded ag
 
   await aside.getByRole("link", { name: "Agente", exact: true }).click();
   await expect(page).toHaveURL(/\/panel\/asistente$/);
-  await expect(page.getByRole("heading", { name: "Agente", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "¿En qué te ayudo con tus cobros hoy?" })).toBeVisible();
 
   await aside.getByRole("button", { name: /^PAYVRO · / }).click();
   await page.getByRole("menuitem", { name: "Ajustes" }).click();

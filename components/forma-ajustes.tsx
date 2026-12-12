@@ -82,7 +82,7 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
                 setGuardado(false);
                 setNombre(filtrarTextoEntrada(evento.target.value, NOMBRE_NEGOCIO_MAX));
               }}
-              className="flex min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink shadow-sm focus-visible:outline-3 focus-visible:outline-petroleo"
+              className="flex min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink shadow-sm outline-none transition-colors focus:border-ink/45"
             />
           </div>
           <fieldset className="flex flex-col gap-2">
