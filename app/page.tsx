@@ -195,9 +195,9 @@ export default function HomePage() {
                 id="video-titulo"
                 className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl"
               >
-                Míralo en 15 segundos.
+                Míralo en 30 segundos.
               </h2>
-              <p className="mt-2 text-base text-muted">Del QR al pedido liberado, paso a paso.</p>
+              <p className="mt-2 text-base text-muted">Del QR al pedido liberado, con panel en vivo y recibo PDF.</p>
             </div>
             <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-line bg-tarjeta p-1.5 shadow-[0_24px_50px_-32px_rgba(12,20,26,0.35)] sm:p-2">
               <video
@@ -206,7 +206,7 @@ export default function HomePage() {
                 preload="metadata"
                 poster="/media/payvro-os-poster.png"
                 src="/media/payvro-os-intro.mp4"
-                aria-label="Recorrido de 15 segundos de PAYVRO"
+                aria-label="Recorrido de 30 segundos de PAYVRO"
                 className="aspect-video w-full rounded-[1.25rem] bg-ink object-cover"
               />
             </div>
@@ -252,6 +252,7 @@ export default function HomePage() {
                         src={caso.foto}
                         alt={caso.alt}
                         fill
+                        loading="eager"
                         sizes="(max-width: 768px) 100vw, 33vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />

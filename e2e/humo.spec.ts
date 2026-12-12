@@ -123,7 +123,7 @@ test("stalled panel loading reveals retry and home escape after 4000ms, not befo
 test("home embeds the 15-second PAYVRO OS intro video", async ({ page }) => {
   await page.goto("/");
 
-  const titulo = page.getByRole("heading", { name: "Míralo en 15 segundos." });
+  const titulo = page.getByRole("heading", { name: "Míralo en 30 segundos." });
   await titulo.evaluate((elemento) => elemento.scrollIntoView({ block: "center" }));
   await expect(titulo).toBeVisible();
   const video = page.locator('video[src="/media/payvro-os-intro.mp4"]');
