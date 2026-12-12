@@ -1,18 +1,27 @@
 "use client";
 
+import Image from "next/image";
 import { useMutation } from "convex/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ConfiguraConvex } from "@/components/configura-convex";
 import { MensajeOperacion } from "@/components/mensaje-operacion";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/convex/_generated/api";
 import { nuevaClave } from "@/lib/clave";
-import { pesosACentavos } from "@/lib/formato";
 import { HAY_CONVEX } from "@/lib/hay-convex";
 import { mensajeDeError } from "@/lib/mensaje-error";
+import {
+  CONCEPTO_MAX,
+  centavosDeMontoCobro,
+  filtrarTextoEntrada,
+  limpiarEntradaMonto,
+  motivoMontoCobro,
+  sanitizarTexto,
+} from "@/lib/sanitizar";
+
+const ESPERA_QR_MS = 900;
 
 export function FormaNuevoCobro({
   conceptoInicial = "",
@@ -24,35 +33,42 @@ export function FormaNuevoCobro({
   const router = useRouter();
   const crear = useMutation(api.cobros.crear);
   const [clave] = useState(nuevaClave);
-  const [concepto, setConcepto] = useState(conceptoInicial);
-  const [monto, setMonto] = useState(montoInicial);
+  const [concepto, setConcepto] = useState(() => filtrarTextoEntrada(conceptoInicial, CONCEPTO_MAX));
+  const [monto, setMonto] = useState(() => limpiarEntradaMonto(montoInicial));
   const [error, setError] = useState<string | null>(null);
   const [pendiente, setPendiente] = useState(false);
+  const [generando, setGenerando] = useState(false);
 
   const prellenado = conceptoInicial.length > 0 || montoInicial.length > 0;
+  const motivo = monto.length > 0 ? motivoMontoCobro(monto) : null;
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     setError(null);
-    let montoCentavos: number;
-    try {
-      montoCentavos = pesosACentavos(monto);
-    } catch {
-      setError("Escribe un monto válido, por ejemplo 450 o 0.01.");
+    const conceptoListo = sanitizarTexto(concepto, CONCEPTO_MAX);
+    const montoCentavos = centavosDeMontoCobro(monto);
+    if (montoCentavos === null) {
+      setError(
+        motivoMontoCobro(monto) === "alto"
+          ? "El máximo CoDi es $50,000.00 MXN."
+          : "Escribe un monto entre $0.01 y $50,000.00 MXN.",
+      );
       return;
     }
-    const recortado = concepto.trim();
-    if (recortado.length === 0 || recortado.length > 140) {
-      setError("El concepto es obligatorio y no puede pasar de 140 caracteres.");
+    if (conceptoListo.length === 0) {
+      setError("El concepto es obligatorio y no puede pasar de 40 caracteres.");
       return;
     }
     setPendiente(true);
     try {
-      const creado = await crear({ claveIdempotencia: clave, concepto: recortado, montoCentavos });
+      const creado = await crear({ claveIdempotencia: clave, concepto: conceptoListo, montoCentavos });
+      setGenerando(true);
+      await esperaVisual(ESPERA_QR_MS);
       router.push(`/panel/cobros/${publicIdCreado(creado)}`);
     } catch (fallo) {
       setError(mensajeDeError(fallo));
       setPendiente(false);
+      setGenerando(false);
     }
   }
 
@@ -60,13 +76,30 @@ export function FormaNuevoCobro({
     return <ConfiguraConvex />;
   }
 
+  if (generando) {
+    return (
+      <div className="mx-auto flex min-h-[420px] w-full max-w-lg items-center justify-center">
+        <div role="status" className="payvro-entrada flex flex-col items-center gap-4 text-center">
+          <Image
+            src="/brand/payvro-isotipo-color.svg"
+            alt=""
+            aria-hidden="true"
+            width={56}
+            height={56}
+            priority
+            className="payvro-isotipo-pulso size-14"
+          />
+          <p className="font-display text-lg font-semibold text-ink">Generando QR CoDi…</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
       <div>
         <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Nuevo cobro</h1>
-        <p className="mt-1 text-sm text-muted">
-          Genera un link y QR CoDi de monto fijo verificable directo en api.pey.mx.
-        </p>
+        <p className="mt-1 text-sm text-muted">Un QR CoDi de monto fijo. El concepto cabe en 40 caracteres.</p>
       </div>
 
       {prellenado ? (
@@ -77,27 +110,43 @@ export function FormaNuevoCobro({
 
       <form className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-6" onSubmit={(evento) => void enviar(evento)}>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="concepto">Concepto</Label>
-          <Input
+          <div className="flex items-baseline justify-between gap-3">
+            <Label htmlFor="concepto">Concepto</Label>
+            <span className="text-xs tabular-nums text-muted">{concepto.length}/40</span>
+          </div>
+          <input
             id="concepto"
             name="concepto"
-            maxLength={140}
+            maxLength={CONCEPTO_MAX}
             value={concepto}
-            onChange={(evento) => setConcepto(evento.target.value)}
+            onChange={(evento) => setConcepto(filtrarTextoEntrada(evento.target.value, CONCEPTO_MAX))}
             required
+            className="flex min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink shadow-sm focus-visible:outline-3 focus-visible:outline-petroleo"
           />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="monto">Monto</Label>
-          <Input
-            id="monto"
-            name="monto"
-            inputMode="decimal"
-            autoComplete="off"
-            value={monto}
-            onChange={(evento) => setMonto(evento.target.value)}
-            required
-          />
+          <div className="flex min-h-11 items-center rounded-md border border-line bg-white shadow-sm focus-within:outline-3 focus-within:outline-petroleo">
+            <span className="pl-3 text-base font-semibold text-muted" aria-hidden="true">$</span>
+            <input
+              id="monto"
+              name="monto"
+              inputMode="decimal"
+              autoComplete="off"
+              value={monto}
+              onChange={(evento) => setMonto(limpiarEntradaMonto(evento.target.value))}
+              required
+              className="min-h-11 w-full flex-1 bg-transparent px-2 text-base text-ink tabular-nums outline-none"
+            />
+            <span className="pr-3 text-xs font-semibold tracking-wide text-muted">MXN</span>
+          </div>
+          <p className="text-xs text-muted">$0.01 – $50,000.00 MXN</p>
+          {motivo === "bajo" ? (
+            <p className="text-sm font-medium text-[#7A3500]" role="status">El mínimo es $0.01 MXN.</p>
+          ) : null}
+          {motivo === "alto" ? (
+            <p className="text-sm font-medium text-[#7A3500]" role="status">El máximo CoDi es $50,000.00 MXN.</p>
+          ) : null}
         </div>
         {error ? <MensajeOperacion texto={error} /> : null}
         <Button type="submit" disabled={pendiente} className="min-h-11">
@@ -116,4 +165,13 @@ function publicIdCreado(resultado: unknown): string {
     }
   }
   throw new Error("No se pudo abrir el cobro.");
+}
+
+function esperaVisual(ms: number): Promise<void> {
+  if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return Promise.resolve();
+  }
+  return new Promise((resolver) => {
+    window.setTimeout(resolver, ms);
+  });
 }
