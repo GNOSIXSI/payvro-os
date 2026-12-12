@@ -2,6 +2,7 @@
 
 import { useQuery } from "convex/react";
 import { useCallback, useEffect, useState } from "react";
+import { CargaSeccion } from "@/components/carga-payvro";
 import { ConfiguraConvex } from "@/components/configura-convex";
 import { GraficaIngresos } from "@/components/grafica-ingresos";
 import { TablaCobros, type CobroLista } from "@/components/tabla-cobros";
@@ -37,7 +38,7 @@ export default function PanelPage() {
     <>
       <Suscripciones cursores={serie.cursores} onPagina={serie.reportar} />
       {resumenRemoto === undefined || !serie.estado.completo ? (
-        <p className="text-muted">Cargando cobros…</p>
+        <CargaSeccion mensaje="Cargando cobros…" />
       ) : (
         <InicioListo resumen={resumenRemoto} filas={serie.estado.filas} parcial={serie.estado.parcial} />
       )}

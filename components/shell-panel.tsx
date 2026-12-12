@@ -20,7 +20,7 @@ export function ShellPanel({
 }) {
   return (
     <SidebarProvider>
-      <div className="min-h-screen bg-paper">
+      <div className="payvro-entrada min-h-screen bg-paper">
         {modo === "demo" ? <BandaDemo /> : null}
         <div className="md:flex">
           <Sidebar>
@@ -51,21 +51,36 @@ function BarraLateral({ nombre, modo }: { nombre: string; modo: "demo" | "live" 
   const { colapsado } = useSidebar();
   return (
     <div className="flex h-full flex-col gap-4 px-2 py-4">
-      <div className={colapsado ? "flex flex-col items-center gap-1" : "flex items-center justify-between gap-1"}>
-        <Link href="/panel" className="inline-flex min-h-11 items-center">
-          <Image
-            src="/brand/payvro-logo-claro.svg"
-            alt=""
-            width={colapsado ? 32 : 120}
-            height={28}
-            className={colapsado ? "h-8 w-8 object-cover object-left" : undefined}
-            priority
-          />
+      <div className={colapsado ? "flex flex-col items-center gap-1" : "flex items-center justify-between gap-1 px-1"}>
+        <Link href="/panel" className="inline-flex min-h-11 items-center rounded-md">
+          {colapsado ? (
+            <Image
+              src="/brand/payvro-isotipo-color.svg"
+              alt=""
+              width={32}
+              height={32}
+              className="size-8 shrink-0"
+              priority
+            />
+          ) : (
+            <Image
+              src="/brand/payvro-logo-claro.svg"
+              alt=""
+              width={128}
+              height={26}
+              className="h-[26px] w-auto shrink-0"
+              priority
+            />
+          )}
           <span className="sr-only">PAYVRO</span>
         </Link>
         <SidebarTrigger />
       </div>
-      {modo === "demo" && !colapsado ? <EtiquetaDemo /> : null}
+      {modo === "demo" && !colapsado ? (
+        <div className="px-1">
+          <EtiquetaDemo />
+        </div>
+      ) : null}
       <nav aria-label="Secciones" className="flex flex-col gap-1">
         <EnlacesPanel compacto={colapsado} />
       </nav>
@@ -81,9 +96,16 @@ function BarraLateral({ nombre, modo }: { nombre: string; modo: "demo" | "live" 
 
 function EncabezadoMovil() {
   return (
-    <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-paper px-4 py-2 md:hidden">
+    <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-paper/95 px-4 py-2 backdrop-blur-sm md:hidden">
       <Link href="/panel" className="inline-flex min-h-11 min-w-0 items-center">
-        <Image src="/brand/payvro-logo-claro.svg" alt="PAYVRO" width={112} height={24} priority />
+        <Image
+          src="/brand/payvro-logo-claro.svg"
+          alt="PAYVRO"
+          width={118}
+          height={24}
+          className="h-6 w-auto"
+          priority
+        />
       </Link>
       <BotonNuevoCobro compacto={false} />
     </header>

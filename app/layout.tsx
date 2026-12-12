@@ -18,7 +18,10 @@ const notoSansDisplay = Noto_Sans_Display({
 
 export const metadata: Metadata = {
   title: "PAYVRO OS",
-  description: "Cobra y libera, sin comprobantes.",
+  description: "Cobra con CoDi y verifica el pago directo en api.pey.mx antes de liberar el pedido.",
+  icons: {
+    icon: "/brand/payvro-favicon.svg",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

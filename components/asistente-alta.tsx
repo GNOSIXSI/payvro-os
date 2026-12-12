@@ -14,6 +14,7 @@ import {
   useFotoAlta,
   type AltaGuardada,
 } from "@/components/alta-local";
+import { PantallaCarga } from "@/components/carga-payvro";
 import { MensajeOperacion } from "@/components/mensaje-operacion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,10 +49,10 @@ export function AsistenteAlta() {
   }, [foto.lista, negocio, decision.mostrarAsistente, router]);
 
   if (!foto.lista || (HAY_CONVEX && negocio === undefined)) {
-    return <p className="p-6 text-muted">Cargando…</p>;
+    return <PantallaCarga mensaje="Cargando…" />;
   }
   if (!decision.mostrarAsistente) {
-    return <p className="p-6 text-muted">Abriendo el panel…</p>;
+    return <PantallaCarga mensaje="Abriendo el panel…" />;
   }
   return <PasosAlta />;
 }
@@ -68,7 +69,7 @@ function PasosAlta() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col gap-6 px-4 py-8">
       <Link href="/" className="inline-flex min-h-11 items-center">
-        <Image src="/brand/payvro-logo-claro.svg" alt="PAYVRO" width={140} height={28} priority />
+        <Image src="/brand/payvro-logo-claro.svg" alt="PAYVRO" width={138} height={28} className="h-7 w-auto" priority />
       </Link>
       <p className="text-sm text-muted">Paso {paso} de 3</p>
       {paso === 1 ? <PasoCuenta onContinuar={() => setPaso(2)} /> : null}

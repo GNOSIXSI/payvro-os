@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
 
 test("home presents PAYVRO and the DEMO mode", async ({ page }) => {
   await page.goto("/");
@@ -7,4 +9,41 @@ test("home presents PAYVRO and the DEMO mode", async ({ page }) => {
   await expect(page.getByText("Cobra y libera, sin comprobantes.")).toBeVisible();
   await expect(page.getByText("DEMO", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ir al panel" })).toHaveAttribute("href", "/panel");
+});
+
+test("home interactive preview steps through verification, release, and quarantine", async ({ page }) => {
+  await page.goto("/");
+
+  const preview = page.getByRole("region", { name: "Vista previa interactiva de un cobro en PAYVRO OS" });
+  await expect(preview).toBeVisible();
+
+  await preview.getByRole("tab", { name: /2\. api\.pey\.mx/ }).click();
+  await expect(preview.getByText("GET api.pey.mx")).toBeVisible();
+  await expect(preview.getByText("pago.verificado")).toBeVisible();
+
+  await preview.getByRole("tab", { name: /3\. Resultado/ }).click();
+  await expect(preview.getByText("Liberado una sola vez")).toBeVisible();
+  await expect(preview.getByText("cobro.liberado")).toBeVisible();
+
+  await preview.getByRole("button", { name: "Pago anómalo" }).click();
+  await expect(preview.getByText("Cuarentena automática: En revisión")).toBeVisible();
+  await expect(preview.getByText("cobro.en_revision")).toBeVisible();
+});
+
+test("home does not scroll horizontally at 375 and 1280", async ({ page }) => {
+  const carpeta = path.join(process.cwd(), ".review", "landing-capturas");
+  fs.mkdirSync(carpeta, { recursive: true });
+
+  for (const ancho of [375, 1280] as const) {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Cobra y libera, sin comprobantes." })).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(ancho + 1);
+    await page.screenshot({
+      path: path.join(carpeta, `landing-${ancho}.png`),
+      fullPage: true,
+    });
+  }
 });

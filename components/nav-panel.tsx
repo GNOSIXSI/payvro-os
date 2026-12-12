@@ -35,7 +35,7 @@ export function BotonNuevoCobro({ compacto }: { compacto: boolean }) {
   return (
     <Link
       href="/panel/nuevo"
-      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-petroleo px-3 text-sm font-semibold text-white hover:bg-ink"
+      className="payvro-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-petroleo px-3 text-sm font-semibold text-white hover:bg-ink"
     >
       <IconoMas />
       <span className={compacto ? "sr-only" : undefined}>Nuevo cobro</span>
@@ -73,7 +73,7 @@ function Enlace({
       href={href}
       aria-current={activo ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-11 min-w-11 items-center gap-2 rounded-md px-3 text-sm font-medium",
+        "payvro-btn inline-flex min-h-11 min-w-11 items-center gap-2 rounded-md px-3 text-sm font-medium",
         estirar ? "flex-1 justify-center" : undefined,
         activo ? "bg-paper text-ink" : "text-muted hover:bg-paper hover:text-ink",
       )}

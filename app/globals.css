@@ -3,6 +3,7 @@
 :root {
   --ink: #142b3b;
   --paper: #f5f3ec;
+  --tint: #efebdc;
   --petroleo: #076b76;
   --teal: #00b8b2;
   --magenta: #ef006d;
@@ -12,11 +13,13 @@
   --muted: #4a5e6b;
   --background: var(--paper);
   --foreground: var(--ink);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
   --color-ink: var(--ink);
   --color-paper: var(--paper);
+  --color-tint: var(--tint);
   --color-petroleo: var(--petroleo);
   --color-teal: var(--teal);
   --color-magenta: var(--magenta);
@@ -35,6 +38,8 @@
 html {
   min-height: 100%;
   background: var(--background);
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
 }
 
 body {
@@ -44,6 +49,12 @@ body {
   color: var(--foreground);
   font-family: var(--font-noto-sans), sans-serif;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--petroleo);
+}
+
+a {
+  text-underline-offset: 4px;
 }
 
 :focus-visible {
@@ -53,4 +64,66 @@ body {
 
 ::selection {
   background: color-mix(in srgb, var(--teal) 24%, transparent);
+}
+
+@keyframes payvro-entrada {
+  from {
+    opacity: 0.01;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes payvro-isotipo-pulso {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.payvro-entrada {
+  animation: payvro-entrada 240ms var(--ease-out) both;
+}
+
+.payvro-isotipo-pulso {
+  animation: payvro-isotipo-pulso 1.8s ease-in-out infinite;
+}
+
+.payvro-btn {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.payvro-btn:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .payvro-entrada,
+  .payvro-isotipo-pulso {
+    animation: none;
+  }
+
+  .payvro-btn {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .payvro-btn:active {
+    transform: none;
+  }
 }
