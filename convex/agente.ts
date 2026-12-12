@@ -1,7 +1,23 @@
 import { ConvexError, v } from "convex/values";
 import type { Infer } from "convex/values";
+import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { mutation, query, type MutationCtx } from "./_generated/server";
+import {
+  internalAction,
+  internalMutation,
+  internalQuery,
+  mutation,
+  query,
+  type MutationCtx,
+} from "./_generated/server";
+import {
+  MODELO_DEFECTO,
+  anonimizarParaProveedor,
+  construirPromptSistemaAgente,
+  limpiarRespuestaProveedor,
+  restaurarNombreNegocio,
+  validarUrlProveedor,
+} from "../lib/agente-privacidad";
 import { CUENTA_FRESCA_MS, esCuentaLista } from "./motor/cobros";
 import { consumirLimite } from "./motor/limites";
 import {
@@ -198,6 +214,24 @@ export const enviarMensaje = mutation({
       titulo: nuevoTitulo,
       actualizadaEn: respuestaEn,
     });
+
+    if (process.env.PAYVRO_AGENT_API_KEY) {
+      let permitidoLlm = true;
+      try {
+        await consumirLimite(ctx, `agente:llm:${negocioId}`, 15);
+      } catch {
+        permitidoLlm = false;
+      }
+      if (permitidoLlm) {
+        await ctx.scheduler.runAfter(0, internal.agente.enriquecerMensaje, {
+          negocioId,
+          sesionId: sesion._id,
+          mensajeId,
+          consultaUsuario: texto,
+          respuestaBase: respuesta.texto,
+        });
+      }
+    }
 
     return { mensajeId, herramienta: respuesta.herramienta };
   },
@@ -607,3 +641,142 @@ function formatoPesos(centavos: number): string {
   const miles = String(enteros).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `${signo}$${miles}.${dec} MXN`;
 }
+
+export const prepararContextoIa = internalQuery({
+  args: {
+    negocioId: v.id("negocios"),
+    sesionId: v.id("sesionesAgente"),
+    mensajeId: v.id("mensajesAgente"),
+  },
+  returns: v.union(
+    v.null(),
+    v.object({
+      nombreNegocio: v.string(),
+      resumenAnonimo: v.string(),
+      historial: v.array(v.object({ rol: v.union(v.literal("user"), v.literal("assistant")), contenido: v.string() })),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    const negocio = await ctx.db.get(args.negocioId);
+    const mensaje = await ctx.db.get(args.mensajeId);
+    if (!negocio || !mensaje || mensaje.negocioId !== args.negocioId || mensaje.sesionId !== args.sesionId) {
+      return null;
+    }
+    const recientes = await ctx.db
+      .query("mensajesAgente")
+      .withIndex("by_sesion_creado", (q) => q.eq("sesionId", args.sesionId))
+      .order("desc")
+      .take(6);
+    const anteriores = recientes
+      .filter((m) => m._id !== args.mensajeId)
+      .reverse()
+      .slice(-4)
+      .map((m) => ({
+        rol: m.rol === "dueno" ? ("user" as const) : ("assistant" as const),
+        contenido: anonimizarParaProveedor(m.texto, negocio.nombre),
+      }));
+
+    const hoyInicio = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
+    const verificadoHoy = negocio.verificadoHoyDia === hoyInicio ? negocio.verificadoHoyCentavos ?? 0 : 0;
+    const resumenAnonimo = [
+      `Modo: ${negocio.modo}.`,
+      `Cobrado hoy verificado: ${formatoPesos(verificadoHoy)}.`,
+      `Cobros en revisión (cuarentena): ${negocio.enRevisionCount}.`,
+      `Cobros pausados: ${negocio.cobrosPausados ? "sí" : "no"}.`,
+    ].join(" ");
+
+    return {
+      nombreNegocio: negocio.nombre,
+      resumenAnonimo,
+      historial: anteriores,
+    };
+  },
+});
+
+export const aplicarRespuestaIa = internalMutation({
+  args: {
+    negocioId: v.id("negocios"),
+    mensajeId: v.id("mensajesAgente"),
+    texto: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const mensaje = await ctx.db.get(args.mensajeId);
+    if (!mensaje || mensaje.negocioId !== args.negocioId || mensaje.rol !== "agente") return null;
+    const limpio = limpiarRespuestaProveedor(args.texto);
+    if (!limpio) return null;
+    await ctx.db.patch(args.mensajeId, { texto: limpio });
+    return null;
+  },
+});
+
+export const enriquecerMensaje = internalAction({
+  args: {
+    negocioId: v.id("negocios"),
+    sesionId: v.id("sesionesAgente"),
+    mensajeId: v.id("mensajesAgente"),
+    consultaUsuario: v.string(),
+    respuestaBase: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const apiKey = process.env.PAYVRO_AGENT_API_KEY?.trim();
+    if (!apiKey) return null;
+    const baseUrl = validarUrlProveedor(process.env.PAYVRO_AGENT_BASE_URL);
+    if (!baseUrl) return null;
+    const modelo = process.env.PAYVRO_AGENT_MODEL?.trim() || MODELO_DEFECTO;
+
+    const contexto = await ctx.runQuery(internal.agente.prepararContextoIa, {
+      negocioId: args.negocioId,
+      sesionId: args.sesionId,
+      mensajeId: args.mensajeId,
+    });
+    if (!contexto) return null;
+
+    const consultaAnon = anonimizarParaProveedor(args.consultaUsuario, contexto.nombreNegocio);
+    const baseAnon = anonimizarParaProveedor(args.respuestaBase, contexto.nombreNegocio);
+
+    const mensajes = [
+      {
+        role: "system",
+        content: `${construirPromptSistemaAgente()} Contexto real del negocio [NEGOCIO]: ${contexto.resumenAnonimo} Resultado verificado para esta consulta: ${baseAnon}`,
+      },
+      ...contexto.historial.map((m) => ({ role: m.rol, content: m.contenido })),
+      { role: "user", content: consultaAnon },
+    ];
+
+    try {
+      const resp = await fetch(`${baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": process.env.PAYVRO_PUBLIC_URL || "https://payvro-os.vercel.app",
+          "X-Title": "PAYVRO",
+        },
+        body: JSON.stringify({
+          model: modelo,
+          messages: mensajes,
+          max_tokens: 240,
+          temperature: 0.35,
+        }),
+        signal: AbortSignal.timeout(9000),
+      });
+      if (!resp.ok) return null;
+      const json = (await resp.json()) as {
+        choices?: Array<{ message?: { content?: unknown } }>;
+      };
+      const contenido = json?.choices?.[0]?.message?.content;
+      if (typeof contenido !== "string" || contenido.trim().length === 0) return null;
+      const restaurado = restaurarNombreNegocio(contenido, contexto.nombreNegocio);
+      await ctx.runMutation(internal.agente.aplicarRespuestaIa, {
+        negocioId: args.negocioId,
+        mensajeId: args.mensajeId,
+        texto: restaurado,
+      });
+    } catch {
+      // Fallback silencioso: la respuesta determinista verificada ya está visible.
+    }
+    return null;
+  },
+});
