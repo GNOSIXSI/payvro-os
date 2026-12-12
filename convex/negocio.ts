@@ -7,29 +7,37 @@ import {
   resolverNegocioEscritura,
 } from "./puertos";
 import { registrar } from "./motor/bitacora";
-import { esCuentaLista } from "./motor/cobros";
+import { CUENTA_FRESCA_MS, esCuentaLista } from "./motor/cobros";
 import { consumirLimite } from "./motor/limites";
 
 const giro = v.union(v.literal("social"), v.literal("citas"), v.literal("cotizaciones"), v.literal("mostrador"), v.literal("membresias"), v.literal("tienda"));
 const colorMarca = v.union(v.literal("#076B76"), v.literal("#EF006D"), v.literal("#FF7900"), v.literal("#142B3B"));
 const modo = v.union(v.literal("demo"), v.literal("live"));
 const negocioRespuesta = v.object({
-  nombre: v.string(), giro, colorMarca, modo, cobrosPausados: v.boolean(), cuentaLista: v.boolean(),
+  nombre: v.string(),
+  giro,
+  colorMarca,
+  modo,
+  cobrosPausados: v.boolean(),
+  cuentaLista: v.boolean(),
+  cuentaVigenciaHasta: v.optional(v.number()),
 });
 
-function cuentaListaParaNegocio(
+function estadoCuentaParaNegocio(
   negocio: { modo: "demo" | "live"; estadoCuentaPey?: string; cuentaRevisadaEn?: number },
-): boolean {
-  if (negocio.modo === "demo") return true;
+): { cuentaLista: boolean; cuentaVigenciaHasta?: number } {
+  if (negocio.modo === "demo") return { cuentaLista: true };
   const configPresente = peyConfiguracionDisponible();
-  if (!configPresente) return false;
+  if (!configPresente) return { cuentaLista: false };
   let cuentaEspecifica: boolean;
   try {
     cuentaEspecifica = peyCuentaEspecificaConfigurada();
   } catch {
-    return false;
+    return { cuentaLista: false };
   }
-  return esCuentaLista(negocio, configPresente, cuentaEspecifica);
+  const lista = esCuentaLista(negocio, configPresente, cuentaEspecifica);
+  if (!lista || negocio.cuentaRevisadaEn === undefined) return { cuentaLista: false };
+  return { cuentaLista: true, cuentaVigenciaHasta: negocio.cuentaRevisadaEn + CUENTA_FRESCA_MS };
 }
 
 export const obtener = query({
@@ -41,10 +49,12 @@ export const obtener = query({
     if (!negocio || negocio.modo !== modoResuelto) {
       throw new ConvexError({ codigo: "MODO_INVALIDO", mensaje: "El modo del negocio no coincide con la instalación." });
     }
+    const { cuentaLista, cuentaVigenciaHasta } = estadoCuentaParaNegocio(negocio);
     return {
       nombre: negocio.nombre, giro: negocio.giro as "social" | "citas" | "cotizaciones" | "mostrador" | "membresias" | "tienda",
       colorMarca: negocio.colorMarca as "#076B76" | "#EF006D" | "#FF7900" | "#142B3B",
-      modo: negocio.modo, cobrosPausados: negocio.cobrosPausados, cuentaLista: cuentaListaParaNegocio(negocio),
+      modo: negocio.modo, cobrosPausados: negocio.cobrosPausados, cuentaLista,
+      ...(cuentaVigenciaHasta !== undefined ? { cuentaVigenciaHasta } : {}),
     };
   },
 });

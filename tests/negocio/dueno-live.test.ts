@@ -6,6 +6,7 @@ import schema from "../../convex/schema";
 import * as cobros from "../../convex/cobros";
 import * as negocio from "../../convex/negocio";
 import * as panel from "../../convex/panel";
+import { cuentaListaVigente, esperaExpiracionCuentaMs } from "../../lib/negocio-opciones";
 
 const correo = "dueno@example.invalid";
 const perfil: { nombre: string; giro: "social"; colorMarca: "#076B76" } = { nombre: "Negocio de ejemplo", giro: "social", colorMarca: "#076B76" };
@@ -142,7 +143,13 @@ describe("cuentaLista en LIVE", () => {
     // 1) Con PEY_BANK_ACCOUNT_ID válido y estado ACTIVE fresco (incluye límite exacto de 24h)
     vi.stubEnv("PEY_BANK_ACCOUNT_ID", cuentaUlid);
     await t.mutation(internal.motor.cuenta.guardarEstado, { negocioId: instalado._id, estado: "ACTIVE" });
-    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ modo: "live", cuentaLista: true });
+    const revisadaActiva = (await t.run((ctx) => ctx.db.get(instalado._id)))?.cuentaRevisadaEn;
+    expect(revisadaActiva).toBeTypeOf("number");
+    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({
+      modo: "live",
+      cuentaLista: true,
+      cuentaVigenciaHasta: revisadaActiva! + veinticuatroHorasMs,
+    });
 
     await t.run((ctx) => ctx.db.patch(instalado._id, { cuentaRevisadaEn: Date.now() - veinticuatroHorasMs }));
     await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ modo: "live", cuentaLista: true });
@@ -150,7 +157,24 @@ describe("cuentaLista en LIVE", () => {
     // 2) Sin PEY_BANK_ACCOUNT_ID y estado CUENTA_DE_LA_LLAVE fresco
     vi.stubEnv("PEY_BANK_ACCOUNT_ID", undefined);
     await t.mutation(internal.motor.cuenta.guardarEstado, { negocioId: instalado._id, estado: "CUENTA_DE_LA_LLAVE" });
-    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ modo: "live", cuentaLista: true });
+    const revisadaLlave = (await t.run((ctx) => ctx.db.get(instalado._id)))?.cuentaRevisadaEn;
+    expect(revisadaLlave).toBeTypeOf("number");
+    const vigenteLlave = await dueno.query(api.negocio.obtener, {});
+    expect(vigenteLlave).toMatchObject({
+      modo: "live",
+      cuentaLista: true,
+      cuentaVigenciaHasta: revisadaLlave! + veinticuatroHorasMs,
+    });
+
+    // 3) Un panel abierto sin escrituras en Convex caduca localmente al pasar cuentaVigenciaHasta
+    const snapshot = vigenteLlave as { cuentaLista: boolean; cuentaVigenciaHasta?: number };
+    expect(cuentaListaVigente(snapshot.cuentaLista, snapshot.cuentaVigenciaHasta, revisadaLlave!)).toBe(true);
+    expect(esperaExpiracionCuentaMs(snapshot.cuentaLista, snapshot.cuentaVigenciaHasta, revisadaLlave!)).toBe(veinticuatroHorasMs + 1);
+    expect(cuentaListaVigente(snapshot.cuentaLista, snapshot.cuentaVigenciaHasta, snapshot.cuentaVigenciaHasta!)).toBe(true);
+    expect(cuentaListaVigente(snapshot.cuentaLista, snapshot.cuentaVigenciaHasta, snapshot.cuentaVigenciaHasta! + 1)).toBe(false);
+    expect(esperaExpiracionCuentaMs(snapshot.cuentaLista, snapshot.cuentaVigenciaHasta, snapshot.cuentaVigenciaHasta! + 1)).toBe(0);
+    expect(esperaExpiracionCuentaMs(true, undefined, Date.now())).toBeNull();
+    expect(cuentaListaVigente(true, undefined, Date.now())).toBe(true);
   });
 
   it("mantiene false en negocio.obtener cuando la revisión falta, venció, es futura, inactiva o no coincide con la configuración", async () => {
@@ -165,7 +189,9 @@ describe("cuentaLista en LIVE", () => {
     if (!instalado) throw new Error("Falta el negocio instalado");
 
     // Sin revisar
-    await expect(dueno.query(api.negocio.obtener, {})).resolves.toMatchObject({ cuentaLista: false });
+    const sinRevisar = await dueno.query(api.negocio.obtener, {});
+    expect(sinRevisar).toMatchObject({ cuentaLista: false });
+    expect(sinRevisar.cuentaVigenciaHasta).toBeUndefined();
 
     // Vencida (24h + 1ms)
     await t.run((ctx) => ctx.db.patch(instalado._id, { estadoCuentaPey: "ACTIVE", cuentaRevisadaEn: Date.now() - veinticuatroHorasMs - 1 }));

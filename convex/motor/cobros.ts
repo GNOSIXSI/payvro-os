@@ -17,16 +17,16 @@ export interface EntradaCrearCobro {
   tipo?: "qr" | "link";
 }
 
-const CUENTA_FRESCA_MS = 24 * 60 * 60 * 1000;
+export const CUENTA_FRESCA_MS = 24 * 60 * 60 * 1000;
 
 export function esCuentaLista(
   negocio: { estadoCuentaPey?: string; cuentaRevisadaEn?: number },
   configPresente: boolean,
   cuentaEspecifica: boolean,
+  ahora: number = Date.now(),
 ): boolean {
   const revisada = negocio.cuentaRevisadaEn;
   const estadoEsperado = cuentaEspecifica ? "ACTIVE" : "CUENTA_DE_LA_LLAVE";
-  const ahora = Date.now();
   return configPresente &&
     negocio.estadoCuentaPey === estadoEsperado &&
     revisada !== undefined &&

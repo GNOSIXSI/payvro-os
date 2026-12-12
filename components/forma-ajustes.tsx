@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "convex/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MensajeOperacion } from "@/components/mensaje-operacion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,8 +11,10 @@ import { mensajeDeError } from "@/lib/mensaje-error";
 import {
   COLORES_MARCA,
   GIROS,
+  cuentaListaVigente,
   esColorMarca,
   esGiro,
+  esperaExpiracionCuentaMs,
   type ColorMarca,
   type Giro,
 } from "@/lib/negocio-opciones";
@@ -23,6 +25,7 @@ export type NegocioAjustes = {
   colorMarca: string;
   modo: "demo" | "live";
   cuentaLista: boolean;
+  cuentaVigenciaHasta?: number;
   cobrosPausados: boolean;
 };
 
@@ -58,7 +61,7 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
         {pendiente ? "Guardando…" : "Guardar"}
       </Button>
       <BloquePausa pausados={negocio.cobrosPausados} />
-      <BloqueModo modo={negocio.modo} cuentaLista={negocio.cuentaLista} />
+      <BloqueModo modo={negocio.modo} cuentaLista={negocio.cuentaLista} cuentaVigenciaHasta={negocio.cuentaVigenciaHasta} />
     </div>
   );
 }
@@ -145,11 +148,40 @@ function MuestrasColor({
   );
 }
 
-function BloqueModo({ modo, cuentaLista }: { modo: "demo" | "live"; cuentaLista: boolean }) {
+function BloqueModo({
+  modo,
+  cuentaLista,
+  cuentaVigenciaHasta,
+}: {
+  modo: "demo" | "live";
+  cuentaLista: boolean;
+  cuentaVigenciaHasta?: number;
+}) {
+  const [expiradaHasta, setExpiradaHasta] = useState<number | null>(null);
+
+  useEffect(() => {
+    const armar = (): number | undefined => {
+      const espera = esperaExpiracionCuentaMs(cuentaLista, cuentaVigenciaHasta, Date.now());
+      if (espera === null) return undefined;
+      return window.setTimeout(() => {
+        if (!cuentaListaVigente(cuentaLista, cuentaVigenciaHasta, Date.now())) {
+          setExpiradaHasta(cuentaVigenciaHasta ?? null);
+        } else {
+          timerId = armar();
+        }
+      }, espera);
+    };
+    let timerId = armar();
+    return () => {
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, [cuentaLista, cuentaVigenciaHasta]);
+
+  const vigente = cuentaLista && (cuentaVigenciaHasta === undefined || expiradaHasta !== cuentaVigenciaHasta);
   return (
     <section className="flex flex-col gap-2 rounded-xl border border-line bg-white p-6 text-sm text-ink">
       <p>Modo: {modo === "live" ? "LIVE" : "DEMO"}</p>
-      <p>Cuenta en pey: {cuentaLista ? "lista" : "en validación"}</p>
+      <p>Cuenta en pey: {vigente ? "lista" : "en validación"}</p>
     </section>
   );
 }

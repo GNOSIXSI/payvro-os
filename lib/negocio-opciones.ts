@@ -20,3 +20,23 @@ export function esGiro(valor: string): valor is Giro {
 export function esColorMarca(valor: string): valor is ColorMarca {
   return (COLORES_MARCA as readonly string[]).includes(valor);
 }
+
+const MAX_TIMEOUT_MS = 2_147_483_647;
+
+export function cuentaListaVigente(
+  cuentaLista: boolean,
+  cuentaVigenciaHasta: number | undefined,
+  ahora: number,
+): boolean {
+  if (!cuentaLista) return false;
+  return cuentaVigenciaHasta === undefined || ahora <= cuentaVigenciaHasta;
+}
+
+export function esperaExpiracionCuentaMs(
+  cuentaLista: boolean,
+  cuentaVigenciaHasta: number | undefined,
+  ahora: number,
+): number | null {
+  if (!cuentaLista || cuentaVigenciaHasta === undefined) return null;
+  return Math.max(0, Math.min(cuentaVigenciaHasta - ahora + 1, MAX_TIMEOUT_MS));
+}
