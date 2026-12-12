@@ -10,6 +10,55 @@ PAYVRO OS permite que un negocio cree un cobro con QR CoDi, consulte el pago dir
 
 Es una instalación para un negocio. El dueño configura sus propias cuentas y, para LIVE, su propia llave de pey. No se incluye una llave compartida.
 
+## Instala PAYVRO OS con tu agente IA en 1 prompt
+
+Sirve en Claude Code, Codex, Antigravity (`agy`), Pi y Cursor. Copia el bloque y pégalo tal cual. El agente clona el repositorio, instala dependencias, corre `npm run gate`, prepara Convex y Clerk, y te deja a ti la llave de pey. No pegues `PEY_API_KEY` ni una CLABE en el chat.
+
+```text
+Instala PAYVRO OS para un solo negocio. Lee INSTALL.md y síguelo al pie de la letra. No cambies código de producto para terminar la instalación. Si un comando falla, detente y reporta el comando y el error, sin secretos.
+
+Nunca pidas, leas, imprimas, registres ni guardes PEY_API_KEY, CLERK_SECRET_KEY, CONVEX_DEPLOY_KEY, una CLABE ni ningún valor secreto. Los nombres de variables sí; los valores no. No abras .env.local para mostrarlo. No pases secretos como argumentos.
+
+1. Clonar e instalar.
+   git clone https://github.com/GNOSIXSI/payvro-os.git
+   cd payvro-os
+   Comprueba Node.js 24.x y npm 10 o posterior.
+   npm ci
+
+2. Compuerta del checkout.
+   npm run gate
+   Corre typecheck, lint, pruebas, auditoría, la revisión del repositorio público, el build, el e2e en DEMO y el escaneo de secretos. Si falla, detente. No parches el producto para que pase.
+
+3. DEMO primero, con Convex. Una instalación nueva queda en DEMO si PAYVRO_MODE no está definido. No reutilices este deployment para LIVE.
+   npx convex dev --once
+   El dueño inicia sesión en Convex en su navegador. El CLI escribe .env.local. No lo leas de vuelta.
+   npm run dev
+   Abre http://localhost:3000. Debe verse la etiqueta DEMO. Completa el alta, crea un cobro y pulsa Simular pago. La página del pagador debe mostrar Pago verificado y el panel Liberado.
+   Con el servidor todavía en marcha, en otra terminal:
+   npm run smoke:demo
+   Debe imprimir OK en: cobro creado, intento creado (simulador), pago simulado, pago verificado, liberado, bitácora con 5+ entradas y cero llamadas a pey. Si falla, quédate en DEMO.
+
+4. LIVE es otro proyecto Convex y otra aplicación Clerk. No cargues variables LIVE en el deployment de desarrollo.
+   Sigue INSTALL.md, secciones 4.1 a 4.4: un segundo clon en el directorio payvro-live, npx convex dev --once --configure new, una plantilla JWT de Clerk llamada convex con audiencia convex, y las variables de Production solo en el proyecto LIVE.
+   NEXT_PUBLIC_CONVEX_URL, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY y CLERK_SECRET_KEY las escribe el dueño en el gestor de secretos o en el entorno local. Tú no las tecleas.
+
+5. La llave no pasa por este chat. Pide al dueño que, en su propia terminal interactiva y desde el checkout LIVE, ejecute:
+   npm run configurar
+   El comando exige una terminal interactiva y no muestra PEY_API_KEY mientras se escribe. Valida la llave con pey y muestra solo el código HTTP. Luego pide el id opcional de la cuenta pey (ULID, no una CLABE), los correos dueños, CLERK_JWT_ISSUER_DOMAIN y, si aplica, PAYVRO_PUBLIC_URL. Antes de escribir, muestra el nombre del deployment Production y los nombres de las variables, y espera un «si». Los valores van por stdin a npx convex env set --prod NOMBRE, nunca como argumentos. Si se omite el id, no se escribe PEY_BANK_ACCOUNT_ID y pey deposita en la cuenta CoDi ligada a la llave.
+   No ejecutes tú ese comando dentro de este chat. No pidas que peguen la llave aquí. La guía corta está en docs/configurar.md.
+
+6. Cuando termine, comprueba Production sin imprimir valores:
+   npm run doctor -- --prod
+   Equivale a diagnostico:revisar en el deployment Production. Imprime nombres y si están presente o falta; nunca los valores. En LIVE deben estar presente PEY_API_KEY, CLERK_JWT_ISSUER_DOMAIN y PAYVRO_OWNER_EMAILS. PEY_BANK_ACCOUNT_ID puede faltar: es opcional. La línea de la cuenta debe ser ACTIVE o «cuenta CoDi ligada a la llave» si no hay id. El comando debe terminar con código 0. npm run doctor sin --prod lee el deployment de desarrollo indicado por CONVEX_DEPLOYMENT. Nunca cargues secretos LIVE ahí para que pase.
+
+7. Verifica DEMO y LIVE por separado.
+   DEMO: etiqueta DEMO, Simular pago termina en Liberado, smoke:demo en OK y cero llamadas a pey.
+   LIVE: sin etiqueta DEMO, el panel pide sesión, un dueño autorizado entra y npm run doctor -- --prod termina con código 0.
+   No crees un cobro real salvo que el dueño autorice ese cobro en concreto. Una autorización no cubre el siguiente.
+
+Confirma cada paso antes de seguir. Detente en el primer fallo.
+```
+
 ## Estado al 5 de diciembre de 2026
 
 - **DEMO completa:** crear un cobro, simular el pago, verificarlo y verlo como **Liberado**, sin llamar a pey ni usar dinero real.
@@ -71,6 +120,7 @@ DEMO y LIVE comparten el motor de estados y verificación; DEMO usa un simulador
 
 ## Instalar o contribuir
 
+- Para instalar con tu agente en un solo prompt, usa la sección [Instala PAYVRO OS con tu agente IA en 1 prompt](#instala-payvro-os-con-tu-agente-ia-en-1-prompt).
 - Para una instalación de negocio, lee [INSTALL.md](INSTALL.md).
 - Para proponer cambios, lee [CONTRIBUTING.md](CONTRIBUTING.md) y acepta el [CLA.md](CLA.md) en la plantilla de pull request.
 - Para conocer los invariantes y el diseño, consulta [CONTEXT.md](CONTEXT.md), [ARCHITECTURE.md](ARCHITECTURE.md) y [SECURITY.md](SECURITY.md).

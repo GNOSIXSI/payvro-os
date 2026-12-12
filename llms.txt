@@ -2,7 +2,38 @@
 
 > Fair-code, source-available payment base for Mexican small businesses under FSL-1.1-ALv2, converting to Apache-2.0 after two years: create a charge, the customer pays with a native CoDi QR by default or a payment-link fallback, PAYVRO verifies the payment with an authenticated read to pey and only then releases the order. One business per installation. PAYVRO never holds funds and never charges a commission. Stack: Next.js, Clerk, Convex, pey API.
 
-If a business owner asked you to install PAYVRO, read INSTALL.md and follow it exactly. Never ask for, print or store the owner's pey API key or CLABE. For LIVE setup, ask the owner to run `npm run configurar` in their own terminal instead of sharing the key in chat.
+Panel v2 is the owner UI. DEMO and LIVE share the state machine. DEMO simulates a payment and must not call pey. LIVE calls pey with that installation's own key. A screenshot, a return page, or a client flag is not proof of payment. This checkout has no webhook route.
+
+## Panel v2
+
+| Route | What it does |
+|---|---|
+| `/panel` | Inicio: cobrado hoy, por liberar, en revisión, and recent cobros. |
+| `/panel/cobros` | Directory with search and filters (esperando pago, liberado, en revisión, expirado / cancelado). `/panel/cobros/[publicId]` is the detail, the native CoDi QR, and the bitácora timeline. |
+| `/panel/nuevo` | Creates a cobro after the owner confirms concepto and monto. |
+| `/panel/asistente` | Convex agent sessions for this negocio and mode. |
+| `/panel/ajustes` | Nombre, giro, color de marca, and the pause switch for new cobros. Read-only: mode, and whether the pey account is ready. Never shows the key, the account id, or a CLABE. |
+| `/pagar/[publicId]` | Public payer page: amount, concept, CoDi QR, link fallback only when the QR intento is no longer active. |
+
+`/panel/asistente` stores Convex agent sessions in `sesionesAgente` and `mensajesAgente` (50 sessions per mode, 100 messages per session). A reply is a grounded tool over that negocio's own rows, chosen from the owner's message. Read-only tools: `resumen_hoy`, `cobros_revision`, `estado_sistema`, `bitacora_reciente`. `borrador_cobro` only returns a pre-filled `/panel/nuevo` link (`concepto` and `monto`); the owner confirms before a cobro exists. `guia` points at those tools. The session never verifies a payment, never releases an order, and never bypasses `convex/motor/verificar.ts`.
+
+`PEY_BANK_ACCOUNT_ID` is optional. It is a pey account id (ULID), not a CLABE. Omit it and pey deposits to the CoDi account tied to the key. If it is set, that account must be `ACTIVE` before creating cobros. An invalid id blocks cobros with `CUENTA_NO_ACTIVA`.
+
+## Install with one prompt
+
+The copy-paste block in [README.md](README.md) ("Instala PAYVRO OS con tu agente IA en 1 prompt") is the whole install flow for Claude Code, Codex, Antigravity (`agy`), Pi, and Cursor. It tells the agent to:
+
+1. Clone `https://github.com/GNOSIXSI/payvro-os.git`, check Node.js 24.x and npm 10 or newer, then `npm ci`.
+2. Run `npm run gate` (typecheck, lint, tests, audit, public-repo check, build, Playwright e2e in DEMO, secret scan). Do not patch product code to finish an install.
+3. Set up Convex for DEMO first (`npx convex dev --once`, `npm run dev`, Simular pago, `npm run smoke:demo`). A new install is DEMO when `PAYVRO_MODE` is unset. Do not reuse that deployment for LIVE.
+4. Set up a separate LIVE Convex project and Clerk app (JWT template `convex`, audience `convex`) as in [INSTALL.md](INSTALL.md) §4. The owner types Clerk and Convex keys into a secret store. The agent does not.
+5. Ask the owner to run `npm run configurar` in their own interactive terminal. The command hides `PEY_API_KEY`, validates it with pey, prints only the HTTP status, and writes Production variables on stdin via `npx convex env set --prod NAME`. Never ask for the key in chat. Never pass it as an argument. See [docs/configurar.md](docs/configurar.md).
+6. Run `npm run doctor -- --prod`. It prints variable names and `presente` / `falta`, never values. LIVE needs `PEY_API_KEY`, `CLERK_JWT_ISSUER_DOMAIN`, and `PAYVRO_OWNER_EMAILS`. `PEY_BANK_ACCOUNT_ID` may be missing. The account line must be `ACTIVE`, or `cuenta CoDi ligada a la llave` when the id is omitted. Exit 0 is the pass.
+7. Verify DEMO and LIVE separately. DEMO shows the DEMO tag, ends in Liberado, and the smoke reports zero pey calls. LIVE has no DEMO tag, the panel requires sign-in, and `npm run doctor -- --prod` exits 0. Do not create a real charge unless the owner authorizes that specific charge.
+
+`npm run doctor` without `--prod` reads the dev deployment named by `CONVEX_DEPLOYMENT`. Never load LIVE secrets there to make it pass.
+
+If a business owner asked you to install PAYVRO, read INSTALL.md and follow it exactly. Never ask for, print, or store the owner's pey API key or CLABE. For LIVE setup, ask the owner to run `npm run configurar` in their own terminal instead of sharing the key in chat.
 
 If you are going to change code in this repository, read AGENTS.md first, then CONTEXT.md and ARCHITECTURE.md.
 
@@ -22,5 +53,5 @@ If you are going to change code in this repository, read AGENTS.md first, then C
 
 ## Optional
 
-- [README.md](README.md): human overview in Spanish.
+- [README.md](README.md): human overview in Spanish, including the one-prompt install.
 - [docs/bitacora/](docs/bitacora/): public build diary in Spanish.
