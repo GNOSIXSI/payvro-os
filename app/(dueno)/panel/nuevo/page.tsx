@@ -1,4 +1,5 @@
 import { FormaNuevoCobro } from "@/components/forma-nuevo-cobro";
+import { CONCEPTO_MAX, limpiarEntradaMonto, sanitizarTexto } from "@/lib/sanitizar";
 
 export default async function NuevoCobroPage({
   searchParams,
@@ -6,8 +7,8 @@ export default async function NuevoCobroPage({
   searchParams: Promise<{ concepto?: string | string[]; monto?: string | string[] }>;
 }) {
   const params = await searchParams;
-  const concepto = typeof params.concepto === "string" ? params.concepto.trim().slice(0, 140) : "";
-  const montoRaw = typeof params.monto === "string" ? params.monto.trim() : "";
-  const monto = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$/.test(montoRaw) ? montoRaw : "";
+  const concepto = typeof params.concepto === "string" ? sanitizarTexto(params.concepto, CONCEPTO_MAX) : "";
+  const montoRaw = typeof params.monto === "string" ? params.monto : "";
+  const monto = limpiarEntradaMonto(montoRaw);
   return <FormaNuevoCobro conceptoInicial={concepto} montoInicial={monto} />;
 }

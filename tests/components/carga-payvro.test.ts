@@ -8,6 +8,7 @@ vi.mock("next/image", () => ({
       src: String(props.src ?? ""),
       alt: String(props.alt ?? ""),
       "aria-hidden": props["aria-hidden"],
+      className: props.className,
     }),
 }));
 
@@ -16,7 +17,7 @@ vi.mock("next/link", () => ({
     React.createElement("a", { href, ...rest }, children),
 }));
 
-import { CargaSeccion, PantallaCarga } from "../../components/carga-payvro";
+import { CargaPayvro, CargaSeccion, PantallaCarga } from "../../components/carga-payvro";
 
 describe("PantallaCarga", () => {
   it("renders the PAYVRO isotipo and status without escape clutter on initial load", () => {
@@ -56,6 +57,19 @@ describe("PantallaCarga", () => {
     expect(html).toContain("Reintentar");
     expect(html).toContain('href="/"');
     expect(html).toContain("Volver al inicio");
+  });
+});
+
+describe("CargaPayvro", () => {
+  it("muestra el isotipo y Preparando tu panel sin salida de reintento", () => {
+    const html = renderToStaticMarkup(React.createElement(CargaPayvro));
+
+    expect(html).toContain('role="status"');
+    expect(html).toContain("/brand/payvro-isotipo-color.svg");
+    expect(html).toContain("payvro-isotipo-pulso");
+    expect(html).toContain("Preparando tu panel…");
+    expect(html).not.toContain("Reintentar");
+    expect(html).not.toContain("Volver al inicio");
   });
 });
 

@@ -10,6 +10,7 @@ import {
   resolverNegocio,
   resolverNegocioEscritura,
 } from "./puertos";
+import { CONCEPTO_MAX, MONTO_MAX_CODI_CENTAVOS, PROMPT_AGENTE_MAX, sanitizarTexto, textoLimpio } from "../lib/sanitizar";
 import { datosAgenteValidator, herramientaAgenteValidator } from "./schema";
 
 type HerramientaAgente = Infer<typeof herramientaAgenteValidator>;
@@ -19,7 +20,7 @@ const TITULO_DEFECTO = "Nueva sesión";
 const MAX_SESIONES_MODO = 50;
 const MAX_MENSAJES_SESION = 100;
 const MAX_MENSAJES_LECTURA = 200;
-const MAX_TEXTO_MENSAJE = 500;
+const MAX_TEXTO_MENSAJE = PROMPT_AGENTE_MAX;
 const MAX_TITULO = 48;
 const TOPE_COBROS_RESUMEN = 250;
 
@@ -147,11 +148,11 @@ export const enviarMensaje = mutation({
     if (modo === "demo") {
       await consumirLimite(ctx, `agente:mensaje:${negocioId}`, 60);
     }
-    const texto = args.texto.trim();
+    const texto = textoLimpio(args.texto);
     if (texto.length < 1 || texto.length > MAX_TEXTO_MENSAJE) {
       throw new ConvexError({
         codigo: "TRANSICION_INVALIDA",
-        mensaje: "Escribe una consulta de entre 1 y 500 caracteres.",
+        mensaje: "Escribe una consulta de entre 1 y 280 caracteres.",
       });
     }
     const sesion = await ctx.db.get(args.sesionId);
@@ -534,7 +535,7 @@ function parsearSolicitudCobro(
   const [enterosStr = "0", decimalesStr = ""] = crudo.split(".");
   const decimales = decimalesStr.padEnd(2, "0");
   const montoCentavos = Number(enterosStr) * 100 + Number(decimales);
-  if (!Number.isSafeInteger(montoCentavos) || montoCentavos < 1 || montoCentavos > 99_999_999) {
+  if (!Number.isSafeInteger(montoCentavos) || montoCentavos < 1 || montoCentavos > MONTO_MAX_CODI_CENTAVOS) {
     return null;
   }
 
@@ -556,7 +557,7 @@ function parsearSolicitudCobro(
     resto = antes;
   }
 
-  const concepto = (resto.length > 0 ? resto : "Cobro CoDi").slice(0, 140);
+  const concepto = sanitizarTexto(resto.length > 0 ? resto : "Cobro CoDi", CONCEPTO_MAX);
   return { concepto, montoCentavos, montoTexto };
 }
 

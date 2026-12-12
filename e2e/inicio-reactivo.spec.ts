@@ -177,7 +177,7 @@ async function abrir(page: Page, frontera: Frontera, ahora: number = AHORA_POR_D
   await enganchar(page, frontera);
   await page.goto("/panel");
   try {
-    await page.getByRole("heading", { name: "Inicio" }).waitFor({ timeout: 15_000 });
+    await page.getByRole("heading", { name: "Hola, Dulces Ana — Ejemplo" }).waitFor({ timeout: 15_000 });
   } catch (error) {
     const cuerpo = await page.locator("body").innerText();
     throw new Error(`${String(error)}\n${cuerpo}\n${fallos.join("\n")}`);

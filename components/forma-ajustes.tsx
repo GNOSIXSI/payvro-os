@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useMutation } from "convex/react";
 import { useEffect, useState } from "react";
+import { ChipEstado } from "@/components/chip-estado";
 import { MensajeOperacion } from "@/components/mensaje-operacion";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { aplicarTema, useTema } from "@/components/tema-payvro";
 import { api } from "@/convex/_generated/api";
 import { colorTextoMarca } from "@/lib/contraste";
+import { estadoParaDueno } from "@/lib/estados";
 import { mensajeDeError } from "@/lib/mensaje-error";
 import {
   COLORES_MARCA,
@@ -20,7 +22,9 @@ import {
   type ColorMarca,
   type Giro,
 } from "@/lib/negocio-opciones";
+import { NOMBRE_NEGOCIO_MAX, filtrarTextoEntrada, sanitizarTexto } from "@/lib/sanitizar";
 import { formatoFechaHora } from "@/lib/tiempo";
+import { cn } from "@/lib/utils";
 
 export type NegocioAjustes = {
   nombre: string;
@@ -34,7 +38,7 @@ export type NegocioAjustes = {
 
 export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
   const actualizar = useMutation(api.negocio.actualizarPerfil);
-  const [nombre, setNombre] = useState(negocio.nombre);
+  const [nombre, setNombre] = useState(() => filtrarTextoEntrada(negocio.nombre, NOMBRE_NEGOCIO_MAX));
   const [giro, setGiro] = useState<Giro>(esGiro(negocio.giro) ? negocio.giro : "tienda");
   const [color, setColor] = useState<ColorMarca>(
     esColorMarca(negocio.colorMarca) ? negocio.colorMarca : "#076B76",
@@ -42,59 +46,117 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
   const [error, setError] = useState<string | null>(null);
   const [guardado, setGuardado] = useState(false);
   const [pendiente, setPendiente] = useState(false);
+  const tema = useTema();
 
   const textoPreview = colorTextoMarca(color);
   const etiquetaGiro = GIROS.find((g) => g.valor === giro)?.etiqueta ?? "Negocio";
+  const nombreVisible = nombre.trim() || "Mi negocio";
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <header>
         <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Ajustes</h1>
-        <p className="mt-1 text-sm text-muted">
-          Identidad visible para tus clientes, estado de tu cuenta en pey y control operativo de cobros.
-        </p>
+        <p className="mt-1 text-sm text-muted">Cómo te ven tus clientes y cómo está tu cuenta para cobrar.</p>
       </header>
 
-      <section
-        aria-labelledby="identidad-titulo"
-        className="flex flex-col gap-6 rounded-2xl border border-line bg-white p-6"
-      >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 id="identidad-titulo" className="font-display text-lg font-semibold text-ink">
-              Identidad del negocio
-            </h2>
-            <p className="mt-0.5 text-sm text-muted">
-              Así verán tu negocio tus clientes al abrir tu link o QR CoDi.
-            </p>
+      <section aria-labelledby="identidad-titulo" className="flex flex-col gap-6 rounded-2xl border border-line bg-white p-6">
+        <div>
+          <h2 id="identidad-titulo" className="font-display text-lg font-semibold text-ink">
+            Identidad del negocio
+          </h2>
+          <p className="mt-0.5 text-sm text-muted">Nombre, giro y color que aparecen en el cobro.</p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between gap-3">
+              <Label htmlFor="nombre">Nombre</Label>
+              <span className="text-xs tabular-nums text-muted">{nombre.length}/40</span>
+            </div>
+            <input
+              id="nombre"
+              name="nombre"
+              maxLength={NOMBRE_NEGOCIO_MAX}
+              value={nombre}
+              onChange={(evento) => {
+                setGuardado(false);
+                setNombre(filtrarTextoEntrada(evento.target.value, NOMBRE_NEGOCIO_MAX));
+              }}
+              className="flex min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink shadow-sm focus-visible:outline-3 focus-visible:outline-petroleo"
+            />
           </div>
-          <div
-            aria-label="Vista previa de marca en página de pago"
-            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-xs"
-            style={{ backgroundColor: color, color: textoPreview }}
-          >
-            <span className="max-w-[160px] truncate">{nombre.trim() || "Mi negocio"}</span>
-            <span className="opacity-75">· {etiquetaGiro}</span>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-medium text-ink">Giro</legend>
+            <select
+              id="giro"
+              aria-label="Giro"
+              className="min-h-11 rounded-md border border-line bg-white px-3 text-base text-ink"
+              value={giro}
+              onChange={(evento) => {
+                if (esGiro(evento.target.value)) {
+                  setGuardado(false);
+                  setGiro(evento.target.value);
+                }
+              }}
+            >
+              {GIROS.map((opcion) => (
+                <option key={opcion.valor} value={opcion.valor}>
+                  {opcion.etiqueta}
+                </option>
+              ))}
+            </select>
+          </fieldset>
+        </div>
+
+        <MuestrasColor
+          color={color}
+          onColor={(valor) => {
+            setGuardado(false);
+            setColor(valor);
+          }}
+        />
+
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium text-ink">Tema</p>
+          <div role="group" aria-label="Tema Claro / Oscuro" className="inline-flex w-fit rounded-full border border-line p-1">
+            <button
+              type="button"
+              aria-pressed={tema === "claro"}
+              onClick={() => aplicarTema("claro")}
+              className={cn(
+                "payvro-btn min-h-10 cursor-pointer rounded-full px-4 text-sm font-semibold",
+                tema === "claro" ? "bg-ink text-white" : "text-muted",
+              )}
+            >
+              Claro
+            </button>
+            <button
+              type="button"
+              aria-pressed={tema === "oscuro"}
+              onClick={() => aplicarTema("oscuro")}
+              className={cn(
+                "payvro-btn min-h-10 cursor-pointer rounded-full px-4 text-sm font-semibold",
+                tema === "oscuro" ? "bg-ink text-white" : "text-muted",
+              )}
+            >
+              Oscuro
+            </button>
           </div>
         </div>
 
-        <CamposPerfil
-          nombre={nombre}
-          giro={giro}
-          color={color}
-          onNombre={(v) => {
-            setGuardado(false);
-            setNombre(v);
-          }}
-          onGiro={(v) => {
-            setGuardado(false);
-            setGiro(v);
-          }}
-          onColor={(v) => {
-            setGuardado(false);
-            setColor(v);
-          }}
-        />
+        <div aria-label="Vista previa de cómo ve el cliente su cobro" className="overflow-hidden rounded-2xl border border-line">
+          <div className="px-4 py-3" style={{ backgroundColor: color, color: textoPreview }}>
+            <p className="truncate text-sm font-semibold">{nombreVisible}</p>
+            <p className="text-xs opacity-80">{etiquetaGiro}</p>
+          </div>
+          <div className="flex items-end justify-between gap-3 bg-paper px-4 py-4">
+            <div>
+              <p className="text-sm text-muted">Consulta</p>
+              <p className="font-display text-2xl font-bold tabular-nums text-ink">$450.00</p>
+            </div>
+            <ChipEstado {...estadoParaDueno("esperando_pago")} />
+          </div>
+        </div>
 
         {error ? <MensajeOperacion texto={error} /> : null}
         {guardado ? (
@@ -116,81 +178,15 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
         </div>
       </section>
 
-      <BloqueModo
-        modo={negocio.modo}
-        cuentaLista={negocio.cuentaLista}
-        cuentaVigenciaHasta={negocio.cuentaVigenciaHasta}
-      />
-
-      <BloquePausa pausados={negocio.cobrosPausados} />
+      <EstadoCuentaYPausa negocio={negocio} />
     </div>
   );
 }
 
-function CamposPerfil({
-  nombre,
-  giro,
-  color,
-  onNombre,
-  onGiro,
-  onColor,
-}: {
-  nombre: string;
-  giro: Giro;
-  color: ColorMarca;
-  onNombre: (valor: string) => void;
-  onGiro: (valor: Giro) => void;
-  onColor: (valor: ColorMarca) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="nombre">Nombre</Label>
-          <Input
-            id="nombre"
-            name="nombre"
-            maxLength={40}
-            value={nombre}
-            onChange={(evento) => onNombre(evento.target.value)}
-          />
-        </div>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium text-ink">Giro</legend>
-          <select
-            id="giro"
-            aria-label="Giro"
-            className="min-h-11 rounded-md border border-line bg-white px-3 text-base text-ink"
-            value={giro}
-            onChange={(evento) => {
-              if (esGiro(evento.target.value)) {
-                onGiro(evento.target.value);
-              }
-            }}
-          >
-            {GIROS.map((opcion) => (
-              <option key={opcion.valor} value={opcion.valor}>
-                {opcion.etiqueta}
-              </option>
-            ))}
-          </select>
-        </fieldset>
-      </div>
-      <MuestrasColor color={color} onColor={onColor} />
-    </div>
-  );
-}
-
-function MuestrasColor({
-  color,
-  onColor,
-}: {
-  color: ColorMarca;
-  onColor: (valor: ColorMarca) => void;
-}) {
+function MuestrasColor({ color, onColor }: { color: ColorMarca; onColor: (valor: ColorMarca) => void }) {
   return (
     <fieldset className="flex flex-col gap-2.5">
-      <legend className="text-sm font-medium text-ink">Color</legend>
+      <legend className="text-sm font-medium text-ink">Color de marca</legend>
       <div className="flex flex-wrap gap-3">
         {COLORES_MARCA.map((muestra) => (
           <button
@@ -212,7 +208,26 @@ function MuestrasColor({
   );
 }
 
-function BloqueModo({
+function EstadoCuentaYPausa({ negocio }: { negocio: NegocioAjustes }) {
+  return (
+    <section aria-labelledby="cuenta-pey-titulo" className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-6">
+      <div>
+        <h2 id="cuenta-pey-titulo" className="font-display text-lg font-semibold text-ink">
+          Estado de cuenta Pey
+        </h2>
+        <p className="mt-0.5 text-sm text-muted">La cuenta con la que se verifican los cobros y la pausa operativa.</p>
+      </div>
+      <CuentaPey
+        modo={negocio.modo}
+        cuentaLista={negocio.cuentaLista}
+        cuentaVigenciaHasta={negocio.cuentaVigenciaHasta}
+      />
+      <PausaOperativa pausados={negocio.cobrosPausados} />
+    </section>
+  );
+}
+
+function CuentaPey({
   modo,
   cuentaLista,
   cuentaVigenciaHasta,
@@ -244,81 +259,28 @@ function BloqueModo({
   const vigente = cuentaLista && (cuentaVigenciaHasta === undefined || expiradaHasta !== cuentaVigenciaHasta);
 
   return (
-    <section
-      aria-labelledby="operacion-titulo"
-      className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6"
-    >
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-paper/60 px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="operacion-titulo" className="font-display text-lg font-semibold text-ink">
-          Estado de operación y pey
-        </h2>
-        <span
-          className={
-            modo === "live"
-              ? "inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-800"
-              : "inline-flex items-center gap-1.5 rounded-full bg-yellow px-3 py-0.5 text-xs font-bold text-ink"
-          }
-        >
-          Modo: {modo === "live" ? "LIVE" : "DEMO"}
-        </span>
+        <p className="flex items-center gap-2 font-medium text-ink">
+          <span aria-hidden="true" className={vigente ? "size-2 rounded-full bg-[#16A34A]" : "size-2 rounded-full bg-orange"} />
+          Cuenta Pey: {vigente ? "lista" : "en validación"}
+        </p>
+        <span className="text-xs font-medium text-muted">Instalación {modo === "live" ? "LIVE" : "DEMO"}</span>
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-paper/60 px-4 py-3 text-sm">
-        <div className="flex items-center gap-2 font-medium text-ink">
-          <span
-            aria-hidden="true"
-            className={vigente ? "size-2 rounded-full bg-petroleo" : "size-2 rounded-full bg-orange"}
-          />
-          <p>Cuenta en pey: {vigente ? "lista" : "en validación"}</p>
-        </div>
-        {vigente && cuentaVigenciaHasta !== undefined ? (
-          <span className="rounded-full border border-[#B9E4E1] bg-[#E8F8F7] px-2.5 py-0.5 text-xs font-semibold text-[#04575F]">
-            Vigencia 24 h hasta {formatoFechaHora(cuentaVigenciaHasta)}
-          </span>
-        ) : null}
-      </div>
-
+      {vigente && cuentaVigenciaHasta !== undefined ? (
+        <p className="text-xs text-muted">Vigencia 24 h hasta {formatoFechaHora(cuentaVigenciaHasta)}</p>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-        <span>Las credenciales de api.pey.mx viven solo en el servidor de tu instalación.</span>
-        <Link
-          href="/panel/asistente?q=Estado%20del%20sistema%20y%20cuenta%20pey"
-          className="font-semibold text-petroleo hover:underline"
-        >
-          Diagnosticar con el Agente →
+        <span>Las credenciales viven solo en el servidor de tu instalación.</span>
+        <Link href="/panel/asistente?q=Estado%20del%20sistema%20y%20cuenta%20pey" className="font-semibold text-petroleo hover:underline">
+          Diagnosticar con el Agente
         </Link>
       </div>
-    </section>
+    </div>
   );
 }
 
-async function guardarPerfil(args: {
-  nombre: string;
-  giro: Giro;
-  color: ColorMarca;
-  actualizar: (args: { nombre: string; giro: Giro; colorMarca: ColorMarca }) => Promise<{ ok: boolean }>;
-  setError: (valor: string | null) => void;
-  setGuardado: (valor: boolean) => void;
-  setPendiente: (valor: boolean) => void;
-}) {
-  args.setError(null);
-  args.setGuardado(false);
-  const recortado = args.nombre.trim();
-  if (recortado.length === 0 || recortado.length > 40) {
-    args.setError("El nombre es obligatorio y no puede pasar de 40 caracteres.");
-    return;
-  }
-  args.setPendiente(true);
-  try {
-    await args.actualizar({ nombre: recortado, giro: args.giro, colorMarca: args.color });
-    args.setGuardado(true);
-  } catch (fallo) {
-    args.setError(mensajeDeError(fallo));
-  } finally {
-    args.setPendiente(false);
-  }
-}
-
-function BloquePausa({ pausados }: { pausados: boolean }) {
+function PausaOperativa({ pausados }: { pausados: boolean }) {
   const pausar = useMutation(api.negocio.pausarCobros);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, setPendiente] = useState(false);
@@ -336,36 +298,61 @@ function BloquePausa({ pausados }: { pausados: boolean }) {
   }
 
   return (
-    <section
-      className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6"
-      aria-labelledby="pausa-titulo"
-    >
+    <div className="flex flex-col gap-3 border-t border-line pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="pausa-titulo" className="font-display text-lg font-semibold text-ink">
-          Cobros
-        </h2>
+        <h3 className="text-sm font-semibold text-ink">Pausa operativa</h3>
         <span
           className={
             pausados
-              ? "inline-flex items-center gap-1.5 rounded-full border border-[#E39652] bg-[#FFF4EB] px-3 py-0.5 text-xs font-semibold text-[#7A3500]"
-              : "inline-flex items-center gap-1.5 rounded-full border border-[#B9E4E1] bg-[#E8F8F7] px-3 py-0.5 text-xs font-semibold text-[#04575F]"
+              ? "inline-flex items-center rounded-full bg-[#FFF4EB] px-3 py-0.5 text-xs font-semibold text-[#7A3500]"
+              : "inline-flex items-center rounded-full bg-[#E7F6EE] px-3 py-0.5 text-xs font-semibold text-[#166534]"
           }
         >
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
           {pausados ? "Pausados" : "Activos"}
         </span>
       </div>
       <p className="text-sm leading-relaxed text-muted">
         {pausados
-          ? "Cobros pausados: no se pueden crear cobros nuevos. Los que ya existen se siguen verificando."
-          : "Cobros activos. Si pausas, no se crean cobros nuevos y los que ya existen se siguen verificando."}
+          ? "No se pueden crear cobros nuevos. Los que ya existen se siguen verificando."
+          : "Puedes crear cobros. Si pausas, los que ya existen se siguen verificando."}
       </p>
       {error ? <MensajeOperacion texto={error} /> : null}
-      <div className="flex items-center justify-start">
+      <div>
         <Button type="button" variant="outline" disabled={pendiente} onClick={() => void cambiar()}>
           {pendiente ? "Guardando…" : pausados ? "Reanudar cobros" : "Pausar cobros"}
         </Button>
       </div>
-    </section>
+    </div>
   );
+}
+
+async function guardarPerfil(args: {
+  nombre: string;
+  giro: Giro;
+  color: ColorMarca;
+  actualizar: (args: { nombre: string; giro: Giro; colorMarca: ColorMarca }) => Promise<{ ok: boolean }>;
+  setError: (valor: string | null) => void;
+  setGuardado: (valor: boolean) => void;
+  setPendiente: (valor: boolean) => void;
+}) {
+  args.setError(null);
+  args.setGuardado(false);
+  const recortado = sanitizarTexto(args.nombre, NOMBRE_NEGOCIO_MAX);
+  if (recortado.length === 0 || textoExcede(args.nombre)) {
+    args.setError("El nombre es obligatorio y no puede pasar de 40 caracteres.");
+    return;
+  }
+  args.setPendiente(true);
+  try {
+    await args.actualizar({ nombre: recortado, giro: args.giro, colorMarca: args.color });
+    args.setGuardado(true);
+  } catch (fallo) {
+    args.setError(mensajeDeError(fallo));
+  } finally {
+    args.setPendiente(false);
+  }
+}
+
+function textoExcede(valor: string): boolean {
+  return sanitizarTexto(valor, 10_000).length > NOMBRE_NEGOCIO_MAX;
 }
