@@ -7,7 +7,7 @@ test("home presents PAYVRO and the DEMO mode", async ({ page }) => {
   await expect(page.getByRole("img", { name: "PAYVRO" })).toBeVisible();
   await expect(page.getByText("Cobra y libera, sin comprobantes.")).toBeVisible();
   await expect(page.getByText("DEMO", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Crear mi cuenta" }).first()).toHaveAttribute("href", "/panel");
+  await expect(page.getByRole("link", { name: "Probar demo en vivo" }).first()).toHaveAttribute("href", "/panel");
   await expect(page.getByRole("link", { name: "Ver repositorio" }).first()).toBeVisible();
   await expect(page.getByText("PAYVRO OS")).toHaveCount(0);
   await expect(page.getByText("PAYVRO · Hecho en México")).toBeVisible();
@@ -115,6 +115,55 @@ test("stalled panel loading reveals retry and home escape after 4000ms, not befo
   await expect(volver).toHaveAttribute("href", "/");
   await volver.click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("la portada publica descubrimiento e impide indexar el panel", async ({ page, request }) => {
+  for (const ruta of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt", "/manifest.webmanifest"]) {
+    const respuesta = await request.get(ruta);
+    expect(respuesta.status(), ruta).toBe(200);
+  }
+
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /panel/");
+  expect(robots).toContain("Sitemap:");
+
+  const mapa = await (await request.get("/sitemap.xml")).text();
+  expect(mapa).toContain("<loc>");
+
+  const manifest = await (await request.get("/manifest.webmanifest")).json();
+  expect(manifest.name).toBe("PAYVRO");
+  expect(manifest.short_name).toBe("PAYVRO");
+  expect(manifest.theme_color).toBe("#076B76");
+  expect(manifest.background_color).toBe("#F7F5F0");
+
+  const inicio = await request.get("/");
+  expect(inicio.headers()["strict-transport-security"]).toBe("max-age=63072000; includeSubDomains");
+  expect(inicio.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+
+  const panel = await request.get("/panel");
+  expect(panel.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+  expect(panel.headers()["referrer-policy"]).toBe("no-referrer");
+
+  await page.goto("/");
+  await expect(page.getByText("PAYVRO OS")).toHaveCount(0);
+  const bloques = await page.locator('script[type="application/ld+json"]').evaluateAll((nodos) =>
+    nodos.map((nodo) => nodo.textContent ?? ""),
+  );
+  const tipos = new Set<string>();
+  for (const bloque of bloques) {
+    const dato = JSON.parse(bloque) as {
+      "@type"?: string | string[];
+      "@graph"?: Array<{ "@type"?: string }>;
+    };
+    const propios = Array.isArray(dato["@type"]) ? dato["@type"] : dato["@type"] ? [dato["@type"]] : [];
+    for (const tipo of propios) tipos.add(tipo);
+    for (const nodo of dato["@graph"] ?? []) {
+      if (typeof nodo["@type"] === "string") tipos.add(nodo["@type"]);
+    }
+  }
+  for (const tipo of ["SoftwareApplication", "FAQPage", "VideoObject", "Organization"]) {
+    expect(tipos.has(tipo)).toBe(true);
+  }
 });
 
 test("home embeds the 15-second PAYVRO OS intro video", async ({ page }) => {
