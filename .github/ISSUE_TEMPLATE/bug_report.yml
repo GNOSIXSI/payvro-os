@@ -1,0 +1,49 @@
+name: Defecto
+description: Algo no funciona como está descrito en el repositorio.
+title: "defecto: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe el fallo con datos de ejemplo. No pegues llaves, CLABEs, correos reales ni capturas con datos de personas.
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: Qué pasó
+      description: Qué esperabas y qué ocurrió.
+      placeholder: El cobro se quedó en Esperando pago después de simular el pago en DEMO.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Abro la demo.
+        2. Creo un cobro de ejemplo.
+        3. Pulso Simular pago.
+    validations:
+      required: true
+  - type: dropdown
+    id: modo
+    attributes:
+      label: Modo
+      options:
+        - DEMO
+        - LIVE
+        - No aplica
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit o versión
+      description: El hash corto o la versión que estás usando.
+      placeholder: 46c5d8d
+  - type: checkboxes
+    id: higiene
+    attributes:
+      label: Confirmación
+      options:
+        - label: Este reporte no incluye secretos, CLABEs ni datos reales de personas.
+          required: true

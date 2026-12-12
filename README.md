@@ -4,6 +4,14 @@
   </a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/GNOSIXSI/payvro-os/actions/workflows/gate.yml"><img src="https://github.com/GNOSIXSI/payvro-os/actions/workflows/gate.yml/badge.svg" alt="CI Gate"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-FSL--1.1--ALv2-076B76" alt="Licencia FSL-1.1-ALv2"></a>
+  <img src="https://img.shields.io/badge/node-24-339933" alt="Node 24">
+  <a href="https://payvro-os.vercel.app"><img src="https://img.shields.io/badge/demo-en_vivo-076B76" alt="Demo en vivo"></a>
+  <img src="https://img.shields.io/badge/pruebas-320%2B38-076B76" alt="Pruebas 320+38">
+</p>
+
 # PAYVRO
 
 **Cobra con QR CoDi y libera, sin comprobantes.**
@@ -110,11 +118,40 @@ El smoke debe terminar con `OK` para cobro creado, intento creado, pago simulado
 
 DEMO y LIVE comparten el motor de estados y verificación; DEMO usa un simulador y LIVE llama a pey. En ambos modos, la bitácora registra los cambios relevantes. La aplicación no trata una captura, una página de retorno ni un aviso como prueba de pago.
 
+## PAYVRO, Stripe / PayPal y capturas de WhatsApp
+
+| | PAYVRO | Stripe / PayPal | Capturas de WhatsApp |
+|---|---|---|---|
+| Cobro en México | QR CoDi de monto fijo | Tarjeta o saldo de la pasarela | Transferencia y una captura |
+| Comisión que calcula el producto | Ninguna | La pasarela descuenta la suya | Ninguna |
+| Destino del dinero | La cuenta del negocio | La pasarela retiene y después deposita | La cuenta del negocio, sin comprobación automática |
+| Prueba para liberar | Lectura autenticada a pey que coincide | El aviso de la pasarela | La imagen que alguien envía |
+| Si algo no coincide | Queda **En revisión** y no se libera solo | Lo define la pasarela | Lo revisa una persona, a mano |
+| Código | Self-hosted, un negocio, [FSL-1.1-ALv2](LICENSE) | Servicio cerrado | No hay |
+
+## Agente con llave propia
+
+El panel incluye un asistente de solo lectura sobre los cobros de esta instalación. Puede preparar un borrador que abre `/panel/nuevo`; el dueño confirma ahí. No verifica un pago y no libera un pedido.
+
+La llave del modelo la pone el dueño en su deployment (BYOK). Antes de enviar el texto, PAYVRO anonimiza correo, CLABE válida, teléfono, credenciales y el nombre del negocio. La URL del proveedor tiene que ser HTTPS y no puede ser un host local o privado. En DEMO hay límite de sesiones, borrados y mensajes; con la llave configurada también hay límite de llamadas al modelo. El detalle está en [SECURITY.md](SECURITY.md).
+
+## Seguridad, en corto
+
+- Un cobro llega a verificado solo en el servidor, después de un GET autenticado a pey. No hay ruta de webhook.
+- Una captura, una página de regreso o un argumento del navegador no son prueba de pago.
+- Si la evidencia no coincide, el estado es **En revisión**. No se libera solo.
+- PAYVRO no calcula una comisión y no retiene el dinero. La llave, el id de cuenta y la CLABE no llegan al navegador.
+- DEMO no llama a pey y la etiqueta DEMO permanece visible.
+- Las páginas públicas envían `Strict-Transport-Security` y `Referrer-Policy: strict-origin-when-cross-origin`. `/panel` y `/pagar` usan `no-referrer` y `no-store`. `/panel`, `/pagar`, `/entrar` y `/bienvenida` envían `X-Robots-Tag: noindex, nofollow`.
+
+Esto no es una auditoría externa ni una certificación. El modelo de amenazas está en [SECURITY.md](SECURITY.md).
+
 ## Mapa del repositorio
 
 | Ruta | Contenido |
 |---|---|
-| `app/page.tsx` | Portada: flujo del cobro y video de introducción. |
+| `app/page.tsx` | Portada: JSON-LD en el servidor y la vista en `components/landing-home.tsx`. |
+| `public/llms.txt`, `public/llms-full.txt` | Guías para modelos. `llms.txt` en la raíz es la misma guía corta. |
 | `app/entrar/`, `app/(dueno)/bienvenida/` | Entrada con Clerk y alta del negocio. |
 | `app/(dueno)/panel/` | Inicio, cobros, asistente, nuevo cobro y ajustes. |
 | `app/pagar/[publicId]/` | Página pública del pagador. |

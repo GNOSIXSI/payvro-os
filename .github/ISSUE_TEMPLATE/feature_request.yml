@@ -1,0 +1,40 @@
+name: Propuesta
+description: Una mejora al código público de este repositorio.
+title: "propuesta: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cuenta el problema y la propuesta. PAYVRO no marca un cobro como pagado a partir de un dato del navegador, de una captura ni de una URL de regreso.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+      placeholder: En el panel no puedo distinguir dos cobros con el mismo concepto.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Qué propones
+      placeholder: Mostrar el folio junto al concepto en la lista.
+    validations:
+      required: true
+  - type: dropdown
+    id: alcance
+    attributes:
+      label: Alcance
+      options:
+        - Interfaz
+        - Instalación o documentación
+        - Motor o verificación
+        - No estoy seguro
+    validations:
+      required: true
+  - type: checkboxes
+    id: higiene
+    attributes:
+      label: Confirmación
+      options:
+        - label: Esta propuesta no pide guardar una llave, una CLABE ni un dato de quien paga en el repositorio.
+          required: true
