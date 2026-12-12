@@ -24,12 +24,12 @@ export function ShellPanel({
       <TemaPayvro />
       <OnboardingPanel />
       <div className="min-h-screen bg-paper">
-        {modo === "demo" ? <BandaDemo /> : null}
         <div className="md:flex">
           <Sidebar>
             <BarraLateral nombre={nombre} />
           </Sidebar>
           <SidebarInset>
+            {modo === "demo" ? <BandaDemo /> : null}
             <EncabezadoMovil nombre={nombre} />
             <main className="payvro-entrada min-w-0 px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-10">{children}</main>
           </SidebarInset>
