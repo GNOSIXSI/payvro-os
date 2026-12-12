@@ -1,34 +1,175 @@
 @import "tailwindcss";
 
+/* Class strategy: the anti-FOUC script and TemaToggle set .dark on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light;
+  --fondo: #f7f5f0;
+  --paper: #f7f5f0;
+  --tarjeta: #ffffff;
   --ink: #142b3b;
-  --paper: #f5f3ec;
-  --tint: #efebdc;
   --petroleo: #076b76;
+  --codi: #26a65b;
+  --tint: #efeadc;
   --teal: #00b8b2;
   --magenta: #ef006d;
   --yellow: #ffc400;
   --orange: #ff7900;
-  --line: #d9d5c8;
+  --line: #e3ded2;
   --muted: #4a5e6b;
-  --background: var(--paper);
+  --boton: #142b3b;
+  --boton-hover: #076b76;
+  --sobre-boton: #f7f5f0;
+  --background: var(--fondo);
   --foreground: var(--ink);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --paisaje-lejana: #076b76;
+  --paisaje-lejana-op: 0.16;
+  --paisaje-media: #076b76;
+  --paisaje-media-op: 0.42;
+  --paisaje-cerca: #142b3b;
+  --paisaje-arbol: #142b3b;
+  --paisaje-niebla: #f7f5f0;
+  --paisaje-niebla-1: 0.42;
+  --paisaje-niebla-2: 0.28;
+  --paisaje-niebla-3: 0.34;
+  --paisaje-niebla-4: 0.22;
+  --paisaje-lago-a: #1c4a52;
+  --paisaje-lago-b: #12363e;
+  --paisaje-lago-c: #0c242c;
+  --paisaje-sol: #ff7900;
+  --paisaje-sol-nucleo: #ffd9a0;
+  --paisaje-reflejo: #f7f5f0;
+  --paisaje-ave: #142b3b;
+}
+
+.dark {
+  color-scheme: dark;
+  --fondo: #0c141a;
+  --paper: #0c141a;
+  --tarjeta: #131f28;
+  --ink: #f3f1ec;
+  --petroleo: #1aa9b8;
+  --codi: #2ecc71;
+  --tint: #182630;
+  --line: #1e303d;
+  --muted: #a9bcc8;
+  --boton: #f3f1ec;
+  --boton-hover: #e2ddd4;
+  --sobre-boton: #0c141a;
+  --background: var(--fondo);
+  --foreground: var(--ink);
+  --paisaje-lejana: #1aa9b8;
+  --paisaje-lejana-op: 0.28;
+  --paisaje-media: #0c6670;
+  --paisaje-media-op: 0.62;
+  --paisaje-cerca: #102832;
+  --paisaje-arbol: #1a4554;
+  --paisaje-niebla: #f3f1ec;
+  --paisaje-niebla-1: 0.12;
+  --paisaje-niebla-2: 0.08;
+  --paisaje-niebla-3: 0.1;
+  --paisaje-niebla-4: 0.06;
+  --paisaje-lago-a: #0c3038;
+  --paisaje-lago-b: #081e26;
+  --paisaje-lago-c: #050f14;
+  --paisaje-sol: #ff9a3c;
+  --paisaje-sol-nucleo: #ffe3b8;
+  --paisaje-reflejo: #1aa9b8;
+  --paisaje-ave: #f3f1ec;
+}
+
+/* Entrar pins a cream canvas and the light wordmark. Keep that island on the light palette. */
+.dark .bg-\[\#F7F5F0\].text-ink {
+  color-scheme: light;
+  --fondo: #f7f5f0;
+  --paper: #f7f5f0;
+  --tarjeta: #ffffff;
+  --ink: #142b3b;
+  --petroleo: #076b76;
+  --codi: #26a65b;
+  --tint: #efeadc;
+  --line: #e3ded2;
+  --muted: #4a5e6b;
+  --background: #f7f5f0;
+  --foreground: #142b3b;
+  --paisaje-lejana: #076b76;
+  --paisaje-lejana-op: 0.16;
+  --paisaje-media: #076b76;
+  --paisaje-media-op: 0.42;
+  --paisaje-cerca: #142b3b;
+  --paisaje-arbol: #142b3b;
+  --paisaje-niebla: #f7f5f0;
+  --paisaje-niebla-1: 0.42;
+  --paisaje-niebla-2: 0.28;
+  --paisaje-niebla-3: 0.34;
+  --paisaje-niebla-4: 0.22;
+  --paisaje-lago-a: #1c4a52;
+  --paisaje-lago-b: #12363e;
+  --paisaje-lago-c: #0c242c;
+  --paisaje-sol: #ff7900;
+  --paisaje-sol-nucleo: #ffd9a0;
+  --paisaje-reflejo: #f7f5f0;
+  --paisaje-ave: #142b3b;
 }
 
 @theme inline {
   --color-ink: var(--ink);
   --color-paper: var(--paper);
+  --color-fondo: var(--fondo);
+  --color-tarjeta: var(--tarjeta);
   --color-tint: var(--tint);
   --color-petroleo: var(--petroleo);
+  --color-codi: var(--codi);
   --color-teal: var(--teal);
   --color-magenta: var(--magenta);
   --color-yellow: var(--yellow);
   --color-orange: var(--orange);
   --color-line: var(--line);
   --color-muted: var(--muted);
+  --color-boton: var(--boton);
+  --color-boton-hover: var(--boton-hover);
+  --color-sobre-boton: var(--sobre-boton);
   --font-sans: var(--font-noto-sans);
   --font-display: var(--font-noto-sans-display);
+}
+
+/* Filled ink and petróleo stay dark so white labels keep contrast when the text token flips. */
+.dark .bg-ink,
+.dark .hover\:bg-ink:hover {
+  background-color: #142b3b;
+}
+
+.dark .bg-petroleo,
+.dark .hover\:bg-petroleo:hover {
+  background-color: #076b76;
+}
+
+.dark .bg-white {
+  background-color: var(--tarjeta);
+}
+
+.dark .bg-white\/95 {
+  background-color: color-mix(in srgb, var(--tarjeta) 95%, transparent);
+}
+
+.dark .bg-white\/70 {
+  background-color: color-mix(in srgb, var(--tarjeta) 70%, transparent);
+}
+
+.dark .bg-white\/50 {
+  background-color: color-mix(in srgb, var(--tarjeta) 50%, transparent);
+}
+
+/* A real CoDi QR must stay dark modules on white. */
+.dark svg.bg-white {
+  background-color: #ffffff;
+}
+
+.dark .bg-yellow,
+.dark .bg-orange {
+  color: #142b3b;
 }
 
 * {
@@ -119,8 +260,142 @@ a {
   }
 }
 
+@keyframes payvro-sol {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes payvro-haz {
+  from {
+    transform: translate3d(-16px, 0, 0);
+    opacity: 0.35;
+  }
+  to {
+    transform: translate3d(20px, 0, 0);
+    opacity: 0.7;
+  }
+}
+
+@keyframes payvro-aves {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(72px, -12px, 0);
+  }
+}
+
+@keyframes payvro-aves-lentas {
+  from {
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    transform: translate3d(-56px, -6px, 0);
+  }
+}
+
+@keyframes payvro-flecha {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
+@keyframes payvro-recorre {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 0.5rem);
+  }
+}
+
+@keyframes payvro-recorre-y {
+  from {
+    top: 0;
+  }
+  to {
+    top: calc(100% - 0.5rem);
+  }
+}
+
+@keyframes payvro-progreso {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes payvro-escaneo {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(92px);
+    opacity: 0;
+  }
+}
+
+@keyframes payvro-barra {
+  0%,
+  100% {
+    transform: scaleX(0.28);
+  }
+  50% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes payvro-trazo {
+  0% {
+    stroke-dashoffset: 160;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes payvro-check {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  52%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .payvro-niebla,
-.payvro-niebla-lenta {
+.payvro-niebla-lenta,
+.payvro-sol,
+.payvro-haz,
+.payvro-aves,
+.payvro-aves-lentas,
+.payvro-check,
+.payvro-barra {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -135,6 +410,58 @@ a {
 
 .payvro-anillo {
   animation: payvro-anillo 1.8s var(--ease-out) infinite;
+}
+
+.payvro-sol {
+  animation: payvro-sol 8s ease-in-out infinite;
+}
+
+.payvro-haz {
+  animation: payvro-haz 14s ease-in-out infinite alternate;
+}
+
+.payvro-aves {
+  animation: payvro-aves 18s ease-in-out infinite alternate;
+}
+
+.payvro-aves-lentas {
+  animation: payvro-aves-lentas 22s ease-in-out infinite alternate;
+}
+
+.payvro-flecha {
+  animation: payvro-flecha 1.6s var(--ease-out) infinite;
+}
+
+.payvro-recorre {
+  animation: payvro-recorre 5.6s var(--ease-out) infinite alternate;
+}
+
+.payvro-recorre-y {
+  animation: payvro-recorre-y 4.8s var(--ease-out) infinite alternate;
+}
+
+.payvro-progreso {
+  transform-origin: left center;
+  animation: payvro-progreso 4s linear forwards;
+}
+
+.payvro-escaneo {
+  animation: payvro-escaneo 1.8s ease-in-out infinite;
+}
+
+.payvro-barra {
+  transform-origin: left center;
+  animation: payvro-barra 2.8s ease-in-out infinite;
+}
+
+.payvro-trazo {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: payvro-trazo 3.2s var(--ease-out) infinite;
+}
+
+.payvro-check {
+  animation: payvro-check 2.6s var(--ease-out) infinite;
 }
 
 .revelar-scroll {
@@ -184,8 +511,34 @@ a {
   .payvro-isotipo-pulso,
   .payvro-niebla,
   .payvro-niebla-lenta,
-  .payvro-anillo {
+  .payvro-anillo,
+  .payvro-sol,
+  .payvro-haz,
+  .payvro-aves,
+  .payvro-aves-lentas,
+  .payvro-flecha,
+  .payvro-recorre,
+  .payvro-recorre-y,
+  .payvro-escaneo,
+  .payvro-barra,
+  .payvro-trazo,
+  .payvro-check {
     animation: none;
+  }
+
+  .payvro-progreso {
+    animation: none;
+    opacity: 0;
+  }
+
+  .payvro-trazo {
+    stroke-dashoffset: 0;
+  }
+
+  .payvro-check,
+  .payvro-escaneo {
+    opacity: 1;
+    transform: none;
   }
 
   .revelar-scroll,

@@ -1,4 +1,4 @@
-# Configurar PAYVRO OS para LIVE
+# Configurar PAYVRO para LIVE
 
 Antes de empezar, el repositorio debe estar vinculado al proyecto Convex correcto y el CLI debe poder resolver su deployment Production. Ejecuta el comando desde la raíz del repositorio, en la terminal del dueño del negocio:
 
@@ -32,7 +32,7 @@ El dry run sigue validando la llave y, si se proporcionó, consulta la cuenta en
 Comprueba el diagnóstico de Production:
 
 ```bash
-npx convex run --prod diagnostico:revisar
+npm run doctor -- --prod
 ```
 
-`npm run doctor` revisa `.env.local` (dev), no las variables del deployment Production.
+Equivale a `npx convex run --prod diagnostico:revisar`. `npm run doctor` sin `--prod` revisa el deployment de desarrollo de `.env.local`, no Production.

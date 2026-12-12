@@ -1,7 +1,7 @@
-import { SignIn } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+import { EntrarClerk } from "@/components/entrar-clerk";
 import { PaisajePayvro } from "@/components/paisaje-payvro";
 import { ProveedorClerk } from "../../providers";
 
@@ -32,18 +32,7 @@ export default async function EntrarPage() {
         <p className="text-center text-base text-muted">Accede a tu panel de cobros verificados</p>
         {disponible ? (
           <ProveedorClerk>
-            <SignIn
-              routing="path"
-              path="/entrar"
-              forceRedirectUrl="/panel"
-              appearance={{
-                variables: {
-                  colorPrimary: "#076B76",
-                  colorForeground: "#142B3B",
-                  colorBackground: "#FFFFFF",
-                },
-              }}
-            />
+            <EntrarClerk />
           </ProveedorClerk>
         ) : (
           <p className="text-center">El acceso al panel todavía no está configurado.</p>

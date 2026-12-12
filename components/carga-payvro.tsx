@@ -77,6 +77,25 @@ export function PantallaCarga({
   );
 }
 
+export function CargaPayvro({ mensaje = "Preparando tu panel…" }: { mensaje?: string }) {
+  return (
+    <div className="flex min-h-screen w-full items-center justify-center bg-paper px-6 py-12">
+      <div role="status" className="payvro-entrada flex max-w-sm flex-col items-center gap-4 text-center">
+        <Image
+          src="/brand/payvro-isotipo-color.svg"
+          alt=""
+          aria-hidden="true"
+          width={48}
+          height={48}
+          priority
+          className="payvro-isotipo-pulso size-12 shrink-0"
+        />
+        <p className="text-sm font-medium text-ink">{mensaje}</p>
+      </div>
+    </div>
+  );
+}
+
 export function CargaSeccion({ mensaje }: { mensaje: string }) {
   return (
     <div

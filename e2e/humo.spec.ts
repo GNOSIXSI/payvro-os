@@ -3,49 +3,85 @@ import { expect, test } from "@playwright/test";
 test("home presents PAYVRO and the DEMO mode", async ({ page }) => {
   await page.goto("/");
 
+  await expect(page).toHaveTitle("PAYVRO — Cobra con QR CoDi y verifica directo en banco");
   await expect(page.getByRole("img", { name: "PAYVRO" })).toBeVisible();
   await expect(page.getByText("Cobra y libera, sin comprobantes.")).toBeVisible();
   await expect(page.getByText("DEMO", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ir al panel" })).toHaveAttribute("href", "/panel");
+  await expect(page.getByRole("link", { name: "Abrir panel" }).first()).toHaveAttribute("href", "/panel");
+  await expect(page.getByRole("link", { name: "Ver repositorio" }).first()).toBeVisible();
+  await expect(page.getByText("PAYVRO OS")).toHaveCount(0);
+  await expect(page.getByText("PAYVRO · Hecho en México")).toBeVisible();
+  await expect(
+    page.getByText("Proyecto independiente. No afiliado ni respaldado por Banco de México, CoDi® ni Pey."),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Panel de cobros" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "GitHub", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "El núcleo, en tu instalación." })).toHaveCount(0);
+  await expect(page.getByText("Desliza para explorar")).toBeVisible();
+  const como = page.getByRole("heading", { name: "Cómo funciona en 3 pasos." });
+  await como.scrollIntoViewIfNeeded();
+  await expect(como).toBeVisible();
+  const mexico = page.getByRole("heading", { name: "Para el día a día en México." });
+  await mexico.scrollIntoViewIfNeeded();
+  await expect(mexico).toBeVisible();
+  for (const nombre of ["Creadores y cursos", "Talleres y estudios", "Consultorios", "Comercio local"]) {
+    const tarjeta = page.getByText(nombre);
+    await tarjeta.scrollIntoViewIfNeeded();
+    await expect(tarjeta).toBeVisible();
+  }
 });
 
-test("home interactive preview steps through verification, release, and quarantine", async ({ page }) => {
+test("home auto-advances the phone demo through the four cobro phases", async ({ page }) => {
   await page.goto("/");
 
-  const preview = page.getByRole("region", { name: "Vista previa interactiva de un cobro en PAYVRO OS" });
-  await preview.evaluate((elemento) => elemento.scrollIntoView({ block: "center" }));
-  await expect(preview).toBeVisible();
-  await expect(preview.getByRole("button", { name: /Pausar|Reanudar/ })).toHaveCount(0);
+  const demo = page.getByRole("region", { name: "Demostración del cobro en el celular" });
+  await demo.evaluate((elemento) => elemento.scrollIntoView({ block: "center" }));
+  await expect(demo).toBeVisible();
+  await expect(demo.getByRole("button")).toHaveCount(0);
 
-  const celular = page.getByRole("region", { name: "Lo que ve tu cliente en el celular" });
-  await expect(celular).toBeVisible();
-  await expect(celular.getByText("/pagar/cob_0142")).toBeVisible();
+  const pasos = demo.getByRole("list", { name: "Pasos del cobro" });
+  await expect(pasos.getByText("Generas QR")).toBeVisible();
+  await expect(pasos.getByText("Cliente escanea en su banco")).toBeVisible();
+  await expect(pasos.getByText("Verificado directo en banco")).toBeVisible();
+  await expect(pasos.getByText("Pedido liberado")).toBeVisible();
+
+  const celular = demo.getByRole("region", { name: "Celular del cobro" });
   await expect(celular.getByText("$450.00")).toBeVisible();
-  await expect(preview.getByRole("group", { name: "Pasos del cobro" })).toBeVisible();
-  await expect(preview.getByRole("group", { name: "Escenario de demostración" })).toBeVisible();
+  await expect(celular.getByText("Dulces Ana — Ejemplo")).toBeVisible();
 
-  const pasoVerificacion = preview.getByRole("button", { name: "2. Verificación api.pey.mx" });
-  await pasoVerificacion.click();
-  await expect(pasoVerificacion).toHaveAttribute("aria-current", "step");
-  await expect(preview.getByText("GET api.pey.mx")).toBeVisible();
-  await expect(preview.getByText("pago.verificado")).toBeVisible();
-  await expect(celular.getByText("Verificando en tu banco…")).toBeVisible();
+  const actual = pasos.locator("[aria-current='step']");
+  await expect(actual).toBeVisible();
+  const antes = await actual.getAttribute("data-fase");
+  expect(antes).toBeTruthy();
+  await expect(actual).not.toHaveAttribute("data-fase", antes ?? "", { timeout: 8_000 });
+});
 
-  const pasoLiberado = preview.getByRole("button", { name: "3. Liberado" });
-  await pasoLiberado.click();
-  await expect(pasoLiberado).toHaveAttribute("aria-current", "step");
-  await expect(preview.getByText("Liberado una sola vez")).toBeVisible();
-  await expect(preview.getByText("cobro.liberado")).toBeVisible();
-  await expect(celular.getByText("Pago verificado", { exact: true })).toBeVisible();
+test("home theme toggle stores the choice and flips the document", async ({ page }) => {
+  await page.goto("/");
 
-  await expect(preview.getByRole("button", { name: "Pago exacto" })).toHaveAttribute("aria-pressed", "true");
-  const anomalo = preview.getByRole("button", { name: "Pago anómalo (En revisión)" });
-  await anomalo.click();
-  await expect(anomalo).toHaveAttribute("aria-pressed", "true");
-  await expect(preview.getByText("Cuarentena automática: En revisión")).toBeVisible();
-  await expect(preview.getByText("Diferencia de monto detectada en el servidor")).toBeVisible();
-  await expect(preview.getByText("cobro.en_revision")).toBeVisible();
-  await expect(celular.getByText("Estamos revisando tu pago")).toBeVisible();
+  const html = await page.request.get("/");
+  expect(await html.text()).toContain("payvro_tema");
+
+  const boton = page.getByRole("button", { name: "Cambiar tema" });
+  await expect(boton).toBeVisible();
+  const antes = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+  await boton.click();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.classList.contains("dark")))
+    .toBe(!antes);
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("payvro_tema")))
+    .toBe(antes ? "claro" : "oscuro");
+
+  const luna = boton.locator("svg").nth(0);
+  const sol = boton.locator("svg").nth(1);
+  if (antes) {
+    await expect(sol).toBeHidden();
+    await expect(luna).toBeVisible();
+  } else {
+    await expect(luna).toBeHidden();
+    await expect(sol).toBeVisible();
+  }
 });
 
 test("home does not scroll horizontally at 375 and 1280", async ({ page }) => {
@@ -113,7 +149,8 @@ test("panel v2 navigation covers all 4 routes, cobros search/filter, grounded ag
   await expect(page).toHaveURL(/\/panel\/asistente$/);
   await expect(page.getByRole("heading", { name: "Agente", exact: true })).toBeVisible();
 
-  await aside.getByRole("link", { name: "Ajustes", exact: true }).click();
+  await aside.getByRole("button", { name: /^PAYVRO · / }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
   await expect(page).toHaveURL(/\/panel\/ajustes$/);
   await expect(page.getByRole("heading", { name: "Ajustes" })).toBeVisible();
 
@@ -147,7 +184,7 @@ test("panel v2 navigation covers all 4 routes, cobros search/filter, grounded ag
   // Exercise /panel/asistente persistent sessions + grounded reply + pre-filled cobro draft.
   await aside.getByRole("link", { name: "Agente", exact: true }).click();
   await expect(page).toHaveURL(/\/panel\/asistente$/);
-  await page.getByRole("complementary", { name: "Sesiones del Agente" }).getByRole("button", { name: "Nueva sesión" }).click();
+  await page.getByRole("button", { name: "+ Nueva" }).click();
   await page.getByLabel("Escribe tu consulta al Agente").fill("Resumen de hoy");
   await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText("Total registrados:")).toBeVisible({ timeout: 15_000 });
@@ -166,8 +203,8 @@ test("panel v2 navigation covers all 4 routes, cobros search/filter, grounded ag
   await expect(page.getByLabel("Concepto")).toHaveValue("Consulta");
   await expect(page.getByLabel("Monto")).toHaveValue("450");
 
-  // Sign-out / Salir al inicio returns cleanly to public landing "/".
-  await aside.getByRole("link", { name: "Salir al inicio" }).click();
+  await aside.getByRole("button", { name: /^PAYVRO · / }).click();
+  await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByText("Cobra y libera, sin comprobantes.")).toBeVisible();
 });

@@ -4,7 +4,7 @@ Guía para quien opera su propia instalación de PAYVRO OS. Cubre dónde va cada
 
 Reglas que no se rompen: nunca pegues una llave, una CLABE ni un id de cuenta en un chat, un commit, una captura o un log. Este runbook usa solo **nombres** de variables. Cada cobro real exige tu OK explícito; el OK de uno no vale para el siguiente.
 
-Este documento no repite el alta del dueño: sigue [`runbooks/alta-dueno-live.md`](runbooks/alta-dueno-live.md) para Clerk, la lista de dueños y la mutación `instalacion:instalarLive`. Aquí van las variables completas y lo que viene después.
+El alta del dueño está en [INSTALL.md](../INSTALL.md): Clerk y la plantilla JWT en §4.2 (`npm run configurar`), la publicación de funciones en §4.3 y el perfil con `instalacion:instalarLive` en §4.4. Aquí van las variables completas y lo que viene después.
 
 ## 1. Variables: cuáles lee LIVE y dónde van
 
@@ -19,7 +19,7 @@ Verificado contra el código (archivo:línea en el PR). Convex y el alojamiento 
 | `PAYVRO_OWNER_EMAILS` | Sí | Correos primarios verificados que pueden operar, separados por comas. Si falta nadie entra | `convex/puertos.ts:39-45` |
 | `PEY_API_KEY` | Sí | Llave de pey, se envía como `Bearer` a `https://api.pey.mx`. **La pones tú** | `convex/puertos.ts:91-95,103-105`, `packages/engine/src/pey/cliente.ts:17,87` |
 | `PEY_BANK_ACCOUNT_ID` | No (opcional) | **Id de pey** de tu cuenta bancaria registrada (ULID, no la CLABE). Si se omite, pey deposita en la cuenta CoDi ligada a la llave; si tiene formato inválido, se bloquean cobros con `CUENTA_NO_ACTIVA` | `convex/puertos.ts:92,107-116` |
-| `PAYVRO_PUBLIC_URL` | Recomendada | Origen HTTPS sin diagonal final; arma las URLs de retorno. Sin ella usa `https://example.invalid/volver` | `convex/puertos.ts:118-122` |
+| `PAYVRO_PUBLIC_URL` | Recomendada | Origen HTTPS sin diagonal final. Con ella, `successUrl` y `backUrl` apuntan a `{origen}/pagar/{publicId}`. Sin ella el marcador es `https://example.invalid/volver`: es un texto, no una ruta de este repositorio | `convex/puertos.ts` `urlsRetorno` |
 | `PEY_WEBHOOK_SECRET` | No | Opcional: el diagnóstico lo muestra como `falta` y no es un error. Se lee y se reporta, pero **este checkout no tiene ruta de webhook** (ver §6). | `convex/puertos.ts:99`, `convex/diagnostico.ts:66` |
 
 ### Entorno de Next.js (Vercel → Project → Settings → Environment Variables)
@@ -29,7 +29,7 @@ Verificado contra el código (archivo:línea en el PR). Convex y el alojamiento 
 | `NEXT_PUBLIC_CONVEX_URL` | URL del Convex LIVE. `npx convex deploy --cmd 'npm run build'` la inyecta en el build | `app/providers.tsx:8`, `app/(dueno)/layout.tsx:13` |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clave publicable de la instancia Clerk de LIVE | `app/providers.tsx:21`, `proxy.ts:7` |
 | `CLERK_SECRET_KEY` | Clave privada de Clerk. Nunca bajo un nombre `NEXT_PUBLIC_` | `proxy.ts:7`, `app/(dueno)/layout.tsx:24` |
-| `CONVEX_DEPLOY_KEY` | Solo para que Vercel despliegue las funciones; la crea el dueño en el dashboard de Convex | [`INSTALL.md`](../INSTALL.md) §5A (no lo lee el código) |
+| `CONVEX_DEPLOY_KEY` | Solo para que Vercel despliegue las funciones; la crea el dueño en el dashboard de Convex | [`INSTALL.md`](../INSTALL.md) §4.3 (no lo lee el código de la app) |
 
 Sin las dos claves de Clerk el panel no abre en LIVE (`app/(dueno)/layout.tsx:24`, `proxy.ts:7`).
 
@@ -50,8 +50,8 @@ La comprobación de la cuenta de pey (`doctor`) va en el §3, después del alta:
 
 ## 3. Despliegue
 
-1. Alta del dueño según [`runbooks/alta-dueno-live.md`](runbooks/alta-dueno-live.md): deployment LIVE **nuevo y separado** del DEMO. No cambies de modo una instalación DEMO.
-2. Next.js en Vercel: importa el repo, pon las variables de §1 y usa como build command `npx convex deploy --cmd 'npm run build'` (`INSTALL.md` §5A.3; el repo no trae `vercel.json`). Un sitio DEMO y uno LIVE son proyectos distintos: no conviertas un despliegue DEMO en LIVE.
+1. Alta del dueño según [INSTALL.md](../INSTALL.md) §4.2 a §4.4: deployment LIVE **nuevo y separado** del DEMO, en Production. No cambies de modo una instalación DEMO. La ruta corta de variables es `npm run configurar`.
+2. Next.js en Vercel: importa el repo, pon las variables de §1 y usa como build command `npx convex deploy --cmd 'npm run build'` ([INSTALL.md](../INSTALL.md) §4.3; el repo no trae `vercel.json`). Un sitio DEMO y uno LIVE son proyectos distintos: no conviertas un despliegue DEMO en LIVE.
 3. Define `PAYVRO_PUBLIC_URL` con el dominio final.
 4. **Diagnóstico sin ver valores**, ya con el alta hecha: ejecuta `npm run doctor -- --prod` o `npx convex run --prod diagnostico:revisar` (sin `--prod`, `npm run doctor` corre contra el deployment que diga `CONVEX_DEPLOYMENT` en tu `.env.local`, que suele ser dev; nunca cargues variables LIVE en dev), o ejecuta la acción `diagnostico:revisar` desde **Functions** en el dashboard del deployment **Production** de LIVE. Debe dar `presente` en `PEY_API_KEY`, `CLERK_JWT_ISSUER_DOMAIN` y `PAYVRO_OWNER_EMAILS`. `PEY_BANK_ACCOUNT_ID` es opcional: si la omites, `cuenta en pey` debe reportar `cuenta CoDi ligada a la llave` (`CUENTA_DE_LA_LLAVE`); si la configuras, `cuenta en pey` debe estar en `ACTIVE`. `PEY_WEBHOOK_SECRET` y `PAYVRO_PUBLIC_URL` pueden decir `falta` sin que sea un error (`scripts/doctor.mjs`). Si dice `PENDING` o `PROCESSING`, pey aún no activó la cuenta (hasta 5 días hábiles según pey): quédate en DEMO. La cuenta se revisa al pedir el diagnóstico y cada 24 h (`convex/motor/cuenta.ts:59-70`, `convex/crons.ts:8`).
 5. Abre el sitio **sin sesión**: `/panel` debe mandarte a `/entrar`. Entra con tu correo de la lista: el panel carga **sin** la etiqueta `DEMO`. Con otro correo debe negarte (`NO_AUTORIZADO`, `convex/puertos.ts:43-45`).
@@ -73,7 +73,7 @@ Solo con tu OK para **este** cobro.
 
 La verdad es la lectura autenticada a pey que hace Convex (`leerTransaccion`, `listarTransaccionesQr`: `convex/motor/verificar.ts:366-388`), no lo que muestre el navegador ni un aviso externo.
 
-La bitácora del cobro debe mostrar, en este orden: `cobro.creado`, `intento.reservado`, `pey.llamada`, `intento.creado`, `pago.verificado`, `cobro.liberado` (nombres emitidos en `convex/motor/`; el orden es el de `INSTALL.md` §7 y está por confirmar con el primer cobro real).
+La bitácora del cobro debe mostrar, en este orden: `cobro.creado`, `intento.reservado`, `pey.llamada`, `intento.creado`, `pago.verificado`, `cobro.liberado` (nombres emitidos en `convex/motor/`). Compáralo con el primer cobro real; lo que no coincida se anota, no se inventa.
 
 Evidencia a guardar de la prueba:
 
@@ -84,7 +84,7 @@ Evidencia a guardar de la prueba:
 
 ## 6. Lo que este checkout no tiene (para no prometerlo)
 
-- **Webhook.** `INSTALL.md` §6 y `ARCHITECTURE.md` describen `/webhooks/pey`, pero no hay `convex/http.ts` ni ruta alguna en este checkout. La detección usa sondeo y barrido. No registres nada en pey.
+- **Webhook.** No hay `convex/http.ts` ni ruta `/webhooks/pey`. [INSTALL.md](../INSTALL.md) §5 y [ARCHITECTURE.md](../ARCHITECTURE.md) describen sondeo y barrido. No registres un webhook en pey.
 - **Cobro por link en LIVE:** no existe (§4.2).
 - **Pey real:** nunca se ha corrido contra una cuenta real en este repositorio. Lo no medido sigue siendo «pendiente».
 

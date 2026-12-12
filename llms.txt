@@ -1,26 +1,31 @@
-# PAYVRO OS
+# PAYVRO
 
-> Fair-code, source-available payment base for Mexican small businesses under FSL-1.1-ALv2, converting to Apache-2.0 after two years: create a charge, the customer pays with a native CoDi QR by default or a payment-link fallback, PAYVRO verifies the payment with an authenticated read to pey and only then releases the order. One business per installation. PAYVRO never holds funds and never charges a commission. Stack: Next.js, Clerk, Convex, pey API.
+A business creates a charge, the payer pays with a native CoDi QR, and the order is released only after an authenticated read to pey matches. One business per installation. PAYVRO does not hold or move the funds. DEMO simulates a payment and must not call pey. LIVE calls pey with that installation's own key. A screenshot, a return page, or a client flag is not proof of payment. This checkout has no webhook route.
 
-If a business owner asked you to install PAYVRO, read INSTALL.md and follow it exactly. Never ask for, print or store the owner's pey API key or CLABE. For LIVE setup, ask the owner to run `npm run configurar` in their own terminal instead of sharing the key in chat.
-
-If you are going to change code in this repository, read AGENTS.md first, then CONTEXT.md and ARCHITECTURE.md.
+Live demo: https://payvro-os.vercel.app
 
 ## Install
 
-- [INSTALL.md](INSTALL.md): step-by-step installation for a coding agent: DEMO first, then accounts, deploy to Vercel or run locally, smoke test, a $0.01 test charge.
+The copy-paste block in [README.md](README.md) ("Instala PAYVRO con tu agente IA en 1 prompt") is the install flow. It clones https://github.com/GNOSIXSI/payvro-os.git, runs `npm run gate`, sets up DEMO, then a separate LIVE project.
 
-## Work in this repository
+For LIVE, the owner runs `npm run configurar` in their own terminal ([docs/configurar.md](docs/configurar.md)) and then `npm run doctor -- --prod`. Never ask for `PEY_API_KEY` or a CLABE in chat. `PEY_BANK_ACCOUNT_ID` is optional: omit it and pey deposits to the CoDi account tied to the key.
 
-- [AGENTS.md](AGENTS.md): rules, commands, gates, never-list, file ownership.
-- [CONTEXT.md](CONTEXT.md): domain glossary (negocio, cobro, intento, evento, liberación), invariants, facts about the pey API.
-- [ARCHITECTURE.md](ARCHITECTURE.md): modules, data model, charge state machine, sequence diagrams, public function surface.
-- [SECURITY.md](SECURITY.md): threat model, secret handling, webhook verification, vulnerability reporting.
-- [PLAN.md](PLAN.md): milestones and ordered work packages.
-- [docs/adr/](docs/adr/): one decision record per locked decision.
-- [docs/wp/](docs/wp/): one file per work package.
+Step by step: [INSTALL.md](INSTALL.md).
 
-## Optional
+## Panel
 
-- [README.md](README.md): human overview in Spanish.
-- [docs/bitacora/](docs/bitacora/): public build diary in Spanish.
+| Route | What it does |
+|---|---|
+| `/panel` | Inicio: cobrado hoy, por liberar, en revisión, income chart, recent cobros. |
+| `/panel/cobros` | Directory and `/panel/cobros/[publicId]` detail, CoDi QR, bitácora. |
+| `/panel/nuevo` | Creates a cobro after the owner confirms concepto and monto. |
+| `/panel/asistente` | Convex assistant. Sessions in `sesionesAgente` and `mensajesAgente` (50 sessions per mode, 100 messages per session). Read-only tools plus a draft link to `/panel/nuevo`. It never verifies or releases. |
+| `/panel/ajustes` | Nombre, giro, color, pause switch. Never shows the key, the account id, or a CLABE. |
+| `/pagar/[publicId]` | Public payer page. |
+| `/entrar`, `/bienvenida` | Sign-in and first-run setup. |
+
+## If you change code
+
+Read [AGENTS.md](AGENTS.md), then [ARCHITECTURE.md](ARCHITECTURE.md) and [SECURITY.md](SECURITY.md). Decisions: [docs/adr/](docs/adr/).
+
+`npm run gate` runs typecheck, lint, test, audit, publico, build, bundle:revisar, e2e, and secrets, in that order (`scripts/gate.sh`).

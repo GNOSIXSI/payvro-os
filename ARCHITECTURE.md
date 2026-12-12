@@ -1,7 +1,93 @@
-# ARCHITECTURE — PAYVRO OS
+# ARCHITECTURE — PAYVRO
 
-Status: design, 2026-11-14. No application code exists yet. This file is the specification builders implement; when code and this file disagree, open a PR that changes one of them on purpose.
-Vocabulary: `CONTEXT.md`. Decisions and their reasons: `docs/adr/`.
+Status: implemented, December 2026. This file describes the code in this repository. When code and this file disagree, open a pull request that changes one of them on purpose.
+Decisions and their reasons: `docs/adr/`.
+
+## Domain language
+
+Domain words stay in Spanish in identifiers, tables, states, and UI. Prose for contributors is English.
+
+One business per installation. The owner creates a cobro, the payer pays with CoDi, PAYVRO asks pey whether the money arrived for the right amount, and only then releases the order.
+
+### Glossary
+
+| Term | Meaning | Not to be confused with |
+|---|---|---|
+| **negocio** | The business that charges. Owns the pey API key. One per installation. | A Clerk user. A negocio has people. |
+| **dueño** | A person allowed to operate the negocio in the panel. | The pagador. |
+| **pagador** | The person who pays. Has no account and never signs in. | A CRM record. Payers are not modeled. |
+| **intención** | What the payer wants: an order, an appointment, a quote. | **intento**. |
+| **cobro** | One amount the negocio wants to collect. Folio, concept, amount in centavos, and a state. | The pey QR or payment link. Those belong to an intento. |
+| **intento** | One attempt to collect a cobro through one pey payable. At most one active intento. Its public id is the idempotency key toward pey. | **intención**. |
+| **payable** | pey's object that can be paid: a payment link or a CoDi QR. | A transaction. |
+| **transacción** | pey's record of money movement. Evidence, read with an authenticated GET. | **pago**. |
+| **pago** | Our record that a pey transaction was read, evaluated, and bound to one cobro. One transacción binds to at most one pago, globally. | A notice that says "paid". |
+| **evento** | A signal that something may have changed: a poll result, a sweep hit, or a simulator action. An evento never changes money state by itself. | A bitácora entry. |
+| **verificación** | An authenticated GET to pey compared with what the cobro expects. The only path to `pagado_verificado`. | A signature on a notice. |
+| **liberación** | The business effect of a verified pago. Happens once per cobro. | Moving money. PAYVRO never moves money. |
+| **bitácora** | Append-only log of state changes and relevant pey calls, visible to the dueño. | Debug logs. |
+| **en revisión** | pey shows money but something does not match. A person decides. Never released automatically. | An error screen. |
+| **plantilla** | A business-type preset over the engine. Shipped preset: `pedido`. | A UI theme. |
+| **folio** | Short human number of a cobro inside a negocio (`#128`). Not an id for URLs. | `publicId`. |
+| **DEMO / LIVE** | Deployment mode. DEMO uses the simulator and never calls pey. LIVE calls pey. | A per-charge flag. Mode is per deployment. |
+| **barrido** | Periodic sweep that re-reads pey. | **sondeo**, the short poll while someone is looking at one cobro. |
+
+### Identifiers
+
+Public ids are generated server-side from a CSPRNG and never derived from user input. A Convex `_id` never appears in a URL or in a log line meant for people.
+
+| Prefix | Record | Notes |
+|---|---|---|
+| `neg_` | negocio | |
+| `cob_` | cobro | Payer URL `/pagar/{cob_…}`. At least 128 bits of entropy. |
+| `int_` | intento | Sent to pey as `clientReferenceId` and in `metadata.payvro_intento`. |
+| `evt_` | evento | Internal id. |
+| `bit_` | bitácora entry | Plus a per-negocio monotonic `seq`. |
+| `pag_` | pago | Carries `peyTransactionId`. |
+
+`claveIdempotencia`: 16–128 chars `[A-Za-z0-9_-]`, one per user intent, reused on retry. Scope: `(negocio, operación, clave)`.
+
+### Invariants
+
+Each of these has a test.
+
+1. PAYVRO never holds, moves, or routes funds. Money goes from the pagador to the negocio's own account.
+2. PAYVRO never computes a fee on a payment. No limit depends on the number or amount of payments.
+3. Amounts inside the product are integer centavos (`montoCentavos`). Pesos with decimals exist only inside the pey adapter.
+4. Never create a QR with amount 0. `montoCentavos >= 1`.
+5. The destination account is deployment configuration. No UI, API, or mutation can change it. `PEY_BANK_ACCOUNT_ID` is optional. When it is omitted, pey deposits to the CoDi account tied to the key (`CUENTA_DE_LA_LLAVE`).
+6. A cobro reaches `pagado_verificado` only on the server, after an authenticated GET to pey matches payable, amount, currency, method, and destination.
+7. A return URL, a query string, a screenshot, or anything the browser sends is not evidence.
+8. A mismatch goes to `en_revision`. Never to `liberado`.
+9. One pey transaction binds to at most one cobro (`peyTransactionId` is unique).
+10. Liberación happens at most once per cobro.
+11. The cobro and its intento are written before pey is called. pey has no idempotency header, so the intento is ours.
+12. A POST to pey whose outcome is unknown is never retried. The intento becomes `incierto`.
+13. State transitions happen only in server mutations, through `packages/engine`. No public function accepts a state as input.
+14. Every state change and every pey POST writes a bitácora entry in the same mutation. Entries are never updated or deleted.
+15. No secret, API key, or payer bank data is written to the bitácora, a log, or the browser.
+16. In DEMO, no code path can reach `api.pey.mx`. In LIVE, the simulator cannot settle a charge.
+17. Real CLABEs, real names, and real contact data never enter the repo. Fixtures use `000000000000000000` and "Dulces Ana — Ejemplo".
+
+### What people read
+
+| Cobro state | Dueño sees | Pagador sees | Chip |
+|---|---|---|---|
+| `borrador` | Borrador | — | neutral |
+| `esperando_pago` | Esperando pago | Esperando pago | amber `#FFF2C2` / text `#5A4300` |
+| `pagado_verificado` | Pago verificado | Pago verificado | teal `#D6F2F0` / text `#04575F` |
+| `liberado` | Liberado | Pago verificado | petróleo `#076B76` / white |
+| `en_revision` | En revisión | Estamos revisando tu pago | orange `#FFE4CC` / text `#7A3500` |
+| `expirado` | Expirado | Este cobro ya no está disponible | neutral |
+| `cancelado` | Cancelado | Este cobro ya no está disponible | neutral |
+
+A state always carries its text. Amber never means paid. DEMO always shows the tag `DEMO`.
+
+### Out of this installation
+
+Refunds, payouts, balances, card processing, invoicing, inventory, payer accounts, WhatsApp, multi-branch, and multi-tenant. A webhook route and a `/volver` HTTP action are not implemented.
+
+pey facts the code relies on: amounts on the wire are decimal MXN; compare the cobro against the transaction **base**, never the total; a CoDi QR is created with `amount > 0`; only `CODI` releases automatically; omitting `bankAccountId` uses the account tied to the API key.
 
 ## 1. Locked stack
 
@@ -10,14 +96,15 @@ Vocabulary: `CONTEXT.md`. Decisions and their reasons: `docs/adr/`.
 | App | Next.js, App Router, TypeScript strict | Hosted on Vercel, or `next dev` locally. UI only: no pey call and no secret ever lives here. |
 | UI kit | Tailwind CSS + shadcn/ui (Radix) | Brand tokens in §9. |
 | Identity | Clerk | LIVE only. The pagador never signs in. |
-| Backend | Convex | Data, state machine, append-only bitácora, HTTP action for the pey webhook, cron sweep, reactive queries to the UI. |
-| Payments | pey API (`https://api.pey.mx`) | CoDi payment links and QR. |
+| Backend | Convex | Data, state machine, append-only bitácora, cron sweep, reactive queries. No HTTP action in this version. |
+| Payments | pey API (`https://api.pey.mx`) | CoDi QR by default. A payment link is a fallback after the QR intento is no longer active. |
+| Assistant | `convex/agente.ts` | Read-only tools over this negocio, plus a draft link to `/panel/nuevo`. It does not verify or release. |
 | Tests | Vitest + convex-test, Playwright | |
-| Runtime | Node 24, npm, exact versions pinned in `package.json` | WP-OS-01 pins them; do not float. |
+| Runtime | Node 24, npm, exact versions pinned in `package.json` | Do not float them. |
 
-> **Status 2026-12-04:** the HTTP actions for the pey webhook (`/webhooks/pey`) and the return page are designed here but **not implemented**. There is no `convex/http.ts`. Payment detection runs on the poll (`publico.vigilar` → `tickSondeo`, about every 2 s while the cobro is open) and the cron sweep (every minute), both ending in the same authenticated GET (ADR-0004). Read every webhook mention below as design, not as shipped behaviour.
+Payment detection runs on the poll (`publico.vigilar` → `tickSondeo`, about every 2 s while the cobro is open) and the cron sweep (every minute). Both end in the same authenticated GET (ADR-0004). There is no `convex/http.ts`, no `/webhooks/pey`, and no `/volver` route.
 
-Not in M1: Postgres, Rust, a queue, a second service, any AI model on the payment path (ADR-0001).
+Not in this version: Postgres, Rust, a queue, a second service, or any model on the payment path (ADR-0001).
 
 ## 2. Shape
 
@@ -35,9 +122,9 @@ flowchart LR
     Q[Public functions<br/>auth + thin wrappers]
     M[convex/motor<br/>engine, Convex layer]
     E[packages/engine<br/>pure TypeScript]
-    H[HTTP actions<br/>/webhooks/pey · /volver]
+    A[convex/agente.ts<br/>panel assistant]
     K[Crons<br/>barrido · expiración]
-    S[(Tables<br/>cobros · intentos · pagos<br/>eventosPey · bitacora)]
+    S[(Tables<br/>cobros · intentos · pagos<br/>eventosPey · bitacora<br/>sesionesAgente · mensajesAgente)]
   end
   PEY[pey API]
   SIM[Simulator<br/>DEMO only]
@@ -48,10 +135,11 @@ flowchart LR
   D -.session.-> C
   C -.JWT.-> Q
   Q --> M --> E
+  Q --> A
   M <--> S
+  A --> S
   M -->|LIVE: create, GET| PEY
   M -->|DEMO| SIM
-  PEY -.webhook: doorbell only.-> H --> M
   K --> M
 ```
 
@@ -61,55 +149,59 @@ Four pieces, one truth: the payment is true when an authenticated GET to pey say
 
 ```
 app/                         Next.js routes. UI only.
-  page.tsx                   Home: what this install is, link to panel.
+  page.tsx                   Landing: cobro flow and intro video (public/media/payvro-os-intro.mp4).
+  entrar/                    Clerk sign-in.
+  (dueno)/bienvenida/        First-run setup for the negocio.
+  (dueno)/panel/             Owner panel.
+    page.tsx                 Inicio: tiles, income chart, recent cobros.
+    cobros/                  Directory. cobros/[publicId] is detail, QR, and bitácora.
+    nuevo/                   Create a cobro.
+    asistente/               Panel assistant UI.
+    ajustes/                 Profile and pause switch.
   pagar/[publicId]/          Payer page. Public, no auth.
-  panel/                     Owner panel: cobros, nuevo cobro, detalle + bitácora, ajustes.
 components/                  UI components (shadcn-based). No data fetching inside ui/.
+  grafica-ingresos.tsx       Income chart on /panel.
 lib/                         Client helpers: formatting, estado → label/chip, clipboard.
-packages/engine/             PURE TypeScript. The portable core.
+packages/engine/             PURE TypeScript.
   src/money.ts               centavos ↔ pesos, checked.
   src/ids.ts                 prefixed id generation and validation.
   src/estados.ts             transition tables for cobro and intento.
   src/verificacion.ts        pure policy: expected + evidence → verdict.
-  src/webhook.ts             Standard Webhooks verification (WebCrypto).
-  src/pey/tipos.ts           request/response types of the pey API we use.
-  src/pey/puerto.ts          PeyPuerto interface (what the engine needs from pey).
-  src/pey/cliente.ts         LIVE implementation over an injected fetch.
-  src/pey/simulador.ts       DEMO implementation, pure, over an injected store.
-  src/index.ts               public exports. Nothing else is imported from outside.
+  src/pey/                   PeyPuerto, LIVE client, DEMO simulator, schemas.
 convex/
-  schema.ts                  app schema = tablasMotor + app tables.
-  motor/                     Convex layer of the engine. Tenant-agnostic.
+  schema.ts                  tablasMotor plus sesionesAgente and mensajesAgente.
+  motor/                     Convex layer of the engine.
     tablas.ts                table definitions exported for schema composition.
     cobros.ts intentos.ts    helpers that take (ctx, negocioId, …).
     verificar.ts             aplicarEvidencia + sondeo tick.
-    liberar.ts bitacora.ts
+    liberar.ts bitacora.ts limites.ts
     barrido.ts
-    peyPuerto.ts             builds the PeyPuerto for a negocio (LIVE client or simulator).
+    peyPuerto.ts             builds the PeyPuerto (LIVE client or simulator).
     puertos.ts               interface PuertosMotor that the app must implement.
-  puertos.ts                 OS implementation of PuertosMotor (single negocio, key from env).
+  puertos.ts                 Single-negocio implementation. Key from env. PEY_BANK_ACCOUNT_ID optional.
   cobros.ts panel.ts         public functions for the panel.
   publico.ts                 public functions for the payer page.
+  agente.ts                  panel assistant. Caps in the file.
   demo.ts                    DEMO-only functions (simular pago).
-  negocio.ts                 profile of the single negocio.
-  http.ts crons.ts auth.config.ts
-tests/                       Vitest: engine unit tests, convex-test state machine tests.
-e2e/                         Playwright.
+  negocio.ts instalacion.ts  profile and LIVE bootstrap.
+  diagnostico.ts crons.ts auth.config.ts
+tests/                       Vitest and convex-test.
+e2e/                         Playwright, DEMO.
 public/brand/                Official brand SVGs. Do not redraw.
-docs/                        adr/, wp/, bitacora/.
-scripts/                     doctor, sync helpers. No secrets, no network writes without a flag.
+docs/                        adr/, configurar.md, auditoria-excepciones.md, live-runbook.md.
+scripts/                     gate.sh, doctor.mjs, configurar.mjs, revisar-bundle.mjs, revisar-publico.mjs, smoke-demo.mjs.
 ```
 
-Hard import rules (lint enforces them, WP-OS-01):
+Hard import rules (lint enforces them):
 - `packages/engine/**` imports nothing from `convex/`, `app/`, `next`, `@clerk/*`, and reads neither `process.env` nor a global `fetch`. Everything external is injected.
 - `convex/motor/**` imports from `packages/engine` and from `convex/puertos.ts` only through the `PuertosMotor` interface. It never reads Clerk identity and never takes `negocioId` from a public argument: the caller resolves it.
 - `app/**` and `components/**` never import `packages/engine/src/pey/*` and never touch a `PEY_*` name.
 
-`packages/engine/` and `convex/motor/` together are **the engine**. PAYVRO Cloud consumes exactly those two directories, unmodified (ADR-0008). Anything single-tenant belongs outside them.
+`packages/engine/` and `convex/motor/` together are **the engine**. Anything that assumes a single negocio stays outside them (ADR-0008). `motor.manifest.json` is not in this repository yet.
 
 ## 4. Data model (Convex)
 
-All tables carry `negocioId` and `modo`. In OS there is exactly one `negocios` row; the column still exists so the same engine runs multi-tenant in Cloud (ADR-0003).
+All engine tables carry `negocioId` and `modo`. This installation has exactly one `negocios` row (ADR-0003).
 Times are epoch milliseconds. Money is integer centavos.
 
 ### negocios
@@ -120,11 +212,11 @@ Times are epoch milliseconds. Money is integer centavos.
 | `giro` | enum | `social`, `citas`, `cotizaciones`, `mostrador`, `membresias`, `tienda`. |
 | `colorMarca` | enum of 4 brand colors | `#076B76`, `#EF006D`, `#FF7900`, `#142B3B`. |
 | `modo` | `demo` \| `live` | Copied from `PAYVRO_MODE` at bootstrap; a mismatch with the env stops every money function. |
-| `cobrosPausados` | boolean | Kill switch (M2 UI; the guard exists from WP-OS-02). |
+| `cobrosPausados` | boolean | Pause switch. While true, new cobros and retries throw `COBROS_PAUSADOS`. |
 | `folioSiguiente`, `seqBitacora` | number | Counters, updated inside the mutation that uses them. |
 | `ultimoTxVisto` | string? | Sweep cursor (pey transaction id). |
 
-The destination account is **not** a field. It is `PEY_BANK_ACCOUNT_ID` in the deployment environment (invariant 5).
+The destination account is **not** a field. `PEY_BANK_ACCOUNT_ID` in the deployment environment is optional (invariant 5). When it is set it must be a pey account id (ULID), not a CLABE, and that account must be `ACTIVE` before creating cobros. When it is omitted, pey deposits to the CoDi account tied to the key.
 
 ### cobros
 | Field | Type | Notes |
@@ -215,6 +307,9 @@ Logging volume rule: every pey **POST** is logged (`pey.llamada`). A pey **GET**
 ### DEMO tables
 `simPayables`, `simTransacciones`: the simulator's world. Exist in every deployment, written only when `modo = demo`.
 
+### Assistant tables
+`sesionesAgente` and `mensajesAgente` live on the application schema, not in `convex/motor/tablas.ts`. A session belongs to one negocio and one mode. Caps: 50 sessions per mode, 100 messages per session, 500 characters per owner message. See `convex/agente.ts`.
+
 ## 5. State machines
 
 The tables below are the specification. `packages/engine/src/estados.ts` encodes them as data; `transicionar(estado, evento)` returns the next state or throws `TRANSICION_INVALIDA`. No code sets `estado` without going through it.
@@ -234,7 +329,7 @@ stateDiagram-v2
   expirado --> en_revision: pago tardío
   cancelado --> en_revision: pago tardío
   liberado --> [*]
-  en_revision --> [*]: M1 terminal · resolución manual en M2
+  en_revision --> [*]: terminal in this version · no resolution flow
 ```
 
 | From | Trigger | Guard | To | Bitácora |
@@ -303,7 +398,7 @@ type ResultadoCrear =
 
 Request rules:
 - Link: `amount = aPesos(montoCentavos)`, `hasTip: false`, `clientReferenceId = int_…`, `metadata = { payvro_cobro, payvro_intento, payvro_modo }` (ids only, never customer data), `successUrl`/`backUrl` per §7.4.
-- QR: `amount > 0` always, `expiration ≥ 360`, `generateImage: false` (the UI renders `qrString`), `bankAccountId = PEY_BANK_ACCOUNT_ID`, `numRef` = last 7 digits of the folio, same metadata.
+- QR: `amount > 0` always, `expiration ≥ 360`, `generateImage: false` (the UI renders `qrString`), `bankAccountId` only when `PEY_BANK_ACCOUNT_ID` is set, `numRef` = last 7 digits of the folio, same metadata.
 
 ### 6.3 Verification policy (`verificacion.ts`, pure)
 
@@ -326,8 +421,8 @@ Verdicts:
 
 Destination. pey's transaction body does not name the receiving account (**[OPEN]**), so the destination is proven by construction and by listing:
 - Link: pey routes it to the account linked to the API key, and only that key can read it. Evidence = the GET with our key returned it and `clientReferenceId` matches. `destino = cuenta_de_la_llave`.
-- QR: we created it with `bankAccountId = PEY_BANK_ACCOUNT_ID` and recorded that on the intento. The sweep additionally requires the transaction to appear in `GET /transaction/bank-account/{PEY_BANK_ACCOUNT_ID}`; if it is paid but absent there → `destino_distinto`.
-- At LIVE start-up and once a day: `leerCuenta()` must answer `codiStatus: ACTIVE`; otherwise new cobros are refused with a clear message.
+- QR with `PEY_BANK_ACCOUNT_ID`: the intento records `destino = bank_account_id`. The sweep additionally requires the transaction to appear in `GET /transaction/bank-account/{id}`; if it is paid but absent there → `destino_distinto`. `leerCuenta()` must answer `codiStatus: ACTIVE` or new cobros are refused.
+- QR without `PEY_BANK_ACCOUNT_ID`: `destino = cuenta_de_la_llave`. pey deposits to the CoDi account tied to the key. The account line in `diagnostico` is `CUENTA_DE_LA_LLAVE`.
 
 ### 6.4 Applying evidence (`convex/motor/verificar.ts`)
 
@@ -345,14 +440,14 @@ Network calls never happen in a mutation. Pattern: mutation reserves → action 
 
 ### 6.5 PuertosMotor (the seam between engine and application)
 
-`convex/motor/puertos.ts` declares it; `convex/puertos.ts` implements it. This is the only thing that differs between OS and Cloud (ADR-0008).
+`convex/motor/puertos.ts` declares it; `convex/puertos.ts` implements it for this single negocio (ADR-0008).
 
 ```ts
 interface PuertosMotor {
   // Who is calling and for which negocio. Throws NO_AUTORIZADO. Never reads a client-supplied negocioId.
   resolverNegocio(ctx): Promise<{ negocioId; actor }>
   // Actions only. Returns the credential in memory; it is never stored in a variable that outlives the call.
-  credencialPey(ctx, negocioId): Promise<{ apiKey; bankAccountId; webhookSecret? }>
+  credencialPey(ctx, negocioId): Promise<{ apiKey; bankAccountId?; webhookSecret? }>
   // HTTPS return URLs for pey (see §7.4).
   urlsRetorno(cobroPublicId): { successUrl; backUrl }
   modo(): "demo" | "live"
@@ -420,48 +515,24 @@ sequenceDiagram
 
 Sondeo rules: one tick chain per intento (`sondeoActivo`); it stops when the heartbeat is older than 30 s, the cobro leaves `esperando_pago`, or 15 minutes pass. On 429/5xx it backs off (2 s → 4 s → 8 s, cap 30 s). `publico.vigilar` is rate limited per `publicId`.
 
-### 7.3 Doorbell and sweep
+### 7.3 Sweep
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant PEY as pey
-  participant H as HTTP action /webhooks/pey
-  participant CX as Convex mutation
-  participant V as verificar (action)
-  participant K as cron barrido
-  PEY-)H: POST event (one attempt, no retries)
-  H->>H: size ≤ 256 KiB · verify Standard Webhooks signature on raw body · timestamp ± 5 min
-  alt invalid
-    H-->>PEY: 401 (nothing stored)
-  else valid
-    H->>CX: registrarEvento(webhookId, tipo, hints, hashCuerpo)
-    CX-->>H: nuevo | duplicado
-    H-->>PEY: 200 (accepted, not "paid")
-    CX-)V: schedule verificarIntento (if a hint matches an intento)
-    V->>PEY: GET … (same reads as the sondeo)
-    V->>CX: aplicarEvidencia(…, "webhook")
-  end
-  Note over K: every minute
-  K->>CX: intentos creado + cobros recientes
-  K->>PEY: GET per active intento
-  K->>PEY: GET /transaction/api-key (newest first, until ultimoTxVisto)
-  K->>CX: aplicarEvidencia(…, "barrido") · expirar cobros vencidos
-```
+There is no webhook route. A cron runs the sweep about every minute: it re-reads each active intento, walks `GET /transaction/api-key` until `ultimoTxVisto`, calls `aplicarEvidencia` with origin `barrido`, and expires cobros past `expiraEn`.
 
-The webhook path never reads the event's amount or status as truth; it extracts ids as hints and goes to pey. Without `PEY_WEBHOOK_SECRET` the route answers 503 and stores nothing.
-The sweep is what makes a lost webhook harmless. M1 ships the per-intento part (WP-OS-03); the listing part and the webhook route are WP-OS-07.
 A paid transaction in the listing that names no known intento is logged once (`evento.recibido`, `resultado: sin_cobro`) and otherwise ignored: the negocio may use the same pey key elsewhere.
+
+`PEY_WEBHOOK_SECRET` may be present in the environment. `diagnostico` reports it. Nothing in this checkout reads a webhook body.
 
 ### 7.4 Return URLs and local mode
 
-For the payment-link fallback, pey requires HTTPS `successUrl` and `backUrl`. Both point to the Convex HTTP action `GET /volver?c=cob_…`, which exists on every Convex cloud deployment (`https://<deployment>.convex.site`):
-- with `PAYVRO_PUBLIC_URL` set → 302 to `${PAYVRO_PUBLIC_URL}/pagar/cob_…`;
-- without it (local mode) → a minimal HTML page: "Gracias. Estamos verificando tu pago; ya puedes cerrar esta página."
+`convex/puertos.ts` → `urlsRetorno` builds both `successUrl` and `backUrl`:
 
-`/volver` is navigation only. It records an `evento` with `origen: retorno` to trigger a verification and proves nothing.
+- with `PAYVRO_PUBLIC_URL` set → `${origin}/pagar/{publicId}` (trailing slash stripped);
+- without it → the placeholder `https://example.invalid/volver`.
 
-Local mode (ADR-0007): Next.js on `localhost`, Convex cloud dev deployment. The payer page is not reachable from the pagador's phone, so the dueño shows the native CoDi QR; the pey payment link (`urlPago`) is the fallback. Truth comes from the sondeo (while the panel is open) and the cron sweep (always). The webhook is optional and works even in local mode because the HTTP action URL is public; with a fully offline Convex backend there is no public URL at all and links are unavailable (the panel says so).
+That placeholder is a string, not an HTTP route. There is no `/volver` action and no redirect page in this repository. A return URL is not evidence (ADR-0007 describes a return page that this version does not ship).
+
+Local mode: Next.js on `localhost`, Convex cloud dev deployment. The payer page is not reachable from the pagador's phone, so the dueño shows the native CoDi QR. Truth comes from the sondeo while the panel is open and from the cron sweep always.
 
 ### 7.5 DEMO
 
@@ -486,7 +557,7 @@ DEMO runs the same engine code as LIVE; only the `PeyPuerto` implementation diff
 
 ## 8. Public function surface (contract for the UI)
 
-Names are final; WP-OS-01 ships them as typed stubs, WP-OS-02 implements them.
+Names below are the shipped surface.
 
 | Function | Kind | Caller | Returns |
 |---|---|---|---|
@@ -503,6 +574,10 @@ Names are final; WP-OS-01 ships them as typed stubs, WP-OS-02 implements them.
 | `publico.cobro({publicId})` | query | payer page | `{negocio:{nombre,colorMarca}, folio, concepto, montoCentavos, estadoVisible, qrString?, urlPago?, modo}`. Nothing else. |
 | `publico.vigilar({publicId})` | mutation | payer page, panel detail | `{ok}`. Heartbeat for the sondeo. |
 | `demo.simularPago({publicId, variante})` | mutation | DEMO only | `{ok}` |
+| `agente.listarSesiones()` | query | dueño | Sessions for this negocio and mode, newest first. Cap 50 per mode. |
+| `agente.crearSesion()` / `agente.eliminarSesion({sesionId})` | mutation | dueño | Creates or deletes one session. DEMO rate limits apply. |
+| `agente.listarMensajes({sesionId})` | query | dueño | Up to 200 messages. A session holds at most 100. |
+| `agente.enviarMensaje({sesionId, texto})` | mutation | dueño | Grounded reply. Tools: `resumen_hoy`, `cobros_revision`, `estado_sistema`, `bitacora_reciente`, `guia`, and `borrador_cobro` (a `/panel/nuevo` link only). Text cap 500. Never verifies or releases. |
 
 Authorization: every `negocio.*`, `cobros.*`, `panel.*` function starts with `puertos.resolverNegocio(ctx)`. In LIVE it requires a Clerk identity whose verified email is in `PAYVRO_OWNER_EMAILS`; anyone else gets `NO_AUTORIZADO`. In DEMO it returns the single demo negocio. `publico.*` takes only a `cob_…` id and returns a redacted view; an unknown id and a malformed id both return `null` (no oracle).
 
@@ -510,20 +585,24 @@ Errors are thrown as `ConvexError({ codigo, mensaje })` with a stable `codigo` (
 
 ## 9. UI
 
-Screens of M1 follow the approved prototype (presentation, slides 6 and 7):
+Shipped screens:
 
 | Route | Content |
 |---|---|
-| `/` | What this install is, mode tag, button to the panel. |
-| `/panel` | Three tiles (Cobrado hoy, Por liberar, En revisión) and the cobros table: folio, concepto, monto, estado chip. |
-| `/panel/nuevo` | Concepto + monto → creates the cobro. Then: native CoDi QR (fixed amount, 24-hour expiration); "Pagar con link" is offered only after the QR intento is terminal or expired. A disabled "Enviar por WhatsApp" carries the note "No disponible en esta instalación". |
-| `/panel/cobros/[publicId]` | Detail, estado, timeline (Cobro creado · Pago verificado · Liberado) from the bitácora. Shows the native CoDi QR; offers "Pagar con link" only when the QR intento is terminal or expired. |
-| `/panel/ajustes` | Nombre, giro, color, and the pause switch for new cobros. Read-only: mode, whether the account is `ACTIVE`. Never shows the key, the account id or a CLABE. |
-| `/pagar/[publicId]` | Payer page: business name on its color, amount, concept, native CoDi QR with a 24-hour expiration, link fallback when available, estado chip, DEMO button "Simular pago" when in DEMO. |
+| `/` | Landing: the cobro flow and the intro video at `public/media/payvro-os-intro.mp4`. |
+| `/entrar` | Clerk sign-in. LIVE only requires it. |
+| `/bienvenida` | First-run setup before the panel. |
+| `/panel` | Tiles (Cobrado hoy, Por liberar, En revisión), the income chart (`components/grafica-ingresos.tsx`), and recent cobros. |
+| `/panel/cobros` | Directory with search and filters. |
+| `/panel/cobros/[publicId]` | Detail, estado, bitácora timeline, native CoDi QR. "Pagar con link" only after the QR intento is terminal or expired. |
+| `/panel/nuevo` | Concepto + monto → creates the cobro, then the QR (fixed amount, 24-hour expiration). |
+| `/panel/asistente` | Assistant sessions for this negocio and mode (`convex/agente.ts`). |
+| `/panel/ajustes` | Nombre, giro, color, and the pause switch. Read-only: mode, and whether the pey account is ready. Never shows the key, the account id, or a CLABE. |
+| `/pagar/[publicId]` | Payer page: business name, amount, concept, native CoDi QR, link fallback when available, estado chip, DEMO button "Simular pago" in DEMO. |
 
 An order's QR is scanned from the payer's bank app and carries the fixed cobro amount. A payment link is a separately reserved fallback; it is not created while the QR intento remains active.
 
-Tokens: ink `#142B3B`, warm white `#F5F3EC`, petróleo `#076B76`; knot accents `#00B8B2`, `#EF006D`, `#FFC400`, `#FF7900`; line `#D9D5C8`; muted text `#4A5E6B`. Fonts: Noto Sans Display (headings), Noto Sans (body). Chips: `CONTEXT.md` §5. Motion ≤ 200 ms ease-out, none on high-frequency actions, respect `prefers-reduced-motion`. Touch targets ≥ 44 px. Focus ring 3 px petróleo. Copy is Spanish (Mexico), direct, no hype.
+Tokens: ink `#142B3B`, warm white `#F5F3EC`, petróleo `#076B76`; knot accents `#00B8B2`, `#EF006D`, `#FFC400`, `#FF7900`; line `#D9D5C8`; muted text `#4A5E6B`. Fonts: Noto Sans Display (headings), Noto Sans (body). Chips: the table in "What people read" above. Motion ≤ 200 ms ease-out, none on high-frequency actions, respect `prefers-reduced-motion`. Touch targets ≥ 44 px. Focus ring 3 px petróleo. Copy is Spanish (Mexico), direct, no hype.
 
 ## 10. Configuration
 
@@ -531,8 +610,9 @@ Names only; see `.env.example` and `INSTALL.md`.
 
 | Where | Names |
 |---|---|
-| Convex deployment env | `PAYVRO_MODE`, `PEY_API_KEY`, `PEY_BANK_ACCOUNT_ID`, `PEY_WEBHOOK_SECRET`, `CLERK_JWT_ISSUER_DOMAIN`, `PAYVRO_OWNER_EMAILS`, `PAYVRO_PUBLIC_URL` |
-| Next.js / Vercel | `NEXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CONVEX_DEPLOY_KEY` (build only) |
+| Convex deployment env | `PAYVRO_MODE`, `PEY_API_KEY`, `PEY_BANK_ACCOUNT_ID` (optional), `PEY_WEBHOOK_SECRET` (optional, unused by any route), `CLERK_JWT_ISSUER_DOMAIN`, `PAYVRO_OWNER_EMAILS`, `PAYVRO_PUBLIC_URL` |
+| Local Convex CLI | `CONVEX_DEPLOYMENT` in `.env.local`. Not a Vercel runtime variable. |
+| Next.js / Vercel | `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CONVEX_DEPLOY_KEY` (build only) |
 
 The mode has one source: `PAYVRO_MODE` in Convex. The UI learns it from `negocio.obtener()`. There is no `NEXT_PUBLIC_PAYVRO_MODE`, so the two sides cannot disagree. A deployment is DEMO or LIVE for its whole life; to go LIVE, create a new deployment (ADR-0009).
 
@@ -540,13 +620,13 @@ The mode has one source: `PAYVRO_MODE` in Convex. The UI learns it from `negocio
 
 | Level | Tool | What must exist |
 |---|---|---|
-| Pure engine | Vitest | `money`, `estados` (every legal and illegal transition), `verificacion` (each verdict, including base ≠ total with fee), `webhook` (altered body, id, timestamp, signature, old timestamp). |
+| Pure engine | Vitest | `money`, `estados` (every legal and illegal transition), `verificacion` (each verdict, including base ≠ total with fee). There is no webhook module to test. |
 | Convex layer | convex-test | Idempotent `cobros.crear`; record-before-call; `aplicarEvidencia` replay and concurrency (N parallel applies → one pago, one liberación); late payment → `en_revision`; no public function reaches `pagado_verificado`; bitácora is append-only; DEMO cannot call the LIVE client (injected fetch asserts zero calls). |
 | Contract | Vitest | `cliente.ts` against recorded pey response shapes built from the OpenAPI examples. No real names, no real CLABEs. |
 | E2E | Playwright | One happy path in DEMO: create cobro → open payer page → simular pago → "Pago verificado" on the payer page and "Liberado" in the panel. |
 
 Every new test is seen failing first, and the PR says how. Put the adversarial case where the guard is weakest and exercise guards through their callers, not only as isolated functions.
 
-## 12. What M1 does not have
+## 12. What this version does not have
 
-Webhook route and listing sweep (WP-OS-07, first after M1), manual resolution of `en_revision`, push CoDi, other templates, agent tokens and MCP, WhatsApp, notifications to the pagador, exports. See `PLAN.md`.
+A webhook route, a `/volver` HTTP action, manual resolution of `en_revision`, a Content-Security-Policy header, push CoDi, other templates, WhatsApp, and notifications to the pagador. The panel assistant in `convex/agente.ts` is shipped; it does not verify a payment or release an order.
