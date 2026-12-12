@@ -13,24 +13,39 @@ test("home interactive preview steps through verification, release, and quaranti
   await page.goto("/");
 
   const preview = page.getByRole("region", { name: "Vista previa interactiva de un cobro en PAYVRO OS" });
+  await preview.evaluate((elemento) => elemento.scrollIntoView({ block: "center" }));
   await expect(preview).toBeVisible();
+  await expect(preview.getByRole("button", { name: /Pausar|Reanudar/ })).toHaveCount(0);
 
-  const pasoVerificacion = preview.getByRole("button", { name: /2\. api\.pey\.mx/ });
+  const celular = page.getByRole("region", { name: "Lo que ve tu cliente en el celular" });
+  await expect(celular).toBeVisible();
+  await expect(celular.getByText("/pagar/cob_0142")).toBeVisible();
+  await expect(celular.getByText("$450.00")).toBeVisible();
+  await expect(preview.getByRole("group", { name: "Pasos del cobro" })).toBeVisible();
+  await expect(preview.getByRole("group", { name: "Escenario de demostración" })).toBeVisible();
+
+  const pasoVerificacion = preview.getByRole("button", { name: "2. Verificación api.pey.mx" });
   await pasoVerificacion.click();
   await expect(pasoVerificacion).toHaveAttribute("aria-current", "step");
   await expect(preview.getByText("GET api.pey.mx")).toBeVisible();
   await expect(preview.getByText("pago.verificado")).toBeVisible();
+  await expect(celular.getByText("Verificando en tu banco…")).toBeVisible();
 
-  const pasoResultado = preview.getByRole("button", { name: /3\. Resultado/ });
-  await pasoResultado.click();
-  await expect(pasoResultado).toHaveAttribute("aria-current", "step");
+  const pasoLiberado = preview.getByRole("button", { name: "3. Liberado" });
+  await pasoLiberado.click();
+  await expect(pasoLiberado).toHaveAttribute("aria-current", "step");
   await expect(preview.getByText("Liberado una sola vez")).toBeVisible();
   await expect(preview.getByText("cobro.liberado")).toBeVisible();
+  await expect(celular.getByText("Pago verificado", { exact: true })).toBeVisible();
 
-  await preview.getByRole("button", { name: "Pago anómalo" }).click();
+  await expect(preview.getByRole("button", { name: "Pago exacto" })).toHaveAttribute("aria-pressed", "true");
+  const anomalo = preview.getByRole("button", { name: "Pago anómalo (En revisión)" });
+  await anomalo.click();
+  await expect(anomalo).toHaveAttribute("aria-pressed", "true");
   await expect(preview.getByText("Cuarentena automática: En revisión")).toBeVisible();
   await expect(preview.getByText("Diferencia de monto detectada en el servidor")).toBeVisible();
   await expect(preview.getByText("cobro.en_revision")).toBeVisible();
+  await expect(celular.getByText("Estamos revisando tu pago")).toBeVisible();
 });
 
 test("home does not scroll horizontally at 375 and 1280", async ({ page }) => {
@@ -72,10 +87,15 @@ test("stalled panel loading reveals retry and home escape after 4000ms, not befo
 test("home embeds the 15-second PAYVRO OS intro video", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Míralo en 15 segundos." })).toBeVisible();
+  const titulo = page.getByRole("heading", { name: "Míralo en 15 segundos." });
+  await titulo.evaluate((elemento) => elemento.scrollIntoView({ block: "center" }));
+  await expect(titulo).toBeVisible();
   const video = page.locator('video[src="/media/payvro-os-intro.mp4"]');
   await expect(video).toBeVisible();
   await expect(video).toHaveAttribute("poster", "/media/payvro-os-poster.png");
+  await expect(video).toHaveAttribute("controls", "");
+  await expect(video).toHaveAttribute("playsinline", "");
+  await expect(video).toHaveAttribute("preload", "metadata");
 });
 
 test("panel v2 navigation covers all 4 routes, cobros search/filter, grounded agent sessions, and sign-out", async ({ page }) => {

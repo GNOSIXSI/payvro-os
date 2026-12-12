@@ -13,6 +13,7 @@ const notoSans = Noto_Sans({
 const notoSansDisplay = Noto_Sans_Display({
   subsets: ["latin"],
   display: "swap",
+  style: ["normal", "italic"],
   variable: "--font-noto-sans-display",
 });
 
