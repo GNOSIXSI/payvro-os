@@ -492,6 +492,36 @@ select:focus-visible {
   animation: payvro-entrada 240ms var(--ease-out) backwards;
 }
 
+@keyframes payvro-hero-respira {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.032) translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes payvro-hero-sube {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.payvro-hero-respira {
+  animation: payvro-hero-respira 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.payvro-hero-sube {
+  animation: payvro-hero-sube 680ms var(--ease-out) both;
+}
+
 .payvro-isotipo-pulso {
   animation: payvro-isotipo-pulso 1.8s ease-in-out infinite;
 }
@@ -514,6 +544,8 @@ select:focus-visible {
   }
 
   .payvro-entrada,
+  .payvro-hero-respira,
+  .payvro-hero-sube,
   .payvro-isotipo-pulso,
   .payvro-niebla,
   .payvro-niebla-lenta,
