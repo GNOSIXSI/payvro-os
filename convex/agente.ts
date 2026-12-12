@@ -228,7 +228,7 @@ async function ejecutarHerramienta(
   return {
     herramienta: "guia",
     texto:
-      "Puedo consultar los datos reales de tu negocio en Convex: resumen del día, cobros en revisión, salud de tu cuenta en pey, los últimos eventos de la bitácora o preparar un borrador de cobro para que lo confirmes en un clic.",
+      "Puedo consultar los datos reales de tu negocio: resumen del día, cobros en revisión, salud de tu cuenta en pey, los últimos eventos de la bitácora o preparar un borrador de cobro para que lo confirmes en un clic.",
     datos: { tipo: "guia", sugerencias: SUGERENCIAS_GUIA },
   };
 }
