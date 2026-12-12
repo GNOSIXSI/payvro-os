@@ -135,8 +135,20 @@ export function DetalleCobro({
           </Button>
           {cancelable ? (
             confirmandoCancelar ? (
-              <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-rose-300/80 bg-rose-50 px-2.5 py-1.5 text-xs dark:border-rose-800/70 dark:bg-rose-950/40">
-                <span className="font-medium text-rose-900 dark:text-rose-100">¿Cancelar cobro?</span>
+              <div
+                role="alertdialog"
+                aria-label="Confirmar cancelación del cobro"
+                onKeyDown={(evento) => {
+                  if (evento.key === "Escape" && !cancelando) {
+                    setConfirmandoCancelar(false);
+                    setErrorCancelar(null);
+                  }
+                }}
+                className="flex flex-wrap items-center gap-1.5 rounded-lg border border-rose-300/80 bg-rose-50 px-2.5 py-1.5 text-xs dark:border-rose-800/70 dark:bg-rose-950/40"
+              >
+                <span aria-live="polite" className="font-medium text-rose-900 dark:text-rose-100">
+                  ¿Cancelar cobro?
+                </span>
                 <button
                   type="button"
                   disabled={cancelando}
