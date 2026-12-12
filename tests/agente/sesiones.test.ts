@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { convexTest } from "convex-test";
 import { makeFunctionReference } from "convex/server";
+import { nuevoId } from "@payvro/engine/ids";
 import { api, internal } from "../../convex/_generated/api";
 import schema from "../../convex/schema";
 
@@ -331,5 +332,187 @@ describe("agente en LIVE: autorización de dueño y aislamiento entre modos", ()
     });
     // Foreign session still intact.
     expect(await t.run((ctx) => ctx.db.get(sesionDemoAjena))).not.toBeNull();
+  });
+});
+
+async function contarFilas(t: ReturnType<typeof harness>, tabla: "cobros" | "bitacora" | "sesionesAgente" | "mensajesAgente") {
+  return t.run(async (ctx) => (await ctx.db.query(tabla).collect()).length);
+}
+
+async function sembrarCobros(t: ReturnType<typeof harness>, cantidad: number, folioInicial: number) {
+  await t.run(async (ctx) => {
+    const negocio = await ctx.db.query("negocios").withIndex("by_modo", (q) => q.eq("modo", "demo")).unique();
+    if (!negocio) throw new Error("Falta negocio demo");
+    const ahora = Date.now();
+    for (let n = 0; n < cantidad; n++) {
+      const folio = folioInicial + n;
+      await ctx.db.insert("cobros", {
+        negocioId: negocio._id,
+        modo: "demo",
+        publicId: nuevoId("cob_"),
+        folio,
+        plantilla: "libre",
+        concepto: "Consulta",
+        montoCentavos: 100,
+        moneda: "MXN",
+        estado: "esperando_pago",
+        expiraEn: ahora + 60_000,
+        claveIdempotencia: `resumen-tope-${folio}`,
+        creadoPor: { tipo: "simulador" },
+        creadoEn: ahora + folio,
+        actualizadoEn: ahora + folio,
+      });
+    }
+  });
+}
+
+describe("agente en DEMO: topes de almacenamiento y cuota", () => {
+  it("rechaza crearSesion al cruzar la cuota DEMO de 40 por minuto y no guarda la excedente", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-26T00:00:00Z"));
+    const t = harness();
+    await t.mutation(api.negocio.preparar, {});
+
+    for (let i = 0; i < 40; i++) {
+      await t.mutation(api.agente.crearSesion, { titulo: `Cupo ${i}` });
+    }
+
+    await expect(t.mutation(api.agente.crearSesion, { titulo: "Excedente" })).rejects.toMatchObject({
+      data: { codigo: "DEMASIADAS_SOLICITUDES" },
+    });
+    expect(await contarFilas(t, "sesionesAgente")).toBe(40);
+  });
+
+  it("prepara «Prepara cobro de $450 por Consulta» sin insertar cobros ni bitácora", async () => {
+    const t = harness();
+    await t.mutation(api.negocio.preparar, {});
+    const { sesionId } = await t.mutation(api.agente.crearSesion, {});
+
+    expect(await contarFilas(t, "cobros")).toBe(0);
+    expect(await contarFilas(t, "bitacora")).toBe(0);
+
+    const respuesta = await t.mutation(api.agente.enviarMensaje, {
+      sesionId,
+      texto: "Prepara cobro de $450 por Consulta",
+    });
+    expect(respuesta.herramienta).toBe("borrador_cobro");
+
+    const mensajes = await t.query(api.agente.listarMensajes, { sesionId });
+    expect(mensajes.at(-1)?.datos).toMatchObject({
+      tipo: "borrador_cobro",
+      concepto: "Consulta",
+      montoCentavos: 45_000,
+      montoTexto: "450",
+      valido: true,
+    });
+    expect(await contarFilas(t, "cobros")).toBe(0);
+    expect(await contarFilas(t, "bitacora")).toBe(0);
+  });
+
+  it("bloquea el escrito que pasaría de 100 mensajes y deja visibles los 100", async () => {
+    const t = harness();
+    await t.mutation(api.negocio.preparar, {});
+    const { sesionId } = await t.mutation(api.agente.crearSesion, {});
+
+    await t.run(async (ctx) => {
+      const sesion = await ctx.db.get(sesionId);
+      if (!sesion) throw new Error("Falta sesión");
+      for (let i = 0; i < 98; i++) {
+        await ctx.db.insert("mensajesAgente", {
+          sesionId,
+          negocioId: sesion.negocioId,
+          modo: "demo",
+          rol: i % 2 === 0 ? "dueno" : "agente",
+          texto: `m${i}`,
+          creadoEn: i + 1,
+        });
+      }
+    });
+
+    await expect(
+      t.mutation(api.agente.enviarMensaje, { sesionId, texto: "Resumen de hoy" }),
+    ).resolves.toMatchObject({ herramienta: "resumen_hoy" });
+    expect(await contarFilas(t, "mensajesAgente")).toBe(100);
+    expect(await t.query(api.agente.listarMensajes, { sesionId })).toHaveLength(100);
+
+    await expect(
+      t.mutation(api.agente.enviarMensaje, { sesionId, texto: "Otro resumen" }),
+    ).rejects.toMatchObject({ data: { codigo: "LIMITE_ALCANZADO" } });
+    expect(await contarFilas(t, "mensajesAgente")).toBe(100);
+    expect(await t.query(api.agente.listarMensajes, { sesionId })).toHaveLength(100);
+  });
+
+  it("mantiene como máximo 50 sesiones DEMO y borra la más antigua con sus mensajes", async () => {
+    const t = harness();
+    await t.mutation(api.negocio.preparar, {});
+
+    const { antiguaId, ajenaId } = await t.run(async (ctx) => {
+      const negocio = await ctx.db.query("negocios").withIndex("by_modo", (q) => q.eq("modo", "demo")).unique();
+      if (!negocio) throw new Error("Falta negocio demo");
+      const antigua = await ctx.db.insert("sesionesAgente", {
+        negocioId: negocio._id,
+        modo: "demo",
+        titulo: "S0",
+        creadaEn: 1,
+        actualizadaEn: 1,
+      });
+      await ctx.db.insert("mensajesAgente", {
+        sesionId: antigua,
+        negocioId: negocio._id,
+        modo: "demo",
+        rol: "dueno",
+        texto: "nota vieja",
+        creadoEn: 1,
+      });
+      for (let i = 1; i < 50; i++) {
+        await ctx.db.insert("sesionesAgente", {
+          negocioId: negocio._id,
+          modo: "demo",
+          titulo: `S${i}`,
+          creadaEn: i + 1,
+          actualizadaEn: i + 1,
+        });
+      }
+      const ajena = await ctx.db.insert("sesionesAgente", {
+        negocioId: negocio._id,
+        modo: "live",
+        titulo: "LIVE aislada",
+        creadaEn: 0,
+        actualizadaEn: 0,
+      });
+      return { antiguaId: antigua, ajenaId: ajena };
+    });
+
+    const { sesionId } = await t.mutation(api.agente.crearSesion, { titulo: "Reciente" });
+    const filas = await t.run((ctx) => ctx.db.query("sesionesAgente").collect());
+    const demo = filas.filter((fila) => fila.modo === "demo");
+    expect(demo).toHaveLength(50);
+    expect(demo.some((fila) => fila._id === antiguaId)).toBe(false);
+    expect(demo.some((fila) => fila._id === sesionId)).toBe(true);
+    expect(filas.some((fila) => fila._id === ajenaId)).toBe(true);
+    const mensajes = await t.run((ctx) => ctx.db.query("mensajesAgente").collect());
+    expect(mensajes.filter((mensaje) => mensaje.sesionId === antiguaId)).toEqual([]);
+  });
+
+  it("declara el resumen sobre los últimos 250 cobros cuando la lectura se trunca", async () => {
+    const t = harness();
+    await t.mutation(api.negocio.preparar, {});
+    const { sesionId } = await t.mutation(api.agente.crearSesion, {});
+
+    await sembrarCobros(t, 1, 1);
+    await t.mutation(api.agente.enviarMensaje, { sesionId, texto: "Resumen de hoy" });
+    const completo = await t.query(api.agente.listarMensajes, { sesionId });
+    const textoCompleto = completo.at(-1)?.texto ?? "";
+    expect(textoCompleto).toContain("en total");
+    expect(textoCompleto).not.toContain("en los últimos 250 cobros");
+    expect(completo.at(-1)?.datos).toMatchObject({ tipo: "resumen_hoy", totalCobros: 1 });
+
+    await sembrarCobros(t, 250, 2);
+    await t.mutation(api.agente.enviarMensaje, { sesionId, texto: "Resumen de hoy" });
+    const truncado = await t.query(api.agente.listarMensajes, { sesionId });
+    const textoTruncado = truncado.at(-1)?.texto ?? "";
+    expect(textoTruncado).toContain("en los últimos 250 cobros");
+    expect(textoTruncado).not.toContain("en total");
+    expect(truncado.at(-1)?.datos).toMatchObject({ tipo: "resumen_hoy", totalCobros: 250 });
   });
 });

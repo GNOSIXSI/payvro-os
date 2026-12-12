@@ -181,10 +181,15 @@ it("limita crearSesion, enviarMensaje y eliminarSesion en DEMO sin ejecutar el e
   await expect(t.mutation(api.agente.crearSesion, { titulo: "Excedente" })).rejects.toThrow(limitado);
 
   const activa = sesiones[0];
-  for (let i = 0; i < 60; i++) {
+  const segunda = sesiones[1];
+  if (!activa || !segunda) throw new Error("Faltan sesiones para la cuota");
+  for (let i = 0; i < 50; i++) {
     await expect(t.mutation(api.agente.enviarMensaje, { sesionId: activa, texto: "Resumen de hoy" })).resolves.toMatchObject({ herramienta: "resumen_hoy" });
   }
-  await expect(t.mutation(api.agente.enviarMensaje, { sesionId: activa, texto: "Excedente" })).rejects.toThrow(limitado);
+  for (let i = 0; i < 10; i++) {
+    await expect(t.mutation(api.agente.enviarMensaje, { sesionId: segunda, texto: "Resumen de hoy" })).resolves.toMatchObject({ herramienta: "resumen_hoy" });
+  }
+  await expect(t.mutation(api.agente.enviarMensaje, { sesionId: segunda, texto: "Excedente" })).rejects.toThrow(limitado);
 
   for (let i = 0; i < 40; i++) {
     await expect(t.mutation(api.agente.eliminarSesion, { sesionId: sesiones[i] })).resolves.toEqual({ ok: true });

@@ -69,7 +69,7 @@ const CASOS_USO = [
     titulo: "Servicios y cotizaciones",
     descripcion:
       "Cada anticipo y liquidación tiene su propia bitácora de eventos para cerrar el día sin cuadrar hojas de cálculo.",
-    etiqueta: "Anticipo 50%",
+    etiqueta: "Anticipo",
     monto: "$1,200.00 MXN",
     estado: "Bitácora lista",
     chipClase: "bg-tint text-ink",

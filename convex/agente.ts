@@ -16,10 +16,12 @@ type HerramientaAgente = Infer<typeof herramientaAgenteValidator>;
 type DatosAgente = Infer<typeof datosAgenteValidator>;
 
 const TITULO_DEFECTO = "Nueva sesión";
-const MAX_SESIONES = 50;
-const MAX_MENSAJES = 200;
+const MAX_SESIONES_MODO = 50;
+const MAX_MENSAJES_SESION = 100;
+const MAX_MENSAJES_LECTURA = 200;
 const MAX_TEXTO_MENSAJE = 500;
 const MAX_TITULO = 48;
+const TOPE_COBROS_RESUMEN = 250;
 
 const sesionResumenValidator = v.object({
   sesionId: v.id("sesionesAgente"),
@@ -55,7 +57,7 @@ export const listarSesiones = query({
       .query("sesionesAgente")
       .withIndex("by_negocio_modo_actualizada", (q) => q.eq("negocioId", negocioId).eq("modo", modo))
       .order("desc")
-      .take(MAX_SESIONES);
+      .take(MAX_SESIONES_MODO);
     return filas.map((fila) => ({
       sesionId: fila._id,
       titulo: fila.titulo,
@@ -73,6 +75,7 @@ export const crearSesion = mutation({
     if (modo === "demo") {
       await consumirLimite(ctx, `agente:sesion:${negocioId}`, 40);
     }
+    await recortarSesionesModo(ctx, negocioId, modo);
     const titulo = limpiarTitulo(args.titulo) || TITULO_DEFECTO;
     const ahora = Date.now();
     const sesionId = await ctx.db.insert("sesionesAgente", {
@@ -98,13 +101,7 @@ export const eliminarSesion = mutation({
     if (!sesion || sesion.negocioId !== negocioId || sesion.modo !== modo) {
       throw new ConvexError({ codigo: "NO_ENCONTRADO", mensaje: "La sesión no existe." });
     }
-    const mensajes = await ctx.db
-      .query("mensajesAgente")
-      .withIndex("by_sesion_creado", (q) => q.eq("sesionId", sesion._id))
-      .collect();
-    for (const mensaje of mensajes) {
-      await ctx.db.delete(mensaje._id);
-    }
+    await borrarMensajesSesion(ctx, sesion._id);
     await ctx.db.delete(sesion._id);
     return { ok: true };
   },
@@ -123,7 +120,7 @@ export const listarMensajes = query({
       .query("mensajesAgente")
       .withIndex("by_sesion_creado", (q) => q.eq("sesionId", sesion._id))
       .order("asc")
-      .take(MAX_MENSAJES);
+      .take(MAX_MENSAJES_LECTURA);
     return filas.map((fila) => ({
       mensajeId: fila._id,
       sesionId: fila.sesionId,
@@ -160,6 +157,16 @@ export const enviarMensaje = mutation({
     const sesion = await ctx.db.get(args.sesionId);
     if (!sesion || sesion.negocioId !== negocioId || sesion.modo !== modo) {
       throw new ConvexError({ codigo: "NO_ENCONTRADO", mensaje: "La sesión no existe." });
+    }
+    const ocupados = await ctx.db
+      .query("mensajesAgente")
+      .withIndex("by_sesion_creado", (q) => q.eq("sesionId", sesion._id))
+      .take(MAX_MENSAJES_SESION);
+    if (ocupados.length >= MAX_MENSAJES_SESION) {
+      throw new ConvexError({
+        codigo: "LIMITE_ALCANZADO",
+        mensaje: "Esta sesión ya tiene 100 mensajes. Abre una sesión nueva para seguir.",
+      });
     }
 
     const ahora = Date.now();
@@ -267,11 +274,13 @@ async function consultarResumenHoy(
   const verificadoHoyCentavos =
     negocio && negocio.verificadoHoyDia === inicioDia ? negocio.verificadoHoyCentavos ?? 0 : 0;
 
-  const cobros = await ctx.db
+  const cobrosLeidos = await ctx.db
     .query("cobros")
     .withIndex("by_negocio", (q) => q.eq("negocioId", negocioId))
     .order("desc")
-    .take(250);
+    .take(TOPE_COBROS_RESUMEN + 1);
+  const parcial = cobrosLeidos.length > TOPE_COBROS_RESUMEN;
+  const cobros = parcial ? cobrosLeidos.slice(0, TOPE_COBROS_RESUMEN) : cobrosLeidos;
   const delModo = cobros.filter((c) => c.modo === modo);
 
   let esperandoPago = 0;
@@ -288,10 +297,18 @@ async function consultarResumenHoy(
   const enRevision = Math.max(negocio?.enRevisionCount ?? 0, enRevisionLista);
   const ultimo = delModo[0];
 
-  const texto =
-    delModo.length === 0
-      ? `Hoy llevas ${formatoPesos(verificadoHoyCentavos)} cobrados y aún no hay cobros registrados en este modo (${modo.toUpperCase()}). Puedes crear el primero desde Nuevo cobro.`
-      : `Hoy llevas ${formatoPesos(verificadoHoyCentavos)} cobrados. Tienes ${esperandoPago} esperando pago, ${liberadosTotal} liberados en total y ${enRevision} en revisión.`;
+  const cobrado = formatoPesos(verificadoHoyCentavos);
+  const modoTexto = modo.toUpperCase();
+  let texto: string;
+  if (delModo.length === 0 && parcial) {
+    texto = `Hoy llevas ${cobrado} cobrados. No aparece ninguno de este modo (${modoTexto}) en los últimos 250 cobros.`;
+  } else if (delModo.length === 0) {
+    texto = `Hoy llevas ${cobrado} cobrados y aún no hay cobros registrados en este modo (${modoTexto}). Puedes crear el primero desde Nuevo cobro.`;
+  } else if (parcial) {
+    texto = `Hoy llevas ${cobrado} cobrados. Tienes ${esperandoPago} esperando pago, ${liberadosTotal} liberados y ${enRevision} en revisión en los últimos 250 cobros.`;
+  } else {
+    texto = `Hoy llevas ${cobrado} cobrados. Tienes ${esperandoPago} esperando pago, ${liberadosTotal} liberados en total y ${enRevision} en revisión.`;
+  }
 
   return {
     herramienta: "resumen_hoy",
@@ -541,6 +558,37 @@ function parsearSolicitudCobro(
 
   const concepto = (resto.length > 0 ? resto : "Cobro CoDi").slice(0, 140);
   return { concepto, montoCentavos, montoTexto };
+}
+
+async function recortarSesionesModo(
+  ctx: MutationCtx,
+  negocioId: Id<"negocios">,
+  modo: "demo" | "live",
+): Promise<void> {
+  const sesiones = await ctx.db
+    .query("sesionesAgente")
+    .withIndex("by_negocio_modo_actualizada", (q) => q.eq("negocioId", negocioId).eq("modo", modo))
+    .order("asc")
+    .take(MAX_SESIONES_MODO);
+  if (sesiones.length < MAX_SESIONES_MODO) return;
+  const antigua = sesiones[0];
+  if (!antigua) return;
+  await borrarMensajesSesion(ctx, antigua._id);
+  await ctx.db.delete(antigua._id);
+}
+
+async function borrarMensajesSesion(ctx: MutationCtx, sesionId: Id<"sesionesAgente">): Promise<void> {
+  let paginaLlena = true;
+  while (paginaLlena) {
+    const mensajes = await ctx.db
+      .query("mensajesAgente")
+      .withIndex("by_sesion_creado", (q) => q.eq("sesionId", sesionId))
+      .take(MAX_MENSAJES_LECTURA);
+    paginaLlena = mensajes.length === MAX_MENSAJES_LECTURA;
+    for (const mensaje of mensajes) {
+      await ctx.db.delete(mensaje._id);
+    }
+  }
 }
 
 function limpiarTitulo(valor: string | undefined): string {
