@@ -60,7 +60,10 @@ function BarraLateral({ nombre }: { nombre: string }) {
         {colapsado ? (
           <Image src="/brand/payvro-isotipo-color.svg" alt="" width={32} height={32} className="size-8 shrink-0" priority />
         ) : (
-          <Image src="/brand/payvro-logo-claro.svg" alt="" width={126} height={26} className="h-[25px] w-auto shrink-0" priority />
+          <>
+            <Image src="/brand/payvro-logo-claro.svg" alt="" width={126} height={26} className="h-[25px] w-auto shrink-0 dark:hidden" priority />
+            <Image src="/brand/payvro-logo-oscuro.svg" alt="" width={126} height={26} className="hidden h-[25px] w-auto shrink-0 dark:block" priority />
+          </>
         )}
       </Link>
 
@@ -84,7 +87,8 @@ function EncabezadoMovil({ nombre }: { nombre: string }) {
   return (
     <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line bg-paper/95 px-4 py-2 backdrop-blur-sm md:hidden">
       <Link href="/panel" aria-label="PAYVRO" className="inline-flex min-h-11 min-w-0 items-center">
-        <Image src="/brand/payvro-logo-claro.svg" alt="" width={112} height={23} className="h-[22px] w-auto" priority />
+        <Image src="/brand/payvro-logo-claro.svg" alt="" width={112} height={23} className="h-[22px] w-auto dark:hidden" priority />
+        <Image src="/brand/payvro-logo-oscuro.svg" alt="" width={112} height={23} className="hidden h-[22px] w-auto dark:block" priority />
       </Link>
       <div className="flex items-center gap-2">
         <BotonNuevoCobro compacto />

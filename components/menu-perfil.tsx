@@ -101,7 +101,7 @@ export function MenuPerfil({
           <span className="sr-only">{etiqueta}</span>
         ) : (
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
-            PAYVRO · <span>{nombre}</span>
+            {nombre.trim() || "PAYVRO"}
           </span>
         )}
       </button>

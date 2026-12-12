@@ -1,43 +1,45 @@
+import { auth } from "@clerk/nextjs/server";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { EntrarClerk } from "@/components/entrar-clerk";
-import { PaisajePayvro } from "@/components/paisaje-payvro";
 import { ProveedorClerk } from "../../providers";
 
 export default async function EntrarPage() {
   await connection();
-  const disponible = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY;
+  const disponible = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY);
+  if (disponible) {
+    const { userId } = await auth();
+    if (userId) {
+      redirect("/panel");
+    }
+  }
   return (
-    <div className="relative min-h-screen bg-[#F7F5F0] text-ink">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[min(42vh,420px)]" aria-hidden="true">
-        <PaisajePayvro prefijo="entrar" />
-      </div>
-      <header className="relative z-10 mx-auto flex w-full max-w-lg justify-center px-6 pt-10">
-        <Link href="/" className="inline-flex min-h-11 items-center">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#F7F5F0] px-5 py-12 text-ink">
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
           <Image
-            src="/brand/payvro-logo-claro.svg"
+            src="/brand/payvro-isotipo-color.svg"
             alt="PAYVRO"
-            width={148}
-            height={30}
-            className="h-[30px] w-auto"
+            width={34}
+            height={34}
+            className="size-[34px] shrink-0"
             priority
           />
+          <span className="font-display text-lg font-semibold tracking-[0.14em] text-ink">PAYVRO</span>
         </Link>
-      </header>
-      <main className="relative z-10 mx-auto flex w-full max-w-lg flex-col items-center gap-4 px-6 pt-6 pb-28">
-        <h1 className="text-center font-display text-[1.75rem] font-semibold tracking-[-0.03em] text-ink">
+        <h1 className="text-center font-display text-lg font-semibold tracking-tight text-muted">
           Entrar al panel
         </h1>
-        <p className="text-center text-base text-muted">Accede a tu panel de cobros verificados</p>
         {disponible ? (
           <ProveedorClerk>
             <EntrarClerk />
           </ProveedorClerk>
         ) : (
-          <p className="text-center">El acceso al panel todavía no está configurado.</p>
+          <p className="text-center text-sm text-muted">El acceso al panel todavía no está configurado.</p>
         )}
-      </main>
+      </div>
     </div>
   );
 }

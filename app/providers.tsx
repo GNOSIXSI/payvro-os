@@ -21,6 +21,34 @@ export function Providers({ children }: Props) {
   return <ConvexProvider client={convex}>{children}</ConvexProvider>;
 }
 
+const LOCALIZACION_CLERK = {
+  locale: "es-MX",
+  signIn: {
+    start: {
+      title: "Inicia sesión en PAYVRO",
+      subtitle: "para continuar a PAYVRO",
+    },
+    emailCode: {
+      title: "Revisa tu correo",
+      subtitle: "para continuar a PAYVRO",
+    },
+    password: {
+      title: "Escribe tu contraseña",
+      subtitle: "para continuar a PAYVRO",
+    },
+  },
+  signUp: {
+    start: {
+      title: "Crea tu cuenta en PAYVRO",
+      subtitle: "para continuar a PAYVRO",
+    },
+    emailCode: {
+      title: "Verifica tu correo",
+      subtitle: "para continuar a PAYVRO",
+    },
+  },
+};
+
 export function ProveedorClerk({ children }: Props) {
   return (
     <ClerkProvider
@@ -28,7 +56,7 @@ export function ProveedorClerk({ children }: Props) {
       signInUrl="/entrar"
       afterSignOutUrl="/"
       signUpUrl="/entrar"
-      localization={{ locale: "es-MX" }}
+      localization={LOCALIZACION_CLERK}
     >
       <ClerkActivoContext.Provider value={true}>{children}</ClerkActivoContext.Provider>
     </ClerkProvider>
