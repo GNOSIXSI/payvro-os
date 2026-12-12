@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useQuery } from "convex/react";
-import { DemoFlujoLanding } from "@/components/demo-flujo-landing";
+import { ComparacionTelefonos } from "@/components/comparacion-telefonos";
 import { FlujoPasosLanding } from "@/components/flujo-pasos-landing";
 import { RevelarScroll } from "@/components/revelar-scroll";
 import { TemaToggle } from "@/components/tema-toggle";
@@ -18,29 +18,23 @@ const REPOSITORIO = "https://github.com/GNOSIXSI/payvro-os";
 
 const CASOS = [
   {
-    titulo: "Consultorios y asesores",
-    beneficio: "Confirmas la cita al instante sin revisar transferencias ni capturas a mano.",
-    concepto: "Consulta general",
-    monto: "$650.00",
-    etiqueta: "Cita confirmada",
+    titulo: "Consultorios y especialistas",
+    paraQuien: "Médicos, dentistas, psicólogos y asesores",
+    beneficio: "Cobras consultas, sesiones y honorarios confirmados en recepción sin revisar transferencias.",
     foto: "/brand/caso-consultores.jpg",
     alt: "Escritorio de recepción de consultorio moderno en México con celular en soporte",
   },
   {
     titulo: "Estudios y creadores",
-    beneficio: "Cobras talleres, cursos o anticipos y liberas el acceso solo con depósito confirmado.",
-    concepto: "Anticipo proyecto",
-    monto: "$2,400.00",
-    etiqueta: "Anticipo verificado",
+    paraQuien: "Cursos, agencias, arquitectura y diseño",
+    beneficio: "Cobras inscripciones o anticipos de proyecto y liberas el lugar solo cuando el banco confirma.",
     foto: "/brand/caso-estudios.jpg",
     alt: "Estudio creativo independiente en México con computadora y mesa de madera",
   },
   {
     titulo: "Talleres y comercio local",
-    beneficio: "Entregas el pedido en mostrador en cuanto tu pantalla cambia a Liberado.",
-    concepto: "Pedido mostrador",
-    monto: "$320.00",
-    etiqueta: "Entregado en caja",
+    paraQuien: "Mostradores, cafeterías, talleres y entregas",
+    beneficio: "Entregas en caja o envío local en cuanto la pantalla marca Liberado, directo a tu cuenta.",
     foto: "/brand/caso-talleres.jpg",
     alt: "Taller artesanal mexicano entregando pedido en mostrador tras cobro con celular",
   },
@@ -79,14 +73,17 @@ export default function HomePage() {
             </span>
           </Link>
           <nav aria-label="Navegación principal" className="hidden items-center gap-1 md:flex">
-            <a href="#en-tu-celular" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
-              Qué resuelve
+            <a href="#producto" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
+              Producto
             </a>
-            <a href="#como-funciona" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
-              Cómo funciona
+            <a href="#por-que-codi" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
+              Por qué CoDi
             </a>
             <a href="#demo-video" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
               Video
+            </a>
+            <a href="#como-funciona" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
+              Cómo funciona
             </a>
             <a href="#para-quien" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
               Casos
@@ -102,35 +99,49 @@ export default function HomePage() {
 
       <main>
         <section className="relative flex min-h-[100svh] flex-col overflow-hidden bg-fondo">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-            <Image
-              src="/brand/payvro-hero-paisaje.jpg"
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-bottom opacity-95 transition-opacity duration-500 dark:opacity-30 dark:brightness-75"
-            />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+            <div className="payvro-hero-respira relative size-full">
+              <Image
+                src="/brand/payvro-hero-paisaje.jpg"
+                alt=""
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-bottom opacity-95 transition-opacity duration-700 dark:opacity-30 dark:brightness-75"
+              />
+            </div>
             <div className="absolute inset-x-0 top-0 h-[44%] bg-gradient-to-b from-fondo via-fondo/88 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-tarjeta/45 to-transparent dark:from-fondo/90" />
           </div>
           <div className="relative z-10 flex flex-1 flex-col items-center px-5 pt-28 pb-16 text-center sm:px-8 sm:pt-32">
-            {modo === "demo" ? <Badge variant="demo">DEMO</Badge> : <span className="h-7" aria-hidden="true" />}
+            <div className="payvro-hero-sube" style={{ animationDelay: "40ms" }}>
+              {modo === "demo" ? <Badge variant="demo">DEMO</Badge> : <span className="block h-7" aria-hidden="true" />}
+            </div>
             <div className="flex flex-1 flex-col items-center justify-start pt-6 sm:pt-10">
-              <h1 className="mt-2 max-w-[11em] font-display text-[clamp(2.65rem,6.3vw,5.9rem)] leading-[0.96] font-semibold tracking-[-0.045em] text-balance text-ink">
+              <h1
+                className="payvro-hero-sube mt-2 max-w-[11em] font-display text-[clamp(2.65rem,6.3vw,5.9rem)] leading-[0.96] font-semibold tracking-[-0.045em] text-balance text-ink"
+                style={{ animationDelay: "120ms" }}
+              >
                 Cobra y <em className="font-normal text-petroleo italic">libera</em>, sin comprobantes.
               </h1>
-              <p className="mt-5 max-w-[33rem] text-base leading-relaxed text-pretty text-muted sm:text-lg">
+              <p
+                className="payvro-hero-sube mt-5 max-w-[33rem] text-base leading-relaxed text-pretty text-muted sm:text-lg"
+                style={{ animationDelay: "210ms" }}
+              >
                 Genera un QR CoDi desde tu navegador y recibe dinero confirmado directo en tu banco
               </p>
-              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
+              <div
+                className="payvro-hero-sube mt-8 flex flex-col items-center gap-3 sm:flex-row"
+                style={{ animationDelay: "300ms" }}
+              >
                 <EnlacePanel grande>Crear mi cuenta</EnlacePanel>
                 <EnlaceRepositorio conTexto />
               </div>
             </div>
             <a
-              href="#en-tu-celular"
-              className="mt-auto inline-flex items-center gap-2 rounded-full border border-line/70 bg-tarjeta/80 px-4 py-2 text-xs font-semibold tracking-wide text-ink shadow-xs backdrop-blur-md transition-colors hover:bg-tarjeta"
+              href="#producto"
+              className="payvro-hero-sube mt-auto inline-flex items-center gap-2 rounded-full border border-line/70 bg-tarjeta/80 px-4 py-2 text-xs font-semibold tracking-wide text-ink shadow-xs backdrop-blur-md transition-colors hover:bg-tarjeta"
+              style={{ animationDelay: "400ms" }}
             >
               Desliza para explorar
               <svg
@@ -149,43 +160,103 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="en-tu-celular" aria-labelledby="titulo-celular" className="bg-tarjeta py-16 sm:py-24">
+        <section id="producto" aria-labelledby="titulo-producto" className="bg-tarjeta py-16 sm:py-24">
           <RevelarScroll className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-10 px-5 sm:px-8">
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-              <div className="max-w-2xl">
-                <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
-                  Qué resolvemos
-                </p>
-                <h2
-                  id="titulo-celular"
-                  className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl"
-                >
-                  Así cobra tu negocio en vivo.
-                </h2>
-                <p className="mt-3 text-base leading-relaxed text-muted">
-                  Tu cliente paga desde su app bancaria y tu pantalla cambia a Liberado solo cuando el banco confirma el
-                  monto exacto.
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-3 text-xs sm:min-w-[320px]">
-                <div className="rounded-2xl border border-line bg-fondo p-3.5">
-                  <p className="font-semibold text-muted line-through">Captura por WhatsApp</p>
-                  <p className="mt-1 text-muted">Fácil de editar y te obliga a revisar tu banca a mano.</p>
-                </div>
-                <div className="rounded-2xl border border-codi/35 bg-codi/8 p-3.5">
-                  <p className="inline-flex items-center gap-1.5 font-semibold text-ink">
-                    <span className="size-2 rounded-full bg-codi payvro-isotipo-pulso" aria-hidden="true" />
-                    Confirmado en banco
-                  </p>
-                  <p className="mt-1 text-muted">Solo se libera cuando el depósito real llega a tu cuenta.</p>
-                </div>
-              </div>
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
+                Producto
+              </p>
+              <h2
+                id="titulo-producto"
+                className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl"
+              >
+                Deja de revisar capturas a mano.
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-muted">
+                Compara cobrar pidiendo comprobantes por chat contra cobrar con un QR CoDi confirmado directo en tu banco.
+              </p>
             </div>
-            <DemoFlujoLanding />
+            <ComparacionTelefonos />
           </RevelarScroll>
         </section>
 
-        <section id="demo-video" aria-labelledby="video-titulo" className="bg-fondo py-16 sm:py-24">
+        <section id="por-que-codi" aria-labelledby="titulo-codi" className="bg-fondo py-16 sm:py-24">
+          <RevelarScroll className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-10 px-5 sm:px-8">
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
+                Exclusivo para México · CoDi Banxico
+              </p>
+              <h2
+                id="titulo-codi"
+                className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl"
+              >
+                ¿Sigues pagando pasarelas como Stripe o PayPal?
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-muted">
+                En México existe CoDi del Banco de México: el dinero cae directo a tu cuenta bancaria en segundos, sin
+                intermediarios ni comisiones por tarjeta.
+              </p>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="flex flex-col gap-4 rounded-3xl border border-line bg-tarjeta p-6 sm:p-8">
+                <p className="font-mono text-xs font-semibold tracking-wider text-muted uppercase">
+                  Pasarelas tradicionales
+                </p>
+                <h3 className="font-display text-2xl font-semibold tracking-tight text-ink">
+                  Stripe, PayPal y terminales
+                </h3>
+                <ul className="mt-2 flex flex-col gap-3 text-sm text-muted">
+                  <li className="flex items-start gap-2.5">
+                    <span aria-hidden="true" className="mt-0.5 text-rose-600 dark:text-rose-400">✕</span>
+                    <span>Descuentan comisiones en cada cobro que recibes.</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span aria-hidden="true" className="mt-0.5 text-rose-600 dark:text-rose-400">✕</span>
+                    <span>Retienen tu dinero días antes de depositarlo a tu banco.</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span aria-hidden="true" className="mt-0.5 text-rose-600 dark:text-rose-400">✕</span>
+                    <span>Exponen tus ventas a contracargos y bloqueos de cuenta.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="flex flex-col gap-4 rounded-3xl border border-petroleo/50 bg-tarjeta p-6 shadow-[0_24px_60px_-34px_rgba(7,107,118,0.28)] sm:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase dark:text-[#7BF4EF]">
+                    Infraestructura Banco de México
+                  </p>
+                  <span className="rounded-full bg-codi/15 px-3 py-1 text-xs font-semibold text-codi">
+                    Solo México
+                  </span>
+                </div>
+                <h3 className="font-display text-2xl font-semibold tracking-tight text-ink">
+                  PAYVRO + CoDi directo a tu cuenta
+                </h3>
+                <ul className="mt-2 flex flex-col gap-3 text-sm text-ink">
+                  <li className="flex items-start gap-2.5">
+                    <span aria-hidden="true" className="mt-0.5 font-bold text-codi">✓</span>
+                    <span>
+                      <strong>Sin comisiones hasta $8,000 MXN</strong> por regulación de Banxico (y cobros CoDi hasta
+                      $50,000 MXN según tu banco).
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span aria-hidden="true" className="mt-0.5 font-bold text-codi">✓</span>
+                    <span>El pago llega directo a tu cuenta bancaria en segundos, 24/7.</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span aria-hidden="true" className="mt-0.5 font-bold text-codi">✓</span>
+                    <span>Sin contracargos de tarjeta y con verificación automática por folio.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </RevelarScroll>
+        </section>
+
+        <section id="demo-video" aria-labelledby="video-titulo" className="bg-tarjeta py-16 sm:py-24">
           <RevelarScroll className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6 px-5 sm:px-8">
             <div className="max-w-2xl">
               <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
@@ -199,7 +270,7 @@ export default function HomePage() {
               </h2>
               <p className="mt-2 text-base text-muted">Del QR al pedido liberado, con panel en vivo y recibo PDF.</p>
             </div>
-            <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-line bg-tarjeta p-1.5 shadow-[0_24px_50px_-32px_rgba(12,20,26,0.35)] sm:p-2">
+            <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-line bg-fondo p-1.5 shadow-[0_24px_50px_-32px_rgba(12,20,26,0.35)] sm:p-2">
               <video
                 controls
                 playsInline
@@ -213,24 +284,24 @@ export default function HomePage() {
           </RevelarScroll>
         </section>
 
-        <section id="como-funciona" className="bg-tarjeta py-16 sm:py-24">
+        <section id="como-funciona" className="bg-fondo py-16 sm:py-24">
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
             <RevelarScroll className="mb-12 max-w-2xl">
               <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
-                Sin fricción
+                Flujo conectado
               </p>
               <h2 className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl">
                 Cómo funciona en 3 pasos.
               </h2>
               <p className="mt-3 text-base text-muted">
-                Un flujo claro que cualquier persona entiende al instante, sin instalar terminales.
+                Un solo recorrido del QR a tu recibo confirmado, sin instalar terminales.
               </p>
             </RevelarScroll>
             <FlujoPasosLanding />
           </div>
         </section>
 
-        <section id="para-quien" className="bg-fondo py-16 sm:py-24">
+        <section id="para-quien" className="bg-tarjeta py-16 sm:py-24">
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
             <RevelarScroll className="mb-10 max-w-2xl">
               <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
@@ -239,15 +310,18 @@ export default function HomePage() {
               <h2 className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl">
                 Para el día a día en México.
               </h2>
+              <p className="mt-3 text-base text-muted">
+                Pensado para quienes cobran por servicio, cita o pedido y quieren confirmar el depósito al momento.
+              </p>
             </RevelarScroll>
             <div className="grid min-w-0 gap-6 md:grid-cols-3">
               {CASOS.map((caso, indice) => (
                 <article key={caso.titulo} className="group min-w-0">
                   <RevelarScroll
                     retrasoMs={indice * 70}
-                    className="flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-tarjeta transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-petroleo/50"
+                    className="flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-fondo transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-petroleo/50"
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-fondo">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-tarjeta">
                       <Image
                         src={caso.foto}
                         alt={caso.alt}
@@ -256,19 +330,11 @@ export default function HomePage() {
                         sizes="(max-width: 768px) 100vw, 33vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
-                      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0C141A]/75 via-[#0C141A]/25 to-transparent" />
-                      <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-[#0C141A]/78 px-3 py-2 text-white backdrop-blur-md">
-                        <div className="min-w-0">
-                          <p className="truncate text-[11px] text-white/75">{caso.concepto}</p>
-                          <p className="font-display text-sm font-bold tracking-tight tabular-nums">{caso.monto} MXN</p>
-                        </div>
-                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-codi/25 px-2.5 py-1 text-[11px] font-semibold text-[#7BF4EF]">
-                          <span className="size-1.5 rounded-full bg-[#00E5B0]" aria-hidden="true" />
-                          {caso.etiqueta}
-                        </span>
-                      </div>
                     </div>
-                    <div className="flex flex-1 flex-col gap-1.5 p-5">
+                    <div className="flex flex-1 flex-col gap-2 p-6">
+                      <p className="font-mono text-[11px] font-semibold tracking-wide text-petroleo uppercase dark:text-[#7BF4EF]">
+                        {caso.paraQuien}
+                      </p>
                       <h3 className="font-display text-xl font-semibold tracking-tight text-ink">{caso.titulo}</h3>
                       <p className="text-sm leading-relaxed text-muted">{caso.beneficio}</p>
                     </div>
@@ -279,15 +345,15 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="bg-tarjeta py-16 sm:py-22">
-          <RevelarScroll className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-5 text-center sm:px-8">
+        <section className="bg-fondo py-16 sm:py-22">
+          <RevelarScroll className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 px-5 text-center sm:px-8">
             <h2 className="font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl">
-              Empieza a cobrar hoy sin revisar capturas.
+              Empieza a cobrar hoy.
             </h2>
-            <p className="max-w-xl text-base leading-relaxed text-muted">
-              Crea tu cuenta en segundos o instálalo en tu propio servidor con el código disponible.
+            <p className="max-w-md text-base leading-relaxed text-muted">
+              Crea tu cuenta o instálalo en tu servidor.
             </p>
-            <div className="flex flex-col items-center gap-3 sm:flex-row">
+            <div className="mt-1 flex flex-col items-center gap-3 sm:flex-row">
               <EnlacePanel grande>Crear mi cuenta</EnlacePanel>
               <EnlaceRepositorio conTexto />
             </div>
@@ -295,10 +361,41 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-fondo py-10 text-center">
-        <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-3 px-5 sm:px-8">
-          <p className="font-display text-sm font-semibold tracking-[0.14em] text-ink">PAYVRO · Hecho en México</p>
-          <p className="max-w-md text-xs leading-relaxed text-muted">
+      <footer className="border-t border-line bg-tarjeta py-10">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 sm:px-8">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+              <Image
+                src="/brand/payvro-isotipo-color.svg"
+                alt=""
+                aria-hidden="true"
+                width={22}
+                height={22}
+                className="size-[22px] shrink-0"
+              />
+              <span className="font-display text-sm font-semibold tracking-[0.14em] text-ink">
+                PAYVRO · Hecho en México
+              </span>
+              <span aria-hidden="true" className="text-line">·</span>
+              <a
+                href="https://gnosix.io"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold tracking-wide text-muted transition-colors hover:text-ink"
+              >
+                Powered by <span className="text-ink">GNOSIX</span>
+              </a>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-muted">
+              <a href="#producto" className="hover:text-ink">Producto</a>
+              <a href="#por-que-codi" className="hover:text-ink">Por qué CoDi</a>
+              <a href="#demo-video" className="hover:text-ink">Video</a>
+              <a href={REPOSITORIO} target="_blank" rel="noopener noreferrer" className="hover:text-ink">
+                GitHub
+              </a>
+            </div>
+          </div>
+          <p className="border-t border-line/70 pt-5 text-center text-xs leading-relaxed text-muted sm:text-left">
             Proyecto independiente. No afiliado ni respaldado por Banco de México, CoDi® ni Pey.
           </p>
         </div>

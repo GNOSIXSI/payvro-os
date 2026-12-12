@@ -15,16 +15,18 @@ test("home presents PAYVRO and the DEMO mode", async ({ page }) => {
     page.getByText("Proyecto independiente. No afiliado ni respaldado por Banco de México, CoDi® ni Pey."),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Panel de cobros" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "GitHub", exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "El núcleo, en tu instalación." })).toHaveCount(0);
   await expect(page.getByText("Desliza para explorar")).toBeVisible();
+  const codi = page.getByRole("heading", { name: "¿Sigues pagando pasarelas como Stripe o PayPal?" });
+  await codi.scrollIntoViewIfNeeded();
+  await expect(codi).toBeVisible();
   const como = page.getByRole("heading", { name: "Cómo funciona en 3 pasos." });
   await como.scrollIntoViewIfNeeded();
   await expect(como).toBeVisible();
   const mexico = page.getByRole("heading", { name: "Para el día a día en México." });
   await mexico.scrollIntoViewIfNeeded();
   await expect(mexico).toBeVisible();
-  for (const nombre of ["Consultorios y asesores", "Estudios y creadores", "Talleres y comercio local"]) {
+  for (const nombre of ["Consultorios y especialistas", "Estudios y creadores", "Talleres y comercio local"]) {
     const tarjeta = page.getByText(nombre);
     await tarjeta.scrollIntoViewIfNeeded();
     await expect(tarjeta).toBeVisible();
@@ -34,22 +36,17 @@ test("home presents PAYVRO and the DEMO mode", async ({ page }) => {
 test("home auto-advances the phone demo through the four cobro phases", async ({ page }) => {
   await page.goto("/");
 
-  const demo = page.getByRole("region", { name: "Demostración del cobro en el celular" });
+  const demo = page.getByRole("region", { name: "Comparación de cobro en celular" });
   await demo.evaluate((elemento) => elemento.scrollIntoView({ block: "center" }));
   await expect(demo).toBeVisible();
   await expect(demo.getByRole("button")).toHaveCount(0);
-
-  const pasos = demo.getByRole("list", { name: "Pasos del cobro" });
-  await expect(pasos.getByText("Generas QR")).toBeVisible();
-  await expect(pasos.getByText("Cliente escanea en su banco")).toBeVisible();
-  await expect(pasos.getByText("Verificado directo en banco")).toBeVisible();
-  await expect(pasos.getByText("Pedido liberado")).toBeVisible();
+  await expect(demo.getByRole("region", { name: "Celular sin PAYVRO" })).toBeVisible();
 
   const celular = demo.getByRole("region", { name: "Celular del cobro" });
   await expect(celular.getByText("$450.00")).toBeVisible();
   await expect(celular.getByText("Dulces Ana — Ejemplo")).toBeVisible();
 
-  const actual = pasos.locator("[aria-current='step']");
+  const actual = celular.locator("[data-fase]");
   await expect(actual).toBeVisible();
   const antes = await actual.getAttribute("data-fase");
   expect(antes).toBeTruthy();
