@@ -21,7 +21,7 @@ const TITULO = "PAYVRO — Cobra con QR CoDi y verifica directo en banco";
 const DESCRIPCION =
   "Cobra con QR CoDi de monto fijo y verifica el pago directo en el banco antes de liberar el pedido.";
 
-const SCRIPT_TEMA = `(function(){try{var t=localStorage.getItem("payvro_tema");var o=t==="oscuro"||(t!=="claro"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(o)document.documentElement.classList.add("dark");}catch(e){}})();`;
+const SCRIPT_TEMA = `(function(){try{if(localStorage.getItem("payvro_tema")==="oscuro")document.documentElement.classList.add("dark");}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://payvro-os.vercel.app"),

@@ -14,8 +14,7 @@ export function leerTema(): Tema {
   } catch {
     // storage unavailable
   }
-  if (document.documentElement.classList.contains("dark")) return "oscuro";
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+  return document.documentElement.classList.contains("dark") ? "oscuro" : "claro";
 }
 
 export function aplicarTema(tema: Tema): void {
