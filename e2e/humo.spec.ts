@@ -68,3 +68,86 @@ test("stalled panel loading reveals retry and home escape after 4000ms, not befo
   await volver.click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("home embeds the 15-second PAYVRO OS intro video", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "Míralo en 15 segundos." })).toBeVisible();
+  const video = page.locator('video[src="/media/payvro-os-intro.mp4"]');
+  await expect(video).toBeVisible();
+  await expect(video).toHaveAttribute("poster", "/media/payvro-os-poster.png");
+});
+
+test("panel v2 navigation covers all 4 routes, cobros search/filter, grounded agent sessions, and sign-out", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { entrarAlPanel } = await import("./entrar-panel");
+  await entrarAlPanel(page);
+
+  const aside = page.getByRole("complementary");
+  await aside.getByRole("link", { name: "Cobros", exact: true }).click();
+  await expect(page).toHaveURL(/\/panel\/cobros$/);
+  await expect(page.getByRole("heading", { name: "Cobros" })).toBeVisible();
+
+  await aside.getByRole("link", { name: "Agente", exact: true }).click();
+  await expect(page).toHaveURL(/\/panel\/asistente$/);
+  await expect(page.getByRole("heading", { name: "Agente", exact: true })).toBeVisible();
+
+  await aside.getByRole("link", { name: "Ajustes", exact: true }).click();
+  await expect(page).toHaveURL(/\/panel\/ajustes$/);
+  await expect(page.getByRole("heading", { name: "Ajustes" })).toBeVisible();
+
+  // Create two cobros to exercise /panel/cobros search and filter pills.
+  await page.goto("/panel/nuevo");
+  await page.getByLabel("Concepto").fill("Consulta dental");
+  await page.getByLabel("Monto").fill("450");
+  await page.getByRole("button", { name: "Crear cobro" }).click();
+  await expect(page).toHaveURL(/\/panel\/cobros\/cob_/, { timeout: 20_000 });
+
+  await page.goto("/panel/nuevo");
+  await page.getByLabel("Concepto").fill("Limpieza express");
+  await page.getByLabel("Monto").fill("200");
+  await page.getByRole("button", { name: "Crear cobro" }).click();
+  await expect(page).toHaveURL(/\/panel\/cobros\/cob_/, { timeout: 20_000 });
+
+  await page.goto("/panel/cobros");
+  const tabla = page.getByRole("table");
+  await expect(tabla.getByText("Consulta dental")).toBeVisible();
+  await expect(tabla.getByText("Limpieza express")).toBeVisible();
+
+  const buscador = page.getByLabel("Buscar por concepto o folio");
+  await buscador.fill("dental");
+  await expect(tabla.getByText("Consulta dental")).toBeVisible();
+  await expect(tabla.getByText("Limpieza express")).toHaveCount(0);
+  await buscador.fill("");
+
+  await page.getByRole("button", { name: /Esperando pago/ }).click();
+  await expect(tabla.getByText("Consulta dental")).toBeVisible();
+
+  // Exercise /panel/asistente persistent sessions + grounded reply + pre-filled cobro draft.
+  await aside.getByRole("link", { name: "Agente", exact: true }).click();
+  await expect(page).toHaveURL(/\/panel\/asistente$/);
+  await page.getByRole("complementary", { name: "Sesiones del Agente" }).getByRole("button", { name: "Nueva sesión" }).click();
+  await page.getByLabel("Escribe tu consulta al Agente").fill("Resumen de hoy");
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByText("Total registrados:")).toBeVisible({ timeout: 15_000 });
+
+  // Persistence check across full reload.
+  await page.reload();
+  await expect(page.getByText("Total registrados:")).toBeVisible({ timeout: 15_000 });
+
+  // Draft cobro flow pre-fills /panel/nuevo in 1 click.
+  await page.getByLabel("Escribe tu consulta al Agente").fill("Prepara cobro de $450 por Consulta");
+  await page.getByRole("button", { name: "Enviar" }).click();
+  const abrirPrellenado = page.getByRole("link", { name: /Abrir cobro prellenado/ });
+  await expect(abrirPrellenado).toBeVisible({ timeout: 15_000 });
+  await abrirPrellenado.click();
+  await expect(page).toHaveURL(/\/panel\/nuevo\?concepto=Consulta&monto=450$/);
+  await expect(page.getByLabel("Concepto")).toHaveValue("Consulta");
+  await expect(page.getByLabel("Monto")).toHaveValue("450");
+
+  // Sign-out / Salir al inicio returns cleanly to public landing "/".
+  await aside.getByRole("link", { name: "Salir al inicio" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByText("Cobra y libera, sin comprobantes.")).toBeVisible();
+});

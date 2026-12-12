@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const PUBLIC_ID = "cob_00000000000000000000000001";
 const PAGAR = `/pagar/${PUBLIC_ID}`;
 
-for (const ruta of ["/", "/panel", "/panel/nuevo", `/panel/cobros/${PUBLIC_ID}`, PAGAR]) {
+for (const ruta of ["/", "/panel", "/panel/cobros", "/panel/asistente", "/panel/nuevo", `/panel/cobros/${PUBLIC_ID}`, PAGAR]) {
   test(`entrega cabeceras de seguridad en ${ruta}`, async ({ page }) => {
     const respuesta = await page.goto(ruta, { waitUntil: "domcontentloaded" });
     expect(respuesta?.status()).toBe(200);

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { entrarAlPanel } from "./entrar-panel";
 
-const NUBE = ["Plantillas", "Mostrador", "Plan", "Agente"] as const;
+const NUBE = ["Plantillas", "Mostrador", "Plan"] as const;
 const RECHAZO = "La actualización del perfil todavía no está disponible.";
 
 test.describe.serial("alta DEMO contra el servidor", () => {
@@ -67,6 +67,7 @@ test("con nombre, /panel no redirige y muestra inicio, grafica, tarjetas y DEMO"
   await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
   await expect(enlaceVisible(page, "Inicio")).toHaveAttribute("aria-current", "page");
   await expect(enlaceVisible(page, "Cobros")).toBeVisible();
+  await expect(enlaceVisible(page, "Agente")).toBeVisible();
   await expect(enlaceVisible(page, "Ajustes")).toBeVisible();
   await expect(page.getByText("Cobrado hoy")).toBeVisible();
   await expect(page.getByText("Por liberar")).toBeVisible();

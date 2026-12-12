@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMutation } from "convex/react";
 import { useEffect, useState } from "react";
 import { MensajeOperacion } from "@/components/mensaje-operacion";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/convex/_generated/api";
+import { colorTextoMarca } from "@/lib/contraste";
 import { mensajeDeError } from "@/lib/mensaje-error";
 import {
   COLORES_MARCA,
@@ -18,6 +20,7 @@ import {
   type ColorMarca,
   type Giro,
 } from "@/lib/negocio-opciones";
+import { formatoFechaHora } from "@/lib/tiempo";
 
 export type NegocioAjustes = {
   nombre: string;
@@ -37,31 +40,89 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
     esColorMarca(negocio.colorMarca) ? negocio.colorMarca : "#076B76",
   );
   const [error, setError] = useState<string | null>(null);
+  const [guardado, setGuardado] = useState(false);
   const [pendiente, setPendiente] = useState(false);
 
+  const textoPreview = colorTextoMarca(color);
+  const etiquetaGiro = GIROS.find((g) => g.valor === giro)?.etiqueta ?? "Negocio";
+
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
-      <h1 className="font-display text-3xl font-semibold text-ink">Ajustes</h1>
-      <CamposPerfil
-        nombre={nombre}
-        giro={giro}
-        color={color}
-        onNombre={setNombre}
-        onGiro={setGiro}
-        onColor={setColor}
-      />
-      {error ? <MensajeOperacion texto={error} /> : null}
-      <Button
-        type="button"
-        disabled={pendiente}
-        onClick={() =>
-          void guardarPerfil({ nombre, giro, color, actualizar, setError, setPendiente })
-        }
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+      <header>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Ajustes</h1>
+        <p className="mt-1 text-sm text-muted">
+          Identidad visible para tus clientes, estado de tu cuenta en pey y control operativo de cobros.
+        </p>
+      </header>
+
+      <section
+        aria-labelledby="identidad-titulo"
+        className="flex flex-col gap-6 rounded-2xl border border-line bg-white p-6"
       >
-        {pendiente ? "Guardando…" : "Guardar"}
-      </Button>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="identidad-titulo" className="font-display text-lg font-semibold text-ink">
+              Identidad del negocio
+            </h2>
+            <p className="mt-0.5 text-sm text-muted">
+              Así verán tu negocio tus clientes al abrir tu link o QR CoDi.
+            </p>
+          </div>
+          <div
+            aria-label="Vista previa de marca en página de pago"
+            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-xs"
+            style={{ backgroundColor: color, color: textoPreview }}
+          >
+            <span className="max-w-[160px] truncate">{nombre.trim() || "Mi negocio"}</span>
+            <span className="opacity-75">· {etiquetaGiro}</span>
+          </div>
+        </div>
+
+        <CamposPerfil
+          nombre={nombre}
+          giro={giro}
+          color={color}
+          onNombre={(v) => {
+            setGuardado(false);
+            setNombre(v);
+          }}
+          onGiro={(v) => {
+            setGuardado(false);
+            setGiro(v);
+          }}
+          onColor={(v) => {
+            setGuardado(false);
+            setColor(v);
+          }}
+        />
+
+        {error ? <MensajeOperacion texto={error} /> : null}
+        {guardado ? (
+          <p className="text-sm font-medium text-petroleo" role="status">
+            Cambios guardados.
+          </p>
+        ) : null}
+
+        <div className="flex items-center justify-end">
+          <Button
+            type="button"
+            disabled={pendiente}
+            onClick={() =>
+              void guardarPerfil({ nombre, giro, color, actualizar, setError, setGuardado, setPendiente })
+            }
+          >
+            {pendiente ? "Guardando…" : "Guardar"}
+          </Button>
+        </div>
+      </section>
+
+      <BloqueModo
+        modo={negocio.modo}
+        cuentaLista={negocio.cuentaLista}
+        cuentaVigenciaHasta={negocio.cuentaVigenciaHasta}
+      />
+
       <BloquePausa pausados={negocio.cobrosPausados} />
-      <BloqueModo modo={negocio.modo} cuentaLista={negocio.cuentaLista} cuentaVigenciaHasta={negocio.cuentaVigenciaHasta} />
     </div>
   );
 }
@@ -83,36 +144,38 @@ function CamposPerfil({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="nombre">Nombre</Label>
-        <Input
-          id="nombre"
-          name="nombre"
-          maxLength={40}
-          value={nombre}
-          onChange={(evento) => onNombre(evento.target.value)}
-        />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="nombre">Nombre</Label>
+          <Input
+            id="nombre"
+            name="nombre"
+            maxLength={40}
+            value={nombre}
+            onChange={(evento) => onNombre(evento.target.value)}
+          />
+        </div>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-medium text-ink">Giro</legend>
+          <select
+            id="giro"
+            aria-label="Giro"
+            className="min-h-11 rounded-md border border-line bg-white px-3 text-base text-ink"
+            value={giro}
+            onChange={(evento) => {
+              if (esGiro(evento.target.value)) {
+                onGiro(evento.target.value);
+              }
+            }}
+          >
+            {GIROS.map((opcion) => (
+              <option key={opcion.valor} value={opcion.valor}>
+                {opcion.etiqueta}
+              </option>
+            ))}
+          </select>
+        </fieldset>
       </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium text-ink">Giro</legend>
-        <select
-          id="giro"
-          aria-label="Giro"
-          className="min-h-11 rounded-md border border-line bg-white px-3 text-base"
-          value={giro}
-          onChange={(evento) => {
-            if (esGiro(evento.target.value)) {
-              onGiro(evento.target.value);
-            }
-          }}
-        >
-          {GIROS.map((opcion) => (
-            <option key={opcion.valor} value={opcion.valor}>
-              {opcion.etiqueta}
-            </option>
-          ))}
-        </select>
-      </fieldset>
       <MuestrasColor color={color} onColor={onColor} />
     </div>
   );
@@ -126,7 +189,7 @@ function MuestrasColor({
   onColor: (valor: ColorMarca) => void;
 }) {
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex flex-col gap-2.5">
       <legend className="text-sm font-medium text-ink">Color</legend>
       <div className="flex flex-wrap gap-3">
         {COLORES_MARCA.map((muestra) => (
@@ -136,10 +199,11 @@ function MuestrasColor({
             aria-label={`Color ${muestra}`}
             aria-pressed={color === muestra}
             onClick={() => onColor(muestra)}
-            className="size-11 rounded-full border-2 border-white shadow-[0_0_0_1px_#d9d5c8] motion-safe:duration-200 motion-safe:ease-out"
+            className="payvro-btn size-11 cursor-pointer rounded-full border-2 border-white shadow-[0_0_0_1px_#d9d5c8]"
             style={{
               backgroundColor: muestra,
               outline: color === muestra ? "3px solid #076B76" : undefined,
+              outlineOffset: color === muestra ? "2px" : undefined,
             }}
           />
         ))}
@@ -178,10 +242,51 @@ function BloqueModo({
   }, [cuentaLista, cuentaVigenciaHasta]);
 
   const vigente = cuentaLista && (cuentaVigenciaHasta === undefined || expiradaHasta !== cuentaVigenciaHasta);
+
   return (
-    <section className="flex flex-col gap-2 rounded-xl border border-line bg-white p-6 text-sm text-ink">
-      <p>Modo: {modo === "live" ? "LIVE" : "DEMO"}</p>
-      <p>Cuenta en pey: {vigente ? "lista" : "en validación"}</p>
+    <section
+      aria-labelledby="operacion-titulo"
+      className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="operacion-titulo" className="font-display text-lg font-semibold text-ink">
+          Estado de operación y pey
+        </h2>
+        <span
+          className={
+            modo === "live"
+              ? "inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-800"
+              : "inline-flex items-center gap-1.5 rounded-full bg-yellow px-3 py-0.5 text-xs font-bold text-ink"
+          }
+        >
+          Modo: {modo === "live" ? "LIVE" : "DEMO"}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-paper/60 px-4 py-3 text-sm">
+        <div className="flex items-center gap-2 font-medium text-ink">
+          <span
+            aria-hidden="true"
+            className={vigente ? "size-2 rounded-full bg-petroleo" : "size-2 rounded-full bg-orange"}
+          />
+          <p>Cuenta en pey: {vigente ? "lista" : "en validación"}</p>
+        </div>
+        {vigente && cuentaVigenciaHasta !== undefined ? (
+          <span className="rounded-full border border-[#B9E4E1] bg-[#E8F8F7] px-2.5 py-0.5 text-xs font-semibold text-[#04575F]">
+            Vigencia 24 h hasta {formatoFechaHora(cuentaVigenciaHasta)}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <span>Las credenciales de api.pey.mx viven solo en el servidor de tu instalación.</span>
+        <Link
+          href="/panel/asistente?q=Estado%20del%20sistema%20y%20cuenta%20pey"
+          className="font-semibold text-petroleo hover:underline"
+        >
+          Diagnosticar con el Agente →
+        </Link>
+      </div>
     </section>
   );
 }
@@ -192,9 +297,11 @@ async function guardarPerfil(args: {
   color: ColorMarca;
   actualizar: (args: { nombre: string; giro: Giro; colorMarca: ColorMarca }) => Promise<{ ok: boolean }>;
   setError: (valor: string | null) => void;
+  setGuardado: (valor: boolean) => void;
   setPendiente: (valor: boolean) => void;
 }) {
   args.setError(null);
+  args.setGuardado(false);
   const recortado = args.nombre.trim();
   if (recortado.length === 0 || recortado.length > 40) {
     args.setError("El nombre es obligatorio y no puede pasar de 40 caracteres.");
@@ -203,6 +310,7 @@ async function guardarPerfil(args: {
   args.setPendiente(true);
   try {
     await args.actualizar({ nombre: recortado, giro: args.giro, colorMarca: args.color });
+    args.setGuardado(true);
   } catch (fallo) {
     args.setError(mensajeDeError(fallo));
   } finally {
@@ -228,17 +336,36 @@ function BloquePausa({ pausados }: { pausados: boolean }) {
   }
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="pausa-titulo">
-      <h2 id="pausa-titulo" className="text-sm font-medium text-ink">Cobros</h2>
-      <p className="text-sm text-muted">
+    <section
+      className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6"
+      aria-labelledby="pausa-titulo"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="pausa-titulo" className="font-display text-lg font-semibold text-ink">
+          Cobros
+        </h2>
+        <span
+          className={
+            pausados
+              ? "inline-flex items-center gap-1.5 rounded-full border border-[#E39652] bg-[#FFF4EB] px-3 py-0.5 text-xs font-semibold text-[#7A3500]"
+              : "inline-flex items-center gap-1.5 rounded-full border border-[#B9E4E1] bg-[#E8F8F7] px-3 py-0.5 text-xs font-semibold text-[#04575F]"
+          }
+        >
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+          {pausados ? "Pausados" : "Activos"}
+        </span>
+      </div>
+      <p className="text-sm leading-relaxed text-muted">
         {pausados
           ? "Cobros pausados: no se pueden crear cobros nuevos. Los que ya existen se siguen verificando."
           : "Cobros activos. Si pausas, no se crean cobros nuevos y los que ya existen se siguen verificando."}
       </p>
       {error ? <MensajeOperacion texto={error} /> : null}
-      <Button type="button" variant="outline" disabled={pendiente} onClick={() => void cambiar()}>
-        {pendiente ? "Guardando…" : pausados ? "Reanudar cobros" : "Pausar cobros"}
-      </Button>
+      <div className="flex items-center justify-start">
+        <Button type="button" variant="outline" disabled={pendiente} onClick={() => void cambiar()}>
+          {pendiente ? "Guardando…" : pausados ? "Reanudar cobros" : "Pausar cobros"}
+        </Button>
+      </div>
     </section>
   );
 }

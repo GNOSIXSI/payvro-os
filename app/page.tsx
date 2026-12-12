@@ -213,6 +213,43 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section id="demo-video" aria-labelledby="video-titulo" className="border-t border-line bg-tint/55 py-14 sm:py-20">
+          <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 sm:px-8">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <h2
+                id="video-titulo"
+                className="font-display text-3xl leading-tight font-bold tracking-[-0.02em] text-balance text-ink sm:text-4xl"
+              >
+                Míralo en 15 segundos.
+              </h2>
+              <p className="max-w-md text-sm leading-relaxed text-muted sm:text-right">
+                De la intención de cobro al QR CoDi verificado en api.pey.mx y liberado en bitácora.
+              </p>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-ink/15 bg-ink p-2 shadow-[0_24px_56px_-28px_rgba(20,43,59,0.5)] sm:p-3">
+              <div className="flex items-center justify-between px-2 pb-2.5 pt-1 text-xs text-paper/75">
+                <span className="inline-flex items-center gap-1.5" aria-hidden="true">
+                  <span className="size-2 rounded-[2px] bg-teal" />
+                  <span className="size-2 rounded-[2px] bg-magenta" />
+                  <span className="size-2 rounded-[2px] bg-yellow" />
+                  <span className="size-2 rounded-[2px] bg-orange" />
+                </span>
+                <span className="font-mono text-[11px] tracking-wide text-paper/70">payvro-os · 0:15</span>
+              </div>
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster="/media/payvro-os-poster.png"
+                src="/media/payvro-os-intro.mp4"
+                aria-label="Recorrido de 15 segundos de PAYVRO OS"
+                className="aspect-video w-full rounded-xl bg-ink object-cover"
+              />
+            </div>
+          </div>
+        </section>
+
         <section id="como-funciona" className="border-y border-line bg-white py-16 sm:py-24">
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
             <div className="mb-10 max-w-2xl">
