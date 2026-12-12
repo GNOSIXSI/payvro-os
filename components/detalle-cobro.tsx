@@ -9,6 +9,13 @@ import { QrCodi } from "@/components/qr-codi";
 import { Button } from "@/components/ui/button";
 import { estadoParaDueno } from "@/lib/estados";
 import type { EstadoCobro } from "@/lib/estados";
+import {
+  descargarQrPng,
+  exportarReciboPdf,
+  folioFormateado,
+  generarEnlaceWhatsApp,
+  generarTextoResumenCobro,
+} from "@/lib/exportar-payvro";
 import { textoDeMotivo } from "@/lib/motivos";
 import { destinoDeCopia, type DestinoCopia } from "@/lib/url-copia";
 
@@ -26,6 +33,11 @@ export type DetalleCobroDatos = {
   pago: { resultado: string } | null;
 };
 
+const DESTINO_SERVIDOR: DestinoCopia = {
+  disponible: false,
+  aviso: "El link de pago aún no está disponible",
+};
+
 export function DetalleCobro({
   cobro,
   bitacora,
@@ -37,71 +49,160 @@ export function DetalleCobro({
   const creando = !cobro.intentoActivo || cobro.intentoActivo.estado === "reservado";
   const qrString = cobro.intentoActivo?.qrString;
   const motivo = cobro.estado === "en_revision" ? textoDeMotivo(cobro.pago?.resultado) : null;
+  const destino = useDestino(cobro.publicId, cobro.intentoActivo?.urlPago);
+  const urlCompartir = destino.disponible ? destino.texto : undefined;
+  const [avisoExport, setAvisoExport] = useState<string | null>(null);
 
-  return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3">
-        <p className="text-sm text-muted">#{cobro.folio}</p>
-        <h1 className="font-display text-3xl font-semibold text-ink">{cobro.concepto}</h1>
-        <Monto centavos={cobro.montoCentavos} className="font-display text-4xl font-semibold" />
-        <div aria-live="polite">
-          <ChipEstado {...vista} />
-        </div>
-      </header>
-      {creando ? <p className="text-muted">Creando el QR CoDi…</p> : null}
-      {!creando && qrString ? <MostrarQr valor={qrString} /> : null}
-      <CopiaPagina publicId={cobro.publicId} urlPago={cobro.intentoActivo?.urlPago} />
-      <WhatsAppDeshabilitado />
-      {motivo ? (
-        <p className="text-ink">
-          {motivo} No se liberó automáticamente.
-        </p>
-      ) : null}
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-semibold">Bitácora</h2>
-        <LineaDeTiempo entradas={bitacora} />
-      </section>
-    </div>
-  );
-}
+  const datosExport = {
+    publicId: cobro.publicId,
+    folio: cobro.folio,
+    concepto: cobro.concepto,
+    montoCentavos: cobro.montoCentavos,
+    estadoEtiqueta: vista.etiqueta,
+    url: urlCompartir,
+    qrValor: qrString,
+    bitacora,
+  };
 
-function MostrarQr({ valor }: { valor: string }) {
-  const [visible, setVisible] = useState(false);
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <Button type="button" variant="outline" onClick={() => setVisible((hoy) => !hoy)}>
-        {visible ? "Ocultar QR" : "Mostrar QR"}
-      </Button>
-      {visible ? (
-        <QrCodi
-          valor={valor}
-          caption="Escanea con la app de tu banco para pagar con CoDi"
-        />
-      ) : null}
-    </div>
-  );
-}
+  const urlWhatsApp = generarEnlaceWhatsApp(datosExport);
 
-const DESTINO_SERVIDOR: DestinoCopia = {
-  disponible: false,
-  aviso: "El link de pago aún no está disponible",
-};
+  function manejarDescargarPng() {
+    if (!qrString) return;
+    const ok = descargarQrPng({
+      folio: cobro.folio,
+      concepto: cobro.concepto,
+      montoCentavos: cobro.montoCentavos,
+      qrValor: qrString,
+    });
+    setAvisoExport(ok ? "QR PNG descargado con marca PAYVRO." : "No se pudo generar la imagen PNG.");
+  }
 
-function CopiaPagina({ publicId, urlPago }: { publicId: string; urlPago?: string }) {
-  const destino = useDestino(publicId, urlPago);
-  if (!destino.disponible) {
-    return (
-      <div className="flex flex-col gap-2">
-        <Button type="button" disabled className="min-h-11">
-          Copiar link
-        </Button>
-        <p className="text-sm text-muted">El link de pago aún no está disponible</p>
-      </div>
+  function manejarExportarPdf() {
+    const ok = exportarReciboPdf(datosExport);
+    setAvisoExport(
+      ok
+        ? "Se abrió el recibo PAYVRO listo para guardar en PDF."
+        : "Permite ventanas emergentes para abrir el recibo PDF.",
     );
   }
 
-  const texto = destino.texto;
-  return <BotonCopiar etiqueta={destino.etiqueta} obtenerTexto={() => texto} />;
+  return (
+    <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-8">
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-line bg-tarjeta p-6">
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-mono text-xs font-semibold tracking-wide text-petroleo">
+              {folioFormateado(cobro.folio)}
+            </span>
+            <div aria-live="polite">
+              <ChipEstado {...vista} />
+            </div>
+          </div>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink">{cobro.concepto}</h1>
+          <Monto
+            centavos={cobro.montoCentavos}
+            className="block font-display text-4xl font-bold tracking-tight text-ink tabular-nums"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" className="min-h-11 gap-2" onClick={manejarExportarPdf}>
+            <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+              <path d="M14 2v6h6M12 18v-6M9.5 15.5 12 18l2.5-2.5" />
+            </svg>
+            Exportar PDF
+          </Button>
+        </div>
+      </header>
+
+      {motivo ? (
+        <p className="rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-100">
+          {motivo} No se liberó automáticamente.
+        </p>
+      ) : null}
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+        <section aria-label="QR CoDi y compartir" className="flex flex-col gap-5 rounded-2xl border border-line bg-tarjeta p-6">
+          {creando ? (
+            <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line bg-fondo/60 p-6 text-center">
+              <span className="size-3 rounded-full bg-petroleo payvro-isotipo-pulso" aria-hidden="true" />
+              <p className="text-sm font-medium text-muted">Creando el QR CoDi…</p>
+            </div>
+          ) : qrString ? (
+            <MostrarQr valor={qrString} onDescargarPng={manejarDescargarPng} />
+          ) : null}
+
+          <div className="flex flex-col gap-2.5 border-t border-line pt-4">
+            <p className="text-xs font-semibold tracking-wide text-muted uppercase">Compartir cobro</p>
+
+            {destino.disponible ? (
+              <BotonCopiar etiqueta={destino.etiqueta} obtenerTexto={() => destino.texto} />
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <Button type="button" disabled className="min-h-11">
+                  Copiar link
+                </Button>
+                <p className="text-xs text-muted">{destino.aviso}</p>
+              </div>
+            )}
+
+            <a
+              href={urlWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="payvro-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-codi/40 bg-codi/10 px-4 text-sm font-semibold text-ink hover:border-codi hover:bg-codi/18"
+            >
+              <svg viewBox="0 0 24 24" className="size-4 text-codi" aria-hidden="true" fill="currentColor">
+                <path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.86L2 22l5.3-1.39A9.92 9.92 0 1 0 12.04 2Zm5.78 14.02c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.68-.62-2.96-1.28-4.89-4.27-5.04-4.47-.15-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.59-.37.78-.37h.57c.18 0 .43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.29.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.93-1.15.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.49.22.56.34.07.12.07.72-.17 1.4Z" />
+              </svg>
+              Enviar por WhatsApp
+            </a>
+
+            <BotonCopiar
+              etiqueta="Copiar resumen"
+              obtenerTexto={() => generarTextoResumenCobro(datosExport)}
+            />
+
+            {avisoExport ? (
+              <p className="text-xs font-medium text-petroleo" role="status">
+                {avisoExport}
+              </p>
+            ) : null}
+          </div>
+        </section>
+
+        <section className="flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-tarjeta p-6">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-semibold text-ink">Bitácora de verificación</h2>
+            <span className="font-mono text-xs text-muted">{cobro.publicId}</span>
+          </div>
+          <LineaDeTiempo entradas={bitacora} />
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function MostrarQr({ valor, onDescargarPng }: { valor: string; onDescargarPng: () => void }) {
+  const [visible, setVisible] = useState(true);
+  return (
+    <div className="flex flex-col items-center gap-4">
+      {visible ? (
+        <div className="w-full rounded-2xl border border-line bg-white p-4">
+          <QrCodi valor={valor} caption="Escanea con la app de tu banco para pagar con CoDi" />
+        </div>
+      ) : null}
+      <div className="flex w-full flex-wrap items-center justify-center gap-2">
+        <Button type="button" variant="outline" className="min-h-10 px-3 text-xs" onClick={onDescargarPng}>
+          Descargar QR (PNG)
+        </Button>
+        <Button type="button" variant="ghost" className="min-h-10 px-3 text-xs" onClick={() => setVisible((hoy) => !hoy)}>
+          {visible ? "Ocultar QR" : "Mostrar QR"}
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 function useDestino(publicId: string, urlPago: string | undefined): DestinoCopia {
@@ -114,15 +215,4 @@ function useDestino(publicId: string, urlPago: string | undefined): DestinoCopia
 
 function suscribirNada(): () => void {
   return () => {};
-}
-
-function WhatsAppDeshabilitado() {
-  return (
-    <div className="flex flex-col gap-2">
-      <Button type="button" variant="outline" disabled>
-        Enviar por WhatsApp
-      </Button>
-      <p className="text-sm text-muted">No disponible en esta instalación</p>
-    </div>
-  );
 }
