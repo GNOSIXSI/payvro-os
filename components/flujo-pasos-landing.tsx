@@ -29,18 +29,25 @@ const PASOS_FLUJO = [
 
 export function FlujoPasosLanding() {
   const [activo, setActivo] = useState(0);
+  const [pausado, setPausado] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (media.matches) return;
+    if (media.matches || pausado) return;
     const id = window.setInterval(() => {
       setActivo((n) => (n + 1) % PASOS_FLUJO.length);
     }, 3400);
     return () => window.clearInterval(id);
-  }, []);
+  }, [pausado]);
 
   return (
-    <ol className="grid gap-6 md:grid-cols-3 md:gap-7">
+    <ol
+      className="grid gap-6 md:grid-cols-3 md:gap-7"
+      onMouseEnter={() => setPausado(true)}
+      onMouseLeave={() => setPausado(false)}
+      onFocus={() => setPausado(true)}
+      onBlur={() => setPausado(false)}
+    >
       {PASOS_FLUJO.map((paso, idx) => {
         const enfocado = idx === activo;
         return (

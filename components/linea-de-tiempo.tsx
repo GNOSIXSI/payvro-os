@@ -65,6 +65,9 @@ export function LineaDeTiempo({ entradas }: { entradas: readonly EntradaBitacora
             </span>
 
             <div className="min-w-0 flex-1 pt-0.5">
+              <span className="sr-only">
+                {hecho ? "Completado: " : enCurso ? "En progreso: " : "Pendiente: "}
+              </span>
               <div className="flex flex-wrap items-center gap-2">
                 <span className={cn("font-display text-sm font-semibold", hecho || enCurso ? "text-ink" : "text-muted")}>
                   {hito.etiqueta}
