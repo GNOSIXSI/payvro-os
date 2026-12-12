@@ -275,6 +275,7 @@ export function LandingHome() {
               <video
                 controls
                 playsInline
+                loop
                 preload="metadata"
                 poster="/media/payvro-os-poster.png"
                 src="/media/payvro-os-intro.mp4"

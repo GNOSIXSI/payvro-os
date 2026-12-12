@@ -40,8 +40,6 @@ export function FlujoPasosLanding() {
   return (
     <ol
       className="flex flex-col items-stretch gap-3 md:flex-row md:items-stretch md:gap-0"
-      onMouseEnter={() => setPausado(true)}
-      onMouseLeave={() => setPausado(false)}
       onFocus={() => setPausado(true)}
       onBlur={() => setPausado(false)}
     >
