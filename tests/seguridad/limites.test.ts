@@ -59,6 +59,7 @@ it("exige clasificar toda mutación o acción pública para la cobertura de lím
     }
   }
   expect(publicas.sort()).toEqual([
+    "agente:crearSesion", "agente:eliminarSesion", "agente:enviarMensaje",
     "cobros:cancelar", "cobros:crear", "cobros:reintentar", "demo:simularPago", "negocio:actualizarPerfil",
     // Bootstrap idempotent: creates the DEMO singleton if and only if it is missing.
     "negocio:pausarCobros", "negocio:preparar", "publico:vigilar",
@@ -166,4 +167,36 @@ it("conserva 20 simulaciones DEMO/min por negocio, incluso con distintos cobros"
   await expect(simular(20)).rejects.toThrow(limitado);
   vi.setSystemTime(Date.now() + 60_001);
   await expect(simular(20)).resolves.toEqual({ ok: true });
+});
+
+it("limita crearSesion, enviarMensaje y eliminarSesion en DEMO sin ejecutar el excedente", async () => {
+  const t = nuevoLiveHarness();
+  await t.mutation(api.negocio.preparar, {});
+
+  const sesiones = [];
+  for (let i = 0; i < 40; i++) {
+    const res = await t.mutation(api.agente.crearSesion, { titulo: `S${i}` });
+    sesiones.push(res.sesionId);
+  }
+  await expect(t.mutation(api.agente.crearSesion, { titulo: "Excedente" })).rejects.toThrow(limitado);
+
+  const activa = sesiones[0];
+  const segunda = sesiones[1];
+  if (!activa || !segunda) throw new Error("Faltan sesiones para la cuota");
+  for (let i = 0; i < 50; i++) {
+    await expect(t.mutation(api.agente.enviarMensaje, { sesionId: activa, texto: "Resumen de hoy" })).resolves.toMatchObject({ herramienta: "resumen_hoy" });
+  }
+  for (let i = 0; i < 10; i++) {
+    await expect(t.mutation(api.agente.enviarMensaje, { sesionId: segunda, texto: "Resumen de hoy" })).resolves.toMatchObject({ herramienta: "resumen_hoy" });
+  }
+  await expect(t.mutation(api.agente.enviarMensaje, { sesionId: segunda, texto: "Excedente" })).rejects.toThrow(limitado);
+
+  for (let i = 0; i < 40; i++) {
+    await expect(t.mutation(api.agente.eliminarSesion, { sesionId: sesiones[i] })).resolves.toEqual({ ok: true });
+  }
+  // 41st delete hits rate limit before checking session existence.
+  await expect(t.mutation(api.agente.eliminarSesion, { sesionId: sesiones[0] })).rejects.toThrow(limitado);
+
+  vi.setSystemTime(Date.now() + 60_001);
+  await expect(t.mutation(api.agente.crearSesion, { titulo: "Recuperada" })).resolves.toMatchObject({ sesionId: expect.any(String) });
 });

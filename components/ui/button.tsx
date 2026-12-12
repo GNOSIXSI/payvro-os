@@ -19,7 +19,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ref={ref}
       type={type}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-petroleo disabled:pointer-events-none disabled:opacity-50",
+        "payvro-btn inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold focus-visible:outline-3 focus-visible:outline-petroleo disabled:pointer-events-none disabled:opacity-50",
         variants[variant],
         className,
       )}

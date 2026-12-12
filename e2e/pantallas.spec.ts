@@ -8,6 +8,8 @@ const RUTAS = [
   "/panel",
   "/panel/nuevo",
   `/panel/cobros/${COBRO_ESPERA}`,
+  "/panel/cobros",
+  "/panel/asistente",
   "/panel/ajustes",
   `/pagar/${COBRO_ESPERA}`,
 ] as const;

@@ -3,6 +3,7 @@
 import { ConvexError } from "convex/values";
 import { useMutation, useQuery } from "convex/react";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
+import { PantallaCarga } from "@/components/carga-payvro";
 import { api } from "@/convex/_generated/api";
 import { HAY_CONVEX } from "@/lib/hay-convex";
 
@@ -40,10 +41,10 @@ class LimiteNegocio extends Component<{ children: ReactNode }, EstadoLimite> {
       return <PrepararDemo onListo={this.reintentar} />;
     }
     if (error && esNegocioAusente(error)) {
-      return <p className="px-6 py-12 text-ink">No se pudo preparar el negocio de práctica.</p>;
+      return <PantallaCarga mensaje="No se pudo preparar el negocio de práctica." error />;
     }
     if (error) {
-      return <p className="px-6 py-12 text-ink">No se pudo cargar la cuenta.</p>;
+      return <PantallaCarga mensaje="No se pudo cargar la cuenta." error />;
     }
     return this.props.children;
   }
@@ -54,7 +55,7 @@ function SondaNegocio({ onListo }: { onListo: () => void }) {
   useEffect(() => {
     if (negocio) onListo();
   }, [negocio, onListo]);
-  return <p className="px-6 py-12 text-ink">Preparando la cuenta de práctica…</p>;
+  return <PantallaCarga mensaje="Preparando la cuenta de práctica…" />;
 }
 
 function PrepararDemo({ onListo }: { onListo: () => void }) {
@@ -72,7 +73,7 @@ function PrepararDemo({ onListo }: { onListo: () => void }) {
       vivo = false;
     };
   }, [preparar, onListo]);
-  return <p className="px-6 py-12 text-ink">Preparando la cuenta de práctica…</p>;
+  return <PantallaCarga mensaje="Preparando la cuenta de práctica…" />;
 }
 
 function esNegocioAusente(error: Error): boolean {
