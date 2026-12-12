@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -134,5 +134,57 @@ describe("doctor", () => {
 
     expect(corrida.status).toBe(1);
     expect(texto(corrida)).not.toContain(SENTINELA_LLAVE);
+  });
+
+  it("forwards --prod to convex run only when requested", () => {
+    const directorio = mkdtempSync(path.join(tmpdir(), "payvro-doctor-prod-"));
+    try {
+      const registro = path.join(directorio, "args.txt");
+      const script = path.join(directorio, "fake-convex.cjs");
+      writeFileSync(
+        script,
+        `const fs = require("node:fs");
+fs.writeFileSync(${JSON.stringify(registro)}, JSON.stringify(process.argv.slice(2)));
+process.stdout.write(JSON.stringify({
+  modo: "live",
+  peyApiKey: true,
+  peyBankAccountId: false,
+  peyWebhookSecret: false,
+  clerkJwtIssuerDomain: true,
+  payvroPublicUrl: true,
+  ownerEmails: 1,
+  cuentaPey: "CUENTA_DE_LA_LLAVE",
+}));
+`,
+      );
+      const binario = process.platform === "win32"
+        ? path.join(directorio, "fake-convex.cmd")
+        : path.join(directorio, "fake-convex");
+      writeFileSync(
+        binario,
+        process.platform === "win32"
+          ? `@echo off\r\n"${process.execPath}" "${script}" %*\r\n`
+          : `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`,
+        { mode: 0o700 },
+      );
+
+      const sinProd = spawnSync("node", ["scripts/doctor.mjs"], {
+        encoding: "utf8",
+        cwd: process.cwd(),
+        env: { ...process.env, PAYVRO_CONVEX_BIN: binario },
+      });
+      expect(sinProd.status).toBe(0);
+      expect(JSON.parse(readFileSync(registro, "utf8"))).toEqual(["run", "diagnostico:revisar"]);
+
+      const conProd = spawnSync("node", ["scripts/doctor.mjs", "--prod"], {
+        encoding: "utf8",
+        cwd: process.cwd(),
+        env: { ...process.env, PAYVRO_CONVEX_BIN: binario },
+      });
+      expect(conProd.status).toBe(0);
+      expect(JSON.parse(readFileSync(registro, "utf8"))).toEqual(["run", "--prod", "diagnostico:revisar"]);
+    } finally {
+      rmSync(directorio, { recursive: true, force: true });
+    }
   });
 });

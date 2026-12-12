@@ -79,15 +79,19 @@ function objetoJson(salida) {
   }
 }
 
-function leerDeConvex() {
-  const corrida = spawnSync(binarioConvex(), ["run", "diagnostico:revisar"], { encoding: "utf8" });
+function leerDeConvex(prod) {
+  const args = prod ? ["run", "--prod", "diagnostico:revisar"] : ["run", "diagnostico:revisar"];
+  const corrida = spawnSync(binarioConvex(), args, {
+    encoding: "utf8",
+    ...(process.platform === "win32" ? { shell: true } : {}),
+  });
   if (corrida.status !== 0) throw new Error("diagnostico_ilegible");
   return objetoJson(corrida.stdout ?? "");
 }
 
 function leerResultado(argv) {
   const indice = argv.indexOf("--resultado");
-  if (indice === -1) return leerDeConvex();
+  if (indice === -1) return leerDeConvex(argv.includes("--prod"));
   const archivo = argv[indice + 1];
   if (!archivo) throw new Error("diagnostico_ilegible");
   return JSON.parse(readFileSync(archivo, "utf8"));

@@ -490,7 +490,7 @@ Names are final; WP-OS-01 ships them as typed stubs, WP-OS-02 implements them.
 
 | Function | Kind | Caller | Returns |
 |---|---|---|---|
-| `negocio.obtener()` | query | panel | `{nombre, giro, colorMarca, modo, cobrosPausados, cuentaLista}` |
+| `negocio.obtener()` | query | panel | `{nombre, giro, colorMarca, modo, cobrosPausados, cuentaLista, cuentaVigenciaHasta?}` |
 | `negocio.actualizarPerfil({nombre, giro, colorMarca})` | mutation | dueño | `{ok}`. Cannot touch mode or destination. |
 | `negocio.pausarCobros({pausados})` | mutation | dueño | `{ok}`. Sets the kill switch: while paused `cobros.crear` and `cobros.reintentar` throw `COBROS_PAUSADOS`; verification, expiry and cancel keep working. Writes `cobros.pausados` to the bitácora only when the value changes. DEMO: 10 calls/min. |
 | `cobros.crear({claveIdempotencia, concepto, montoCentavos, tipo?})` | mutation | dueño | `{publicId, folio, estado}`. `tipo` defaults to `qr`. |
