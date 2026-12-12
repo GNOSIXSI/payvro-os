@@ -2,6 +2,8 @@
 
 - Status: Accepted (decided in the design pass of 2026-11-14; the founders delegated the "how")
 
+> **Nota de estado (2026-12):** `motor.manifest.json` no está en este repositorio. La copia versionada queda pendiente de una versión empaquetada.
+
 ## Context
 
 Facts

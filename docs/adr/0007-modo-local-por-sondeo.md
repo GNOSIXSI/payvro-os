@@ -2,6 +2,8 @@
 
 - Status: Accepted (locked by the founders, 2026-11-14; mechanism designed here)
 
+> **Nota de estado (2026-12):** `/volver` no está implementado. No hay `convex/http.ts`. `urlsRetorno` en `convex/puertos.ts` usa `${PAYVRO_PUBLIC_URL}/pagar/{publicId}` cuando esa variable existe y, si no, el marcador `https://example.invalid/volver`. La detección de pago es sondeo más barrido.
+
 ## Context
 
 Facts

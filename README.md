@@ -1,21 +1,25 @@
 <p align="center">
-  <img src="public/brand/payvro-logo-claro.svg" alt="PAYVRO" width="320">
+  <a href="https://payvro-os.vercel.app">
+    <img src="public/brand/payvro-readme-banner.svg" alt="PAYVRO. Cobra con QR CoDi y libera, sin comprobantes." width="880">
+  </a>
 </p>
 
-# PAYVRO OS
+# PAYVRO
 
-**Cobra con CoDi y verifica el pago antes de liberar el pedido.**
+**Cobra con QR CoDi y libera, sin comprobantes.**
 
-PAYVRO OS permite que un negocio cree un cobro con QR CoDi, consulte el pago directamente con pey y libere el pedido solo cuando la verificación coincide. El dinero va de quien paga a la cuenta bancaria del negocio; PAYVRO no lo recibe ni lo mueve.
+Un negocio crea un cobro, quien paga escanea el QR CoDi y el pedido se libera solo cuando pey confirma el pago. El dinero va de quien paga a la cuenta del negocio.
+
+**Demo en vivo:** [https://payvro-os.vercel.app](https://payvro-os.vercel.app)
 
 Es una instalación para un negocio. El dueño configura sus propias cuentas y, para LIVE, su propia llave de pey. No se incluye una llave compartida.
 
-## Instala PAYVRO OS con tu agente IA en 1 prompt
+## Instala PAYVRO con tu agente IA en 1 prompt
 
 Sirve en Claude Code, Codex, Antigravity (`agy`), Pi y Cursor. Copia el bloque y pégalo tal cual. El agente clona el repositorio, instala dependencias, corre `npm run gate`, prepara Convex y Clerk, y te deja a ti la llave de pey. No pegues `PEY_API_KEY` ni una CLABE en el chat.
 
 ```text
-Instala PAYVRO OS para un solo negocio. Lee INSTALL.md y síguelo al pie de la letra. No cambies código de producto para terminar la instalación. Si un comando falla, detente y reporta el comando y el error, sin secretos.
+Instala PAYVRO para un solo negocio. Lee INSTALL.md y síguelo al pie de la letra. No cambies código de producto para terminar la instalación. Si un comando falla, detente y reporta el comando y el error, sin secretos.
 
 Nunca pidas, leas, imprimas, registres ni guardes PEY_API_KEY, CLERK_SECRET_KEY, CONVEX_DEPLOY_KEY, una CLABE ni ningún valor secreto. Los nombres de variables sí; los valores no. No abras .env.local para mostrarlo. No pases secretos como argumentos.
 
@@ -59,10 +63,10 @@ Nunca pidas, leas, imprimas, registres ni guardes PEY_API_KEY, CLERK_SECRET_KEY,
 Confirma cada paso antes de seguir. Detente en el primer fallo.
 ```
 
-## Estado al 5 de diciembre de 2026
+## Qué puedes probar
 
-- **DEMO completa:** crear un cobro, simular el pago, verificarlo y verlo como **Liberado**, sin llamar a pey ni usar dinero real.
-- **LIVE:** usa la llave de pey y la cuenta bancaria activa que configure el dueño. Requiere una instalación LIVE separada, Clerk y credenciales propias; no reutilices la instalación DEMO.
+- **Demo en vivo:** [https://payvro-os.vercel.app](https://payvro-os.vercel.app). Crear un cobro, simular el pago y verlo como **Liberado**, sin llamar a pey ni usar dinero real.
+- **LIVE:** usa la llave de pey del negocio. `PEY_BANK_ACCOUNT_ID` es opcional: si falta, pey deposita en la cuenta CoDi ligada a la llave. Requiere una instalación separada de la DEMO, Clerk y credenciales propias.
 - La detección usa consultas autenticadas a pey. Este checkout no implementa una ruta de webhook.
 
 ## Probarlo en tu computadora
@@ -95,7 +99,7 @@ Abre <http://localhost:3000>. Una instalación nueva usa DEMO de forma predeterm
 npm run smoke:demo
 ```
 
-El smoke debe terminar con `OK` para cobro creado, intento creado, pago simulado, pago verificado, liberación, bitácora y cero llamadas a pey. Para configurar una instalación de negocio, sigue [INSTALL.md](INSTALL.md).
+El smoke debe terminar con `OK` para cobro creado, intento creado, pago simulado, pago verificado, liberación, bitácora y cero llamadas a pey. Para configurar una instalación de negocio, sigue [INSTALL.md](INSTALL.md) y [docs/configurar.md](docs/configurar.md).
 
 ## Cómo funciona
 
@@ -110,21 +114,25 @@ DEMO y LIVE comparten el motor de estados y verificación; DEMO usa un simulador
 
 | Ruta | Contenido |
 |---|---|
-| `app/`, `components/`, `lib/` | Interfaz del dueño y página pública del cobro. |
-| `convex/` | Funciones de backend, almacenamiento y tareas periódicas. |
-| `packages/engine/` | Estados, manejo de montos, verificación y adaptadores de pago. |
+| `app/page.tsx` | Portada: flujo del cobro y video de introducción. |
+| `app/entrar/`, `app/(dueno)/bienvenida/` | Entrada con Clerk y alta del negocio. |
+| `app/(dueno)/panel/` | Inicio, cobros, asistente, nuevo cobro y ajustes. |
+| `app/pagar/[publicId]/` | Página pública del pagador. |
+| `components/`, `lib/` | Interfaz y ayudas de presentación. |
+| `convex/` | Funciones, esquema, motor de verificación y `convex/agente.ts`. |
+| `packages/engine/` | Estados, montos, verificación y adaptadores de pago. |
 | `tests/`, `e2e/` | Pruebas unitarias, del backend y de interfaz. |
-| `CONTEXT.md`, `ARCHITECTURE.md`, `SECURITY.md`, `INSTALL.md` | Contexto, arquitectura, seguridad e instalación (archivos en la raíz). |
-| `docs/` | Decisiones, guías operativas y paquetes de trabajo. |
+| `ARCHITECTURE.md`, `SECURITY.md`, `INSTALL.md`, `AGENTS.md` | Arquitectura, seguridad, instalación y reglas para quien cambia el código. |
+| `docs/adr/`, `docs/configurar.md` | Decisiones y la guía corta de `npm run configurar`. |
 | `public/brand/` | Recursos de marca. |
 
 ## Instalar o contribuir
 
-- Para instalar con tu agente en un solo prompt, usa la sección [Instala PAYVRO OS con tu agente IA en 1 prompt](#instala-payvro-os-con-tu-agente-ia-en-1-prompt).
-- Para una instalación de negocio, lee [INSTALL.md](INSTALL.md).
+- Para instalar con tu agente en un solo prompt, usa la sección [Instala PAYVRO con tu agente IA en 1 prompt](#instala-payvro-con-tu-agente-ia-en-1-prompt).
+- Para una instalación de negocio, lee [INSTALL.md](INSTALL.md) y [docs/configurar.md](docs/configurar.md).
 - Para proponer cambios, lee [CONTRIBUTING.md](CONTRIBUTING.md) y acepta el [CLA.md](CLA.md) en la plantilla de pull request.
-- Para conocer los invariantes y el diseño, consulta [CONTEXT.md](CONTEXT.md), [ARCHITECTURE.md](ARCHITECTURE.md) y [SECURITY.md](SECURITY.md).
+- Para conocer los invariantes y el diseño, consulta [ARCHITECTURE.md](ARCHITECTURE.md) y [SECURITY.md](SECURITY.md).
 
 ## Licencia
 
-PAYVRO OS se distribuye bajo [FSL-1.1-ALv2](LICENSE). Las contribuciones requieren aceptar el acuerdo individual de [CLA.md](CLA.md). El nombre y los logos de PAYVRO se rigen además por [TRADEMARKS.md](TRADEMARKS.md).
+El código de [GNOSIXSI/payvro-os](https://github.com/GNOSIXSI/payvro-os) se distribuye bajo [FSL-1.1-ALv2](LICENSE). Las contribuciones requieren aceptar el acuerdo individual de [CLA.md](CLA.md). El nombre y los logos de PAYVRO se rigen además por [TRADEMARKS.md](TRADEMARKS.md).

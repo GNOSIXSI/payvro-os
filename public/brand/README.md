@@ -5,6 +5,7 @@ Archivos oficiales de la marca PAYVRO (Nudo Geométrico). Se usan tal cual: no s
 | Archivo | Uso |
 |---|---|
 | `payvro-logo-claro.svg` | Logo horizontal sobre fondo claro |
+| `payvro-readme-banner.svg` | Cabecera del README: tarjeta crema `#F7F5F0` con el logo claro y el subtítulo |
 | `payvro-logo-oscuro.svg` | Logo horizontal sobre fondo oscuro |
 | `payvro-logo-monocromo.svg` | Una tinta |
 | `payvro-isotipo-color.svg`, `-blanco.svg`, `-tinta.svg` | Nudo solo |
