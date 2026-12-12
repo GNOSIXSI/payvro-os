@@ -1,18 +1,22 @@
 "use client";
 
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 import { CargaSeccion } from "@/components/carga-payvro";
 import { ConfiguraConvex } from "@/components/configura-convex";
 import { DetalleCobro, type DetalleCobroDatos } from "@/components/detalle-cobro";
 import type { EntradaBitacora } from "@/components/linea-de-tiempo";
 import { api } from "@/convex/_generated/api";
+import { nuevaClave } from "@/lib/clave";
 import { esEstadoCobro } from "@/lib/estados";
 import { HAY_CONVEX } from "@/lib/hay-convex";
 import { useSondeo } from "@/lib/sondeo";
 
 export default function CobroDetallePage() {
   const { publicId } = useParams<{ publicId: string }>();
+  const [claveCancelar] = useState(nuevaClave);
+  const cancelar = useMutation(api.cobros.cancelar);
   const remoto = useQuery(api.cobros.obtener, HAY_CONVEX && publicId ? { publicId } : "skip");
   const bitacoraRemota = useQuery(
     api.panel.bitacora,
@@ -33,7 +37,15 @@ export default function CobroDetallePage() {
   if (!cobro) {
     return <h1 className="text-ink">Este cobro no existe o ya no está disponible.</h1>;
   }
-  return <DetalleCobro cobro={cobro} bitacora={entradasDe(bitacoraRemota.page)} />;
+  return (
+    <DetalleCobro
+      cobro={cobro}
+      bitacora={entradasDe(bitacoraRemota.page)}
+      onCancelar={async () => {
+        await cancelar({ publicId: cobro.publicId, claveIdempotencia: claveCancelar });
+      }}
+    />
+  );
 }
 
 function entradasDe(page: Array<{ tipo: string; en: number }>): EntradaBitacora[] {

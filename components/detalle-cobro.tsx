@@ -15,6 +15,7 @@ import {
   generarEnlaceWhatsApp,
   generarTextoResumenCobro,
 } from "@/lib/exportar-payvro";
+import { mensajeDeError } from "@/lib/mensaje-error";
 import { textoDeMotivo } from "@/lib/motivos";
 import { destinoDeCopia, type DestinoCopia } from "@/lib/url-copia";
 
@@ -40,17 +41,37 @@ const DESTINO_SERVIDOR: DestinoCopia = {
 export function DetalleCobro({
   cobro,
   bitacora,
+  onCancelar,
 }: {
   cobro: DetalleCobroDatos;
   bitacora: readonly EntradaBitacora[];
+  onCancelar?: () => Promise<void>;
 }) {
   const vista = estadoParaDueno(cobro.estado);
   const creando = !cobro.intentoActivo || cobro.intentoActivo.estado === "reservado";
+  const cancelable = Boolean(onCancelar) && (cobro.estado === "esperando_pago" || cobro.estado === "borrador");
   const qrString = cobro.intentoActivo?.qrString;
   const motivo = cobro.estado === "en_revision" ? textoDeMotivo(cobro.pago?.resultado) : null;
   const destino = useDestino(cobro.publicId, cobro.intentoActivo?.urlPago);
   const urlCompartir = destino.disponible ? destino.texto : undefined;
   const [avisoExport, setAvisoExport] = useState<string | null>(null);
+  const [confirmandoCancelar, setConfirmandoCancelar] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
+  const [errorCancelar, setErrorCancelar] = useState<string | null>(null);
+
+  async function manejarConfirmarCancelar() {
+    if (!onCancelar || cancelando) return;
+    setErrorCancelar(null);
+    setCancelando(true);
+    try {
+      await onCancelar();
+      setConfirmandoCancelar(false);
+    } catch (fallo) {
+      setErrorCancelar(mensajeDeError(fallo));
+    } finally {
+      setCancelando(false);
+    }
+  }
 
   const datosExport = {
     publicId: cobro.publicId,
@@ -112,8 +133,66 @@ export function DetalleCobro({
             </svg>
             Exportar PDF
           </Button>
+          {cancelable ? (
+            confirmandoCancelar ? (
+              <div
+                role="alertdialog"
+                aria-label="Confirmar cancelación del cobro"
+                onKeyDown={(evento) => {
+                  if (evento.key === "Escape" && !cancelando) {
+                    setConfirmandoCancelar(false);
+                    setErrorCancelar(null);
+                  }
+                }}
+                className="flex flex-wrap items-center gap-1.5 rounded-lg border border-rose-300/80 bg-rose-50 px-2.5 py-1.5 text-xs dark:border-rose-800/70 dark:bg-rose-950/40"
+              >
+                <span aria-live="polite" className="font-medium text-rose-900 dark:text-rose-100">
+                  ¿Cancelar cobro?
+                </span>
+                <button
+                  type="button"
+                  disabled={cancelando}
+                  onClick={() => void manejarConfirmarCancelar()}
+                  className="payvro-btn inline-flex min-h-8 cursor-pointer items-center rounded-md bg-rose-700 px-2.5 font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                >
+                  {cancelando ? "Cancelando…" : "Sí, cancelar"}
+                </button>
+                <button
+                  type="button"
+                  disabled={cancelando}
+                  onClick={() => {
+                    setConfirmandoCancelar(false);
+                    setErrorCancelar(null);
+                  }}
+                  className="payvro-btn inline-flex min-h-8 cursor-pointer items-center rounded-md px-2 font-medium text-ink hover:bg-white/70 dark:hover:bg-white/10"
+                >
+                  No
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmandoCancelar(true)}
+                className="payvro-btn inline-flex min-h-11 cursor-pointer items-center rounded-md border border-line bg-tarjeta px-3.5 text-sm font-medium text-muted hover:border-rose-300 hover:bg-[#FDECEC] hover:text-[#9F1239] dark:hover:border-rose-800 dark:hover:bg-rose-950/50 dark:hover:text-rose-200"
+              >
+                Cancelar cobro
+              </button>
+            )
+          ) : null}
         </div>
       </header>
+
+      {errorCancelar ? (
+        <p role="alert" className="rounded-xl border border-rose-300/80 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-100">
+          {errorCancelar}
+        </p>
+      ) : null}
+
+      {cobro.estado === "cancelado" ? (
+        <p className="rounded-xl border border-line bg-tarjeta px-4 py-3 text-sm font-medium text-muted">
+          Este cobro fue cancelado. Su QR y link de pago ya no aceptan operaciones nuevas.
+        </p>
+      ) : null}
 
       {motivo ? (
         <p className="rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-100">
