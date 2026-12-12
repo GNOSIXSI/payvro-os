@@ -20,7 +20,7 @@ export function ShellPanel({
 }) {
   return (
     <SidebarProvider>
-      <div className="payvro-entrada min-h-screen bg-paper">
+      <div className="min-h-screen bg-paper">
         {modo === "demo" ? <BandaDemo /> : null}
         <div className="md:flex">
           <Sidebar>
@@ -28,7 +28,7 @@ export function ShellPanel({
           </Sidebar>
           <SidebarInset>
             <EncabezadoMovil />
-            <main className="min-w-0 px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-8">{children}</main>
+            <main className="payvro-entrada min-w-0 px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-8">{children}</main>
           </SidebarInset>
         </div>
         <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-white md:hidden">

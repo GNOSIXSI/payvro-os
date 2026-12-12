@@ -43,3 +43,26 @@ test("home does not scroll horizontally at 375 and 1280", async ({ page }) => {
       .toBeLessThanOrEqual(ancho + 1);
   }
 });
+
+test("stalled panel loading reveals retry and home escape after 4000ms, not before", async ({ page }) => {
+  await page.clock.install();
+  await page.routeWebSocket(/\/sync/, () => {
+    // Keep the Convex socket silent so PantallaCarga stays mounted.
+  });
+
+  await page.goto("/panel");
+  await expect(page.getByRole("status")).toContainText("Preparando la cuenta de práctica…");
+  await expect(page.getByRole("button", { name: "Reintentar" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Volver al inicio" })).toHaveCount(0);
+
+  await page.clock.runFor(3_900);
+  await expect(page.getByRole("button", { name: "Reintentar" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Volver al inicio" })).toHaveCount(0);
+
+  await page.clock.runFor(200);
+  await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+  const volver = page.getByRole("link", { name: "Volver al inicio" });
+  await expect(volver).toHaveAttribute("href", "/");
+  await volver.click();
+  await expect(page).toHaveURL(/\/$/);
+});
