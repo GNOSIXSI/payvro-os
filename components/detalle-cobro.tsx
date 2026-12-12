@@ -12,7 +12,6 @@ import type { EstadoCobro } from "@/lib/estados";
 import {
   descargarQrPng,
   exportarReciboPdf,
-  folioFormateado,
   generarEnlaceWhatsApp,
   generarTextoResumenCobro,
 } from "@/lib/exportar-payvro";
@@ -92,7 +91,7 @@ export function DetalleCobro({
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="font-mono text-xs font-semibold tracking-wide text-petroleo">
-              {folioFormateado(cobro.folio)}
+              #{cobro.folio}
             </span>
             <div aria-live="polite">
               <ChipEstado {...vista} />
