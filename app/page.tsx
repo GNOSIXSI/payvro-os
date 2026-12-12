@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useQuery } from "convex/react";
 import { DemoFlujoLanding } from "@/components/demo-flujo-landing";
-import { PaisajePayvro } from "@/components/paisaje-payvro";
 import { RevelarScroll } from "@/components/revelar-scroll";
 import { TemaToggle } from "@/components/tema-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -107,6 +106,20 @@ export default function HomePage() {
               PAYVRO
             </span>
           </Link>
+          <nav aria-label="Navegación principal" className="hidden items-center gap-1 md:flex">
+            <a href="#en-tu-celular" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
+              Qué resuelve
+            </a>
+            <a href="#como-funciona" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
+              Cómo funciona
+            </a>
+            <a href="#demo-video" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
+              Video
+            </a>
+            <a href="#para-quien" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
+              Casos
+            </a>
+          </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <TemaToggle />
             <EnlaceRepositorio />
@@ -116,11 +129,23 @@ export default function HomePage() {
       </header>
 
       <main>
-        <section className="relative flex min-h-[96svh] flex-col overflow-hidden">
-          <div className="relative z-10 flex flex-1 flex-col items-center px-5 pt-28 pb-6 text-center sm:px-8">
+        <section className="relative flex min-h-[100svh] flex-col overflow-hidden bg-fondo">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+            <Image
+              src="/brand/payvro-hero-paisaje.jpg"
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-bottom opacity-95 transition-opacity duration-500 dark:opacity-30 dark:brightness-75"
+            />
+            <div className="absolute inset-x-0 top-0 h-[44%] bg-gradient-to-b from-fondo via-fondo/88 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-tarjeta/45 to-transparent dark:from-fondo/90" />
+          </div>
+          <div className="relative z-10 flex flex-1 flex-col items-center px-5 pt-28 pb-16 text-center sm:px-8 sm:pt-32">
             {modo === "demo" ? <Badge variant="demo">DEMO</Badge> : <span className="h-7" aria-hidden="true" />}
-            <div className="flex flex-1 flex-col items-center justify-center">
-              <h1 className="mt-4 max-w-[11em] font-display text-[clamp(2.65rem,6.3vw,5.9rem)] leading-[0.96] font-semibold tracking-[-0.045em] text-balance text-ink">
+            <div className="flex flex-1 flex-col items-center justify-start pt-6 sm:pt-10">
+              <h1 className="mt-2 max-w-[11em] font-display text-[clamp(2.65rem,6.3vw,5.9rem)] leading-[0.96] font-semibold tracking-[-0.045em] text-balance text-ink">
                 Cobra y <em className="font-normal text-petroleo italic">libera</em>, sin comprobantes.
               </h1>
               <p className="mt-5 max-w-[36rem] text-base leading-relaxed text-pretty text-muted sm:text-lg">
@@ -131,14 +156,14 @@ export default function HomePage() {
                 <EnlacePanel grande>Abrir panel</EnlacePanel>
                 <EnlaceRepositorio conTexto />
               </div>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-muted">
+              <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-full border border-line/70 bg-tarjeta/75 px-4 py-1.5 text-xs font-medium text-ink/80 backdrop-blur-sm">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="size-2 rounded-full bg-codi payvro-isotipo-pulso" aria-hidden="true" />
                   Verificación directa en banco
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="size-2 rounded-full bg-petroleo" aria-hidden="true" />
-                  Bitácora inmutable y cuarentena
+                  Bitácora inmutable y PDF
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="size-2 rounded-full bg-ink/50" aria-hidden="true" />
@@ -148,7 +173,7 @@ export default function HomePage() {
             </div>
             <a
               href="#en-tu-celular"
-              className="mt-8 inline-flex items-center gap-2 text-xs font-medium tracking-wide text-muted hover:text-ink"
+              className="mt-auto inline-flex items-center gap-2 rounded-full border border-line/70 bg-tarjeta/80 px-4 py-2 text-xs font-semibold tracking-wide text-ink shadow-xs backdrop-blur-md transition-colors hover:bg-tarjeta"
             >
               Desliza para explorar
               <svg
@@ -164,13 +189,6 @@ export default function HomePage() {
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </a>
-          </div>
-          <div className="relative -mt-6 h-[38vh] min-h-[240px] max-h-[420px]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-fondo via-fondo/70 to-transparent"
-            />
-            <PaisajePayvro prefijo="hero" />
           </div>
         </section>
 
