@@ -2,27 +2,34 @@ import { describe, expect, it } from "vitest";
 import {
   anonimizarParaProveedor,
   construirPromptSistemaAgente,
+  esClabeValida,
   limpiarRespuestaProveedor,
   restaurarNombreNegocio,
   validarUrlProveedor,
 } from "../../lib/agente-privacidad";
 
 describe("lib/agente-privacidad", () => {
-  it("anonimiza correos, CLABE, teléfonos, credenciales y nombre del negocio antes de salir al proveedor", () => {
+  it("valida dígito verificador CLABE de Banxico y evita falsos positivos", () => {
+    expect(esClabeValida("032180000118359719")).toBe(true);
+    expect(esClabeValida("032180000118359710")).toBe(false);
+    expect(esClabeValida("12345")).toBe(false);
+  });
+
+  it("anonimiza correos, CLABE válida, teléfonos, credenciales y nombre del negocio sin romper subcadenas", () => {
     const entrada =
-      "Cliente Ana (ana@clinica.mx) tel 55 1234 5678 pagó a CLABE 012180001234567890 para Clínica Roma con sk_live_abcdef1234567890";
-    const anon = anonimizarParaProveedor(entrada, "Clínica Roma");
+      "Cliente Ana (ana@clinica.mx) tel 55 1234 5678 pagó a CLABE 032180000118359719 para Roma con sk_live_abcdef1234567890 (no Chroma)";
+    const anon = anonimizarParaProveedor(entrada, "Roma");
 
     expect(anon).not.toContain("ana@clinica.mx");
-    expect(anon).not.toContain("012180001234567890");
+    expect(anon).not.toContain("032180000118359719");
     expect(anon).not.toContain("1234 5678");
     expect(anon).not.toContain("sk_live_");
-    expect(anon).not.toContain("Clínica Roma");
     expect(anon).toContain("[CORREO]");
     expect(anon).toContain("[CLABE]");
     expect(anon).toContain("[TELEFONO]");
     expect(anon).toContain("[CREDENCIAL]");
-    expect(anon).toContain("[NEGOCIO]");
+    expect(anon).toContain("para [NEGOCIO]");
+    expect(anon).toContain("(no Chroma)");
   });
 
   it("restaura únicamente el nombre del negocio sin reintroducir otros datos", () => {

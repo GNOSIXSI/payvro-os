@@ -1,12 +1,25 @@
 const RE_CORREO = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
-const RE_CLABE = /\b\d{18}\b/g;
-const RE_CREDENCIAL = /\b(?:sk_live_|sk_test_|pk_live_|pk_test_|sk-or-v1-|AIza)[A-Za-z0-9_-]{8,}\b/g;
-const RE_TELEFONO = /(?:\+?52[\s-]?)?(?:\(?\d{2,3}\)?[\s-]?\d{3,4}[\s-]?\d{4})\b/g;
+const RE_CANDIDATO_CLABE = /\b\d{18}\b/g;
+const RE_CREDENCIAL = /\b(?:sk_live_|sk_test_|pk_live_|pk_test_|sk-or-v1-|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{12,})[A-Za-z0-9_-]*\b/g;
+const RE_TELEFONO = /(?:\+?52[\s-]?)?(?:\(?\d{2,3}\)?[\s-]\d{3,4}[\s-]\d{4})\b/g;
 const RE_CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 export const MAX_RESPUESTA_LLM = 600;
 export const BASE_URL_DEFECTO = "https://openrouter.ai/api/v1";
 export const MODELO_DEFECTO = "openrouter/free";
+
+const PESOS_CLABE = [3, 7, 1] as const;
+
+export function esClabeValida(digitos: string): boolean {
+  if (!/^\d{18}$/.test(digitos)) return false;
+  let suma = 0;
+  for (let i = 0; i < 17; i += 1) {
+    const prod = (Number(digitos[i]) * PESOS_CLABE[i % 3]) % 10;
+    suma = (suma + prod) % 10;
+  }
+  const control = (10 - suma) % 10;
+  return control === Number(digitos[17]);
+}
 
 function escaparRegExp(valor: string): string {
   return valor.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -16,12 +29,12 @@ export function anonimizarParaProveedor(texto: string, nombreNegocio?: string): 
   let salida = texto.replace(RE_CONTROL, "");
   salida = salida.replace(RE_CREDENCIAL, "[CREDENCIAL]");
   salida = salida.replace(RE_CORREO, "[CORREO]");
-  salida = salida.replace(RE_CLABE, "[CLABE]");
+  salida = salida.replace(RE_CANDIDATO_CLABE, (match) => (esClabeValida(match) ? "[CLABE]" : match));
   salida = salida.replace(RE_TELEFONO, "[TELEFONO]");
 
   const nombreLimpio = nombreNegocio?.trim();
   if (nombreLimpio && nombreLimpio.length >= 3) {
-    const patron = new RegExp(escaparRegExp(nombreLimpio), "gi");
+    const patron = new RegExp(`(?<![\\p{L}\\p{N}])${escaparRegExp(nombreLimpio)}(?![\\p{L}\\p{N}])`, "giu");
     salida = salida.replace(patron, "[NEGOCIO]");
   }
   return salida;

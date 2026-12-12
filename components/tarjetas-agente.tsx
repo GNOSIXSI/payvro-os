@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChipEstado } from "@/components/chip-estado";
 import { Monto } from "@/components/monto";
 import { esEstadoCobro, estadoParaDueno } from "@/lib/estados";
-import { exportarReciboPdf } from "@/lib/exportar-payvro";
+import { exportarCortePdf } from "@/lib/exportar-payvro";
 import { textoDeEvento, textoDeMotivo } from "@/lib/motivos";
 import { formatoFechaHora } from "@/lib/tiempo";
 
@@ -158,22 +158,27 @@ function TarjetaResumenHoy({ datos }: { datos: Extract<DatosAgente, { tipo: "res
           {ultimo ? (
             <button
               type="button"
+              aria-label="Descargar resumen en PDF"
               onClick={() => {
-                exportarReciboPdf({
-                  publicId: ultimo.publicId,
-                  folio: ultimo.folio,
-                  concepto: ultimo.concepto,
-                  montoCentavos: ultimo.montoCentavos,
-                  estadoEtiqueta: esEstadoCobro(ultimo.estado) ? estadoParaDueno(ultimo.estado).etiqueta : ultimo.estado,
-                  bitacora: [],
-                });
+                exportarCortePdf(
+                  [
+                    {
+                      folio: ultimo.folio,
+                      concepto: ultimo.concepto,
+                      montoCentavos: ultimo.montoCentavos,
+                      estadoEtiqueta: esEstadoCobro(ultimo.estado) ? estadoParaDueno(ultimo.estado).etiqueta : ultimo.estado,
+                      creadoEn: Date.now(),
+                    },
+                  ],
+                  "Resumen del Agente",
+                );
               }}
-              className="payvro-btn cursor-pointer font-semibold text-petroleo hover:underline"
+              className="payvro-btn cursor-pointer font-semibold text-petroleo hover:underline dark:text-[#7BF4EF]"
             >
-              ↓ Recibo PDF
+              ↓ Resumen PDF
             </button>
           ) : null}
-          <Link href="/panel/cobros" className="font-semibold text-petroleo hover:underline">
+          <Link href="/panel/cobros" className="font-semibold text-petroleo hover:underline dark:text-[#7BF4EF]">
             Abrir Cobros →
           </Link>
         </div>
@@ -182,7 +187,7 @@ function TarjetaResumenHoy({ datos }: { datos: Extract<DatosAgente, { tipo: "res
       {ultimo ? (
         <Link
           href={`/panel/cobros/${ultimo.publicId}`}
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-tarjeta px-3 py-2 text-xs hover:border-petroleo"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-tarjeta px-3 py-2 text-xs hover:border-petroleo dark:hover:border-[#00B8B2]"
         >
           <span className="min-w-0 truncate font-medium text-ink">
             Último: <strong className="text-petroleo">#{ultimo.folio}</strong> · {ultimo.concepto}
