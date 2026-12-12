@@ -7,7 +7,7 @@ test("home presents PAYVRO and the DEMO mode", async ({ page }) => {
   await expect(page.getByRole("img", { name: "PAYVRO" })).toBeVisible();
   await expect(page.getByText("Cobra y libera, sin comprobantes.")).toBeVisible();
   await expect(page.getByText("DEMO", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Abrir panel" }).first()).toHaveAttribute("href", "/panel");
+  await expect(page.getByRole("link", { name: "Crear mi cuenta" }).first()).toHaveAttribute("href", "/panel");
   await expect(page.getByRole("link", { name: "Ver repositorio" }).first()).toBeVisible();
   await expect(page.getByText("PAYVRO OS")).toHaveCount(0);
   await expect(page.getByText("PAYVRO · Hecho en México")).toBeVisible();
@@ -24,7 +24,7 @@ test("home presents PAYVRO and the DEMO mode", async ({ page }) => {
   const mexico = page.getByRole("heading", { name: "Para el día a día en México." });
   await mexico.scrollIntoViewIfNeeded();
   await expect(mexico).toBeVisible();
-  for (const nombre of ["Creadores y cursos", "Talleres y estudios", "Consultorios", "Comercio local"]) {
+  for (const nombre of ["Consultorios y asesores", "Estudios y creadores", "Talleres y comercio local"]) {
     const tarjeta = page.getByText(nombre);
     await tarjeta.scrollIntoViewIfNeeded();
     await expect(tarjeta).toBeVisible();
