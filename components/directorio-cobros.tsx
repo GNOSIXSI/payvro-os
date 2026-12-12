@@ -5,8 +5,11 @@ import { useMemo, useState } from "react";
 import { CargaSeccion } from "@/components/carga-payvro";
 import { ConfiguraConvex } from "@/components/configura-convex";
 import { TablaCobros, type CobroLista } from "@/components/tabla-cobros";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SuscripcionesCobros, useSerieCobros } from "@/components/use-cobros-panel";
+import { estadoParaDueno } from "@/lib/estados";
+import { exportarCortePdf } from "@/lib/exportar-payvro";
 import { HAY_CONVEX } from "@/lib/hay-convex";
 import { cn } from "@/lib/utils";
 
@@ -93,15 +96,39 @@ export function DirectorioCobros({ filtroInicial }: { filtroInicial?: string }) 
                   : `${filas.length} ${filas.length === 1 ? "cobro registrado" : "cobros registrados"} en tu panel.`}
               </p>
             </div>
-            <Link
-              href="/panel/nuevo"
-              className="payvro-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-petroleo px-4 text-sm font-semibold text-white hover:bg-ink"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              Nuevo cobro
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              {filtrados.length > 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 gap-2"
+                  onClick={() => {
+                    const etiquetaFiltro = FILTROS.find((f) => f.clave === filtro)?.etiqueta ?? "Todos";
+                    exportarCortePdf(
+                      filtrados.map((c) => ({
+                        folio: c.folio,
+                        concepto: c.concepto,
+                        montoCentavos: c.montoCentavos,
+                        estadoEtiqueta: estadoParaDueno(c.estado).etiqueta,
+                        creadoEn: c.creadoEn,
+                      })),
+                      etiquetaFiltro,
+                    );
+                  }}
+                >
+                  Exportar PDF
+                </Button>
+              ) : null}
+              <Link
+                href="/panel/nuevo"
+                className="payvro-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-petroleo px-4 text-sm font-semibold text-white hover:bg-ink"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Nuevo cobro
+              </Link>
+            </div>
           </header>
 
           <section aria-label="Filtros de cobros" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
