@@ -168,7 +168,7 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
       <label htmlFor="consulta-agente" className="sr-only">
         Escribe tu consulta al Agente
       </label>
-      <div className="flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 shadow-sm">
+      <div className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 shadow-sm transition-colors focus-within:border-ink/45">
         <input
           id="consulta-agente"
           name="consulta"
@@ -179,7 +179,6 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
           placeholder="Pregunta por tus cobros…"
           className="min-h-11 w-full flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted"
         />
-        <span className="shrink-0 text-xs tabular-nums text-muted">{entrada.length}/280</span>
         <Button type="submit" disabled={enviando || entrada.trim().length === 0} className="h-10 min-h-10 shrink-0 rounded-full px-4">
           {enviando ? "Enviando…" : "Enviar"}
         </Button>
@@ -189,33 +188,29 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
 
   return (
     <div className="relative mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-2xl flex-col">
-      <header className="flex items-center justify-between gap-3 py-1">
-        <h1 className="font-display text-lg font-semibold tracking-tight text-ink">Agente</h1>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-expanded={drawer}
-            onClick={() => setDrawer(true)}
-            className="payvro-btn inline-flex min-h-10 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-paper hover:text-ink"
-          >
-            Sesiones ({sesiones.length})
-          </button>
-          <button
-            type="button"
-            disabled={enviando}
-            onClick={() => void manejarNuevaSesion()}
-            className="payvro-btn inline-flex min-h-10 cursor-pointer items-center rounded-full border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-petroleo"
-          >
-            + Nueva
-          </button>
-        </div>
+      <header className="flex items-center justify-end gap-2 py-1">
+        <button
+          type="button"
+          aria-expanded={drawer}
+          onClick={() => setDrawer(true)}
+          className="payvro-btn inline-flex min-h-10 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-paper hover:text-ink"
+        >
+          Sesiones ({sesiones.length})
+        </button>
+        <button
+          type="button"
+          disabled={enviando}
+          onClick={() => void manejarNuevaSesion()}
+          className="payvro-btn inline-flex min-h-10 cursor-pointer items-center rounded-full border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-petroleo"
+        >
+          + Nueva
+        </button>
       </header>
 
       {vacio ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 py-10 text-center">
           <Image src="/brand/payvro-isotipo-color.svg" alt="" aria-hidden="true" width={48} height={48} className="size-12" />
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">¿En qué te ayudo con tus cobros hoy?</h2>
-          <div className="w-full">{compositor}</div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">¿En qué te ayudo con tus cobros hoy?</h1>
           <div className="flex max-w-xl flex-wrap justify-center gap-2">
             {CHIPS_INICIO.map((chip) => (
               <button
@@ -229,45 +224,39 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
               </button>
             ))}
           </div>
-          <p className="max-w-md text-xs leading-relaxed text-muted">
-            Solo consulta los datos de tu negocio y prepara borradores. Tú confirmas antes de emitir un cobro.
-          </p>
-          {enviando ? <Pildora texto="Consultando cobros en Convex…" /> : null}
+          {enviando ? <Pildora texto="Revisando tus cobros…" /> : null}
         </div>
       ) : (
-        <>
-          <div className="flex flex-1 flex-col gap-4 py-6">
-            {listaMensajes.map((mensaje) =>
-              mensaje.rol === "dueno" ? (
-                <div key={mensaje.mensajeId} className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl bg-ink px-4 py-2.5 text-sm leading-relaxed text-white">
-                    {mensaje.texto}
-                  </div>
+        <div className="flex flex-1 flex-col gap-4 py-6">
+          {listaMensajes.map((mensaje) =>
+            mensaje.rol === "dueno" ? (
+              <div key={mensaje.mensajeId} className="flex justify-end">
+                <div className="max-w-[85%] rounded-2xl bg-ink px-4 py-2.5 text-sm leading-relaxed text-white">
+                  {mensaje.texto}
                 </div>
-              ) : (
-                <RespuestaAgente
-                  key={mensaje.mensajeId}
-                  mensaje={mensaje}
-                  animar={mensaje.mensajeId === animandoId}
-                  onSugerencia={(consulta) => void enviarTexto(consulta)}
-                />
-              ),
-            )}
-            {enviando && animandoId === null ? <Pildora texto="Consultando cobros en Convex…" /> : null}
-            <div ref={finMensajesRef} />
-          </div>
-          <div className="sticky bottom-0 bg-paper/95 py-3 backdrop-blur-sm">
-            {error ? (
-              <div className="mb-3">
-                <MensajeOperacion texto={error} />
               </div>
-            ) : null}
-            {compositor}
-          </div>
-        </>
+            ) : (
+              <RespuestaAgente
+                key={mensaje.mensajeId}
+                mensaje={mensaje}
+                animar={mensaje.mensajeId === animandoId}
+                onSugerencia={(consulta) => void enviarTexto(consulta)}
+              />
+            ),
+          )}
+          {enviando && animandoId === null ? <Pildora texto="Revisando tus cobros…" /> : null}
+          <div ref={finMensajesRef} />
+        </div>
       )}
 
-      {vacio && error ? <MensajeOperacion texto={error} /> : null}
+      <div className="sticky bottom-0 mt-auto bg-paper/95 py-3 backdrop-blur-sm">
+        {error ? (
+          <div className="mb-3">
+            <MensajeOperacion texto={error} />
+          </div>
+        ) : null}
+        {compositor}
+      </div>
 
       {drawer ? (
         <div className="fixed inset-0 z-40 bg-ink/30" onClick={() => setDrawer(false)}>
