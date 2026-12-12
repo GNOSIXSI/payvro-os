@@ -45,7 +45,9 @@ test("home does not scroll horizontally at 375 and 1280", async ({ page }) => {
 });
 
 test("stalled panel loading reveals retry and home escape after 4000ms, not before", async ({ page }) => {
-  await page.clock.install();
+  const inicio = new Date("2026-12-12T12:00:00Z");
+  await page.clock.install({ time: inicio });
+  await page.clock.pauseAt(inicio);
   await page.routeWebSocket(/\/sync/, () => {
     // Keep the Convex socket silent so PantallaCarga stays mounted.
   });
