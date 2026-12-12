@@ -557,7 +557,7 @@ function parsearSolicitudCobro(
     resto = antes;
   }
 
-  const concepto = sanitizarTexto(resto.length > 0 ? resto : "Cobro CoDi", CONCEPTO_MAX);
+  const concepto = sanitizarTexto(resto, CONCEPTO_MAX) || "Cobro CoDi";
   return { concepto, montoCentavos, montoTexto };
 }
 

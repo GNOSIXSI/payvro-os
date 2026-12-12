@@ -6,48 +6,43 @@ export const CLAVE_TEMA = "payvro_tema";
 export const EVENTO_TEMA = "payvro-tema-cambio";
 export type Tema = "claro" | "oscuro";
 
-const CSS_OSCURO = `
-html.dark {
-  --ink: #f4f1ea;
-  --paper: #101a22;
-  --tint: #1b2832;
-  --line: #2d4452;
-  --muted: #b7c6ce;
-  --background: #101a22;
-  --foreground: #f4f1ea;
-  color-scheme: dark;
-}
-html.dark body {
-  background: var(--background);
-  color: var(--foreground);
-}
-html.dark .bg-white {
-  background-color: #172630;
-}
-`;
-
 export function leerTema(): Tema {
   if (typeof window === "undefined") return "claro";
-  return window.localStorage.getItem(CLAVE_TEMA) === "oscuro" ? "oscuro" : "claro";
+  try {
+    const guardado = window.localStorage.getItem(CLAVE_TEMA);
+    if (guardado === "oscuro" || guardado === "claro") return guardado;
+  } catch {
+    // storage unavailable
+  }
+  if (document.documentElement.classList.contains("dark")) return "oscuro";
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
 }
 
 export function aplicarTema(tema: Tema): void {
-  window.localStorage.setItem(CLAVE_TEMA, tema);
+  try {
+    window.localStorage.setItem(CLAVE_TEMA, tema);
+  } catch {
+    // storage unavailable
+  }
   document.documentElement.classList.toggle("dark", tema === "oscuro");
-  window.dispatchEvent(new Event(EVENTO_TEMA));
+  window.dispatchEvent(new CustomEvent(EVENTO_TEMA, { detail: { tema } }));
 }
 
 export function TemaPayvro() {
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", leerTema() === "oscuro");
     const sincronizar = () => {
       document.documentElement.classList.toggle("dark", leerTema() === "oscuro");
     };
+    sincronizar();
     window.addEventListener(EVENTO_TEMA, sincronizar);
-    return () => window.removeEventListener(EVENTO_TEMA, sincronizar);
+    window.addEventListener("storage", sincronizar);
+    return () => {
+      window.removeEventListener(EVENTO_TEMA, sincronizar);
+      window.removeEventListener("storage", sincronizar);
+    };
   }, []);
 
-  return <style>{CSS_OSCURO}</style>;
+  return null;
 }
 
 export function useTema(): Tema {
@@ -56,7 +51,11 @@ export function useTema(): Tema {
     const sincronizar = () => setTema(leerTema());
     sincronizar();
     window.addEventListener(EVENTO_TEMA, sincronizar);
-    return () => window.removeEventListener(EVENTO_TEMA, sincronizar);
+    window.addEventListener("storage", sincronizar);
+    return () => {
+      window.removeEventListener(EVENTO_TEMA, sincronizar);
+      window.removeEventListener("storage", sincronizar);
+    };
   }, []);
   return tema;
 }
