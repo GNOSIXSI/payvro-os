@@ -1,12 +1,44 @@
+"use client";
+
 import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+export const ESPERA_SALIDA_MS = 4000;
 
 export function PantallaCarga({
   mensaje,
   error = false,
+  mostrarSalida = false,
+  esperaSalidaMs = ESPERA_SALIDA_MS,
+  onReintentar,
 }: {
   mensaje: string;
   error?: boolean;
+  mostrarSalida?: boolean;
+  esperaSalidaMs?: number;
+  onReintentar?: () => void;
 }) {
+  const [tiempoCumplido, setTiempoCumplido] = useState(false);
+
+  useEffect(() => {
+    if (error || mostrarSalida) return;
+    const temporizador = window.setTimeout(() => {
+      setTiempoCumplido(true);
+    }, esperaSalidaMs);
+    return () => window.clearTimeout(temporizador);
+  }, [error, mostrarSalida, esperaSalidaMs]);
+
+  const conSalida = error || mostrarSalida || tiempoCumplido;
+
+  function reintentar() {
+    if (onReintentar) {
+      onReintentar();
+      return;
+    }
+    window.location.reload();
+  }
+
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-paper px-6 py-12">
       <div
@@ -23,6 +55,23 @@ export function PantallaCarga({
           className={error ? "size-10 shrink-0 opacity-75" : "payvro-isotipo-pulso size-10 shrink-0"}
         />
         <p className="text-sm font-medium text-ink">{mensaje}</p>
+        {conSalida ? (
+          <div className="payvro-entrada mt-1 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={reintentar}
+              className="payvro-btn inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-ink/25 bg-white px-4 text-sm font-semibold text-ink hover:border-ink"
+            >
+              Reintentar
+            </button>
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center justify-center px-3 text-sm font-semibold text-petroleo hover:underline"
+            >
+              Volver al inicio
+            </Link>
+          </div>
+        ) : null}
       </div>
     </div>
   );

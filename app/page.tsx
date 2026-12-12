@@ -33,7 +33,7 @@ const PASOS_FLUJO = [
     titulo: "Se libera una sola vez con bitácora",
     descripcion:
       "Solo un pago exacto pasa a Liberado y queda en bitácora inmutable. Cualquier pago raro se detiene En revisión.",
-    detalle: "Sin dobles entregas · Cuarentena automática",
+    detalle: "Una sola liberación por cobro · Cuarentena automática",
   },
 ] as const;
 
@@ -79,9 +79,9 @@ const CASOS_USO = [
 const PILARES = [
   {
     barra: "bg-teal",
-    titulo: "0% comisión de PAYVRO",
+    titulo: "Directo a tu cuenta bancaria",
     descripcion:
-      "Usas tu propia cuenta bancaria y tu propia llave de api.pey.mx. El dinero fluye directo de tu cliente a tu banco.",
+      "Usas tu propia cuenta bancaria y tu propia llave de api.pey.mx. PAYVRO no recibe, intermedia ni custodia tus fondos.",
   },
   {
     barra: "bg-magenta",
@@ -195,11 +195,11 @@ export default function HomePage() {
             <ul className="flex flex-wrap gap-x-6 gap-y-2.5 pt-2 text-sm font-semibold text-ink">
               <li className="inline-flex items-center gap-2">
                 <span aria-hidden="true" className="size-2.5 rounded-[3px] bg-teal" />
-                0% comisión de PAYVRO
+                Tu propia llave api.pey.mx
               </li>
               <li className="inline-flex items-center gap-2">
                 <span aria-hidden="true" className="size-2.5 rounded-[3px] bg-yellow" />
-                CoDi directo a tu banco
+                Directo a tu cuenta bancaria
               </li>
               <li className="inline-flex items-center gap-2">
                 <span aria-hidden="true" className="size-2.5 rounded-[3px] bg-orange" />
@@ -255,8 +255,8 @@ export default function HomePage() {
                 Hecho para cobrar todos los días en México.
               </h2>
               <p className="mt-3 text-lg leading-relaxed text-muted">
-                De mostradores a ventas por mensaje: menos fricción al cobrar, cero dudas al entregar y cero comisiones
-                de PAYVRO.
+                De mostradores a ventas por mensaje: menos fricción al cobrar y confirmación verificada antes de
+                entregar.
               </p>
             </div>
 

@@ -163,15 +163,14 @@ export function DemoFlujoLanding() {
           {paso === 2 ? <EscenaResultado escenario={escenario} /> : null}
         </div>
 
-        <div role="tablist" aria-label="Pasos del cobro" className="grid grid-cols-3 gap-2">
+        <div role="group" aria-label="Pasos del cobro" className="grid grid-cols-3 gap-2">
           {PASOS.map((item) => {
             const activo = paso === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                role="tab"
-                aria-selected={activo}
+                aria-current={activo ? "step" : undefined}
                 onClick={() => elegirPaso(item.id)}
                 className={`payvro-btn flex cursor-pointer flex-col items-start rounded-xl border px-3 py-2 text-left ${
                   activo
@@ -349,7 +348,7 @@ function EscenaResultado({ escenario }: { escenario: Escenario }) {
               Cuarentena automática: En revisión
             </p>
             <p className="text-xs font-medium text-[#7A3500]/90">
-              Diferencia de monto detectada en el servido
+              Diferencia de monto detectada en el servidor
             </p>
           </div>
         </div>
@@ -379,7 +378,7 @@ function EscenaResultado({ escenario }: { escenario: Escenario }) {
         </div>
       </div>
       <p className="text-sm leading-relaxed text-ink">
-        Entregas el pedido con certeza total. Sin revisar capturas de WhatsApp ni abrir tu app bancaria en cada venta.
+        El servidor confirma monto, método y cuenta antes de liberar, sin depender de capturas de pantalla.
       </p>
     </div>
   );

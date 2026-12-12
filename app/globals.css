@@ -73,7 +73,7 @@ a {
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
@@ -90,7 +90,7 @@ a {
 }
 
 .payvro-entrada {
-  animation: payvro-entrada 240ms var(--ease-out) both;
+  animation: payvro-entrada 240ms var(--ease-out) backwards;
 }
 
 .payvro-isotipo-pulso {

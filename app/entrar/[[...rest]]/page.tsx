@@ -8,18 +8,20 @@ export default async function EntrarPage() {
   await connection();
   const disponible = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY;
   return (
-    <main className="payvro-entrada mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center gap-6 px-6 py-12 text-ink">
-      <Link href="/" className="inline-flex min-h-11 items-center">
-        <Image
-          src="/brand/payvro-logo-claro.svg"
-          alt="PAYVRO"
-          width={148}
-          height={30}
-          className="h-[30px] w-auto"
-          priority
-        />
-      </Link>
-      <h1 className="font-display text-3xl font-semibold">Entrar al panel</h1>
+    <main className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center gap-6 px-6 py-12 text-ink">
+      <div className="payvro-entrada flex flex-col items-center gap-4">
+        <Link href="/" className="inline-flex min-h-11 items-center">
+          <Image
+            src="/brand/payvro-logo-claro.svg"
+            alt="PAYVRO"
+            width={148}
+            height={30}
+            className="h-[30px] w-auto"
+            priority
+          />
+        </Link>
+        <h1 className="font-display text-3xl font-semibold">Entrar al panel</h1>
+      </div>
       {disponible ? (
         <ProveedorClerk>
           <SignIn
