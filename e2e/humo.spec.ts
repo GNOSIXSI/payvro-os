@@ -113,7 +113,8 @@ test("panel v2 navigation covers all 4 routes, cobros search/filter, grounded ag
   await expect(page).toHaveURL(/\/panel\/asistente$/);
   await expect(page.getByRole("heading", { name: "Agente", exact: true })).toBeVisible();
 
-  await aside.getByRole("link", { name: "Ajustes", exact: true }).click();
+  await aside.getByRole("button", { name: /^PAYVRO · / }).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
   await expect(page).toHaveURL(/\/panel\/ajustes$/);
   await expect(page.getByRole("heading", { name: "Ajustes" })).toBeVisible();
 
@@ -147,7 +148,7 @@ test("panel v2 navigation covers all 4 routes, cobros search/filter, grounded ag
   // Exercise /panel/asistente persistent sessions + grounded reply + pre-filled cobro draft.
   await aside.getByRole("link", { name: "Agente", exact: true }).click();
   await expect(page).toHaveURL(/\/panel\/asistente$/);
-  await page.getByRole("complementary", { name: "Sesiones del Agente" }).getByRole("button", { name: "Nueva sesión" }).click();
+  await page.getByRole("button", { name: "+ Nueva" }).click();
   await page.getByLabel("Escribe tu consulta al Agente").fill("Resumen de hoy");
   await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText("Total registrados:")).toBeVisible({ timeout: 15_000 });
@@ -166,8 +167,8 @@ test("panel v2 navigation covers all 4 routes, cobros search/filter, grounded ag
   await expect(page.getByLabel("Concepto")).toHaveValue("Consulta");
   await expect(page.getByLabel("Monto")).toHaveValue("450");
 
-  // Sign-out / Salir al inicio returns cleanly to public landing "/".
-  await aside.getByRole("link", { name: "Salir al inicio" }).click();
+  await aside.getByRole("button", { name: /^PAYVRO · / }).click();
+  await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByText("Cobra y libera, sin comprobantes.")).toBeVisible();
 });

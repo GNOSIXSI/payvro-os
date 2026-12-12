@@ -40,7 +40,7 @@ test("omitir tambien llega al panel y no vuelve a pedir el alta", async ({ page 
   await expect(visible(page, "Mi negocio")).toBeVisible();
   await page.goto("/panel");
   await expect(page).toHaveURL(/\/panel$/);
-  await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Resumen de hoy" })).toBeVisible();
 });
 
 test("el teclado recorre el alta, omite y abre nuevo cobro", async ({ page }) => {
@@ -64,11 +64,13 @@ test("el teclado recorre el alta, omite y abre nuevo cobro", async ({ page }) =>
 test("con nombre, /panel no redirige y muestra inicio, grafica, tarjetas y DEMO", async ({ page }) => {
   await entrarAlPanel(page);
   await expect(page).toHaveURL(/\/panel$/);
-  await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Resumen de hoy" })).toBeVisible();
   await expect(enlaceVisible(page, "Inicio")).toHaveAttribute("aria-current", "page");
   await expect(enlaceVisible(page, "Cobros")).toBeVisible();
   await expect(enlaceVisible(page, "Agente")).toBeVisible();
-  await expect(enlaceVisible(page, "Ajustes")).toBeVisible();
+  await page.getByRole("button", { name: /^PAYVRO · / }).click();
+  await expect(page.getByRole("menuitem", { name: "Ajustes" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(page.getByText("Cobrado hoy")).toBeVisible();
   await expect(page.getByText("Por liberar")).toBeVisible();
   await expect(page.getByText("En revisión").first()).toBeVisible();
@@ -173,7 +175,7 @@ async function recorrerAlta(page: Page, carpeta: string, ancho: number): Promise
   await page.screenshot({ path: path.join(carpeta, `bienvenida-negocio-${ancho}.png`), fullPage: true });
   await page.getByRole("button", { name: "Omitir" }).click();
   await expect(page).toHaveURL(/\/panel$/);
-  await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Resumen de hoy" })).toBeVisible();
   await expect.poll(() => anchoDeScroll(page)).toBeLessThanOrEqual(ancho + 1);
   await page.screenshot({ path: path.join(carpeta, `panel-${ancho}.png`), fullPage: true });
 }

@@ -10,7 +10,7 @@ export async function entrarAlPanel(page: Page): Promise<void> {
     await omitirAlta(page);
   }
   await expect(page).toHaveURL(/\/panel$/);
-  await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Resumen de hoy" })).toBeVisible();
 }
 
 async function omitirAlta(page: Page): Promise<void> {
