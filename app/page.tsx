@@ -227,7 +227,7 @@ export default function HomePage() {
                   <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase dark:text-[#7BF4EF]">
                     Infraestructura Banco de México
                   </p>
-                  <span className="rounded-full bg-codi/15 px-3 py-1 text-xs font-semibold text-codi">
+                  <span className="rounded-full bg-codi/15 px-3 py-1 text-xs font-semibold text-[#147A40] dark:text-[#4ADE80]">
                     Solo México
                   </span>
                 </div>
@@ -236,18 +236,18 @@ export default function HomePage() {
                 </h3>
                 <ul className="mt-2 flex flex-col gap-3 text-sm text-ink">
                   <li className="flex items-start gap-2.5">
-                    <span aria-hidden="true" className="mt-0.5 font-bold text-codi">✓</span>
+                    <span aria-hidden="true" className="mt-0.5 font-bold text-[#147A40] dark:text-[#4ADE80]">✓</span>
                     <span>
-                      <strong>Sin comisiones hasta $8,000 MXN</strong> por regulación de Banxico (y cobros CoDi hasta
-                      $50,000 MXN según tu banco).
+                      <strong>Sin comisiones de pasarela ni tarifas por tarjeta</strong> en cobros CoDi (límites según tu
+                      banco y MTU, hasta $50,000 MXN en PAYVRO).
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span aria-hidden="true" className="mt-0.5 font-bold text-codi">✓</span>
+                    <span aria-hidden="true" className="mt-0.5 font-bold text-[#147A40] dark:text-[#4ADE80]">✓</span>
                     <span>El pago llega directo a tu cuenta bancaria en segundos, 24/7.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span aria-hidden="true" className="mt-0.5 font-bold text-codi">✓</span>
+                    <span aria-hidden="true" className="mt-0.5 font-bold text-[#147A40] dark:text-[#4ADE80]">✓</span>
                     <span>Sin contracargos de tarjeta y con verificación automática por folio.</span>
                   </li>
                 </ul>

@@ -62,7 +62,7 @@ export function ComparacionTelefonos() {
 
       <div className="flex min-w-0 flex-col items-center gap-5 rounded-3xl border border-petroleo/40 bg-fondo p-6 shadow-[0_24px_60px_-34px_rgba(7,107,118,0.28)] sm:p-8">
         <div className="w-full text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-codi/40 bg-codi/12 px-3 py-1 text-xs font-semibold text-codi">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-codi/40 bg-codi/12 px-3 py-1 text-xs font-semibold text-[#147A40] dark:text-[#4ADE80]">
             <span className="size-2 rounded-full bg-codi payvro-isotipo-pulso" aria-hidden="true" />
             Con PAYVRO · Directo en banco
           </span>
@@ -137,10 +137,10 @@ function TelefonoAntes({ fase }: { fase: number }) {
                   "mt-1.5 inline-block rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wide uppercase transition-opacity duration-300",
                   alerta
                     ? "bg-rose-600 text-white opacity-100"
-                    : "bg-amber-500/20 text-amber-800 opacity-90 dark:text-amber-300",
+                    : "bg-amber-500/20 text-amber-900 opacity-100 dark:text-amber-300",
                 )}
               >
-                {alerta ? "Sin verificar" : "Captura reenviada"}
+                {alerta ? "Sin verificar" : fase === 0 ? "Captura recibida" : "Captura reenviada"}
               </span>
             </div>
             <p className="mt-1.5 text-[11px] text-ink">Ya te deposité, ¿me pasas el pedido?</p>
@@ -151,8 +151,9 @@ function TelefonoAntes({ fase }: { fase: number }) {
               "ml-auto max-w-[88%] rounded-xl rounded-tr-sm px-2.5 py-2 text-[11px] transition-opacity duration-300",
               revisando || alerta
                 ? "bg-[#DCF8C6] text-[#142B3B] opacity-100 dark:bg-[#005C4B] dark:text-white"
-                : "opacity-35 bg-[#DCF8C6] text-[#142B3B] dark:bg-[#005C4B] dark:text-white",
+                : "bg-[#DCF8C6] text-[#142B3B] opacity-0 dark:bg-[#005C4B] dark:text-white",
             )}
+            aria-hidden={!revisando && !alerta}
           >
             {alerta
               ? "Todavía no aparece en mi banca…"
@@ -231,7 +232,7 @@ function PantallaFase({ pantalla }: { pantalla: Pantalla }) {
           <Check />
         </span>
         <p className="font-display text-base font-semibold text-ink">Pedido liberado</p>
-        <p className="text-xs font-medium text-codi">Listo para entregar ✓</p>
+        <p className="text-xs font-medium text-[#147A40] dark:text-[#4ADE80]">Listo para entregar ✓</p>
       </div>
     );
   }
