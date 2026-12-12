@@ -18,18 +18,24 @@ const REPOSITORIO = "https://github.com/GNOSIXSI/payvro-os";
 
 const PASOS = [
   {
+    numero: "01",
     titulo: "Creas el cobro",
-    linea: "Monto fijo y QR CoDi.",
+    linea: "Escribes monto y concepto; PAYVRO emite un QR CoDi único.",
+    meta: "Listo en 2 segundos",
     icono: "qr",
   },
   {
+    numero: "02",
     titulo: "El cliente paga",
-    linea: "Escanea el QR con CoDi.",
+    linea: "Escanea el QR desde su app bancaria con CoDi, sin registrar tarjetas.",
+    meta: "Directo a tu cuenta",
     icono: "banco",
   },
   {
+    numero: "03",
     titulo: "Liberas el pedido",
-    linea: "Solo si el pago cuadra.",
+    linea: "El servidor confirma el pago real en banco y registra Liberado una sola vez.",
+    meta: "Cero capturas falsas",
     icono: "ok",
   },
 ] as const;
@@ -37,23 +43,35 @@ const PASOS = [
 const CASOS = [
   {
     titulo: "Creadores y cursos",
-    beneficio: "Cobras el curso al verificar el pago.",
-    visual: "curso",
+    beneficio: "Cobras el acceso o taller y liberas el lugar solo tras verificar el depósito.",
+    concepto: "Curso diseño UI",
+    monto: "$890.00",
+    folio: "#0148",
+    etiqueta: "Acceso liberado",
   },
   {
     titulo: "Talleres y estudios",
-    beneficio: "El anticipo queda en la bitácora.",
-    visual: "taller",
+    beneficio: "El anticipo queda amarrado a un folio único e inmutable en tu bitácora.",
+    concepto: "Anticipo sesión",
+    monto: "$2,400.00",
+    folio: "#0149",
+    etiqueta: "Anticipo verificado",
   },
   {
     titulo: "Consultorios",
-    beneficio: "Confirmas la cita al liberar.",
-    visual: "cita",
+    beneficio: "Confirmas la cita al instante sin revisar transferencias a mano.",
+    concepto: "Consulta general",
+    monto: "$650.00",
+    folio: "#0150",
+    etiqueta: "Cita confirmada",
   },
   {
     titulo: "Comercio local",
-    beneficio: "Entregas cuando ves Liberado.",
-    visual: "local",
+    beneficio: "Entregas en mostrador en cuanto la pantalla marca Liberado.",
+    concepto: "Pedido mostrador",
+    monto: "$320.00",
+    folio: "#0151",
+    etiqueta: "Entregado en caja",
   },
 ] as const;
 
@@ -69,7 +87,7 @@ export default function HomePage() {
           className={cn(
             "mx-auto flex w-full max-w-5xl items-center justify-between gap-1.5 rounded-full px-1.5 py-1.5 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 sm:gap-2 sm:px-2.5",
             aterrizo
-              ? "border border-line/80 bg-tarjeta/80 shadow-[0_12px_40px_-18px_rgba(12,20,26,0.45)] backdrop-blur-md"
+              ? "border border-line/80 bg-tarjeta/88 shadow-[0_12px_40px_-18px_rgba(12,20,26,0.28)] backdrop-blur-md"
               : "border border-transparent bg-transparent",
           )}
         >
@@ -82,7 +100,10 @@ export default function HomePage() {
               className="size-7 shrink-0"
               priority
             />
-            <span aria-hidden="true" className="font-display text-[12px] font-semibold tracking-[0.08em] text-ink sm:text-sm sm:tracking-[0.14em]">
+            <span
+              aria-hidden="true"
+              className="font-display text-[12px] font-semibold tracking-[0.08em] text-ink sm:text-sm sm:tracking-[0.14em]"
+            >
               PAYVRO
             </span>
           </Link>
@@ -95,44 +116,96 @@ export default function HomePage() {
       </header>
 
       <main>
-        <section className="relative flex min-h-[100svh] flex-col">
-          <div className="relative z-10 flex flex-1 flex-col items-center px-5 pt-28 pb-8 text-center sm:px-8">
+        <section className="relative flex min-h-[96svh] flex-col overflow-hidden">
+          <div className="relative z-10 flex flex-1 flex-col items-center px-5 pt-28 pb-6 text-center sm:px-8">
             {modo === "demo" ? <Badge variant="demo">DEMO</Badge> : <span className="h-7" aria-hidden="true" />}
             <div className="flex flex-1 flex-col items-center justify-center">
-              <h1 className="mt-5 max-w-[11em] font-display text-[clamp(2.65rem,6.4vw,6.15rem)] leading-[0.96] font-semibold tracking-[-0.045em] text-balance text-ink">
+              <h1 className="mt-4 max-w-[11em] font-display text-[clamp(2.65rem,6.3vw,5.9rem)] leading-[0.96] font-semibold tracking-[-0.045em] text-balance text-ink">
                 Cobra y <em className="font-normal text-petroleo italic">libera</em>, sin comprobantes.
               </h1>
-              <p className="mt-6 max-w-[34rem] text-base leading-relaxed text-pretty text-muted sm:text-lg">
-                Pagos CoDi con QR de monto fijo, verificados directo en tu banco.
+              <p className="mt-5 max-w-[36rem] text-base leading-relaxed text-pretty text-muted sm:text-lg">
+                Deja atrás capturas de WhatsApp y pagos sin conciliar. Genera un QR CoDi de monto fijo y libera el pedido
+                solo cuando tu banco confirma el depósito.
               </p>
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
                 <EnlacePanel grande>Abrir panel</EnlacePanel>
                 <EnlaceRepositorio conTexto />
               </div>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-codi payvro-isotipo-pulso" aria-hidden="true" />
+                  Verificación directa en banco
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-petroleo" aria-hidden="true" />
+                  Bitácora inmutable y cuarentena
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-ink/50" aria-hidden="true" />
+                  Instalable en tu servidor
+                </span>
+              </div>
             </div>
             <a
               href="#en-tu-celular"
-              className="mt-10 inline-flex items-center gap-2 text-xs font-medium tracking-wide text-muted hover:text-ink"
+              className="mt-8 inline-flex items-center gap-2 text-xs font-medium tracking-wide text-muted hover:text-ink"
             >
               Desliza para explorar
-              <svg viewBox="0 0 24 24" className="payvro-flecha size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                className="payvro-flecha size-4"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </a>
           </div>
-          <div className="relative h-[34vh] min-h-[200px] max-h-[380px]">
+          <div className="relative -mt-6 h-[38vh] min-h-[240px] max-h-[420px]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-fondo via-fondo/70 to-transparent"
+            />
             <PaisajePayvro prefijo="hero" />
           </div>
         </section>
 
         <section id="en-tu-celular" aria-labelledby="titulo-celular" className="bg-tarjeta py-16 sm:py-24">
           <RevelarScroll className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-10 px-5 sm:px-8">
-            <h2
-              id="titulo-celular"
-              className="max-w-2xl font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl"
-            >
-              Así se ve el cobro.
-            </h2>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+              <div className="max-w-2xl">
+                <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
+                  Qué resolvemos
+                </p>
+                <h2
+                  id="titulo-celular"
+                  className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl"
+                >
+                  Así se ve el cobro.
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-muted">
+                  Sin confiar en una imagen reenviada por chat. Cada cobro valida monto exacto, moneda MXN y estado real
+                  antes de liberarse.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-3 text-xs sm:min-w-[320px]">
+                <div className="rounded-2xl border border-line bg-fondo p-3.5">
+                  <p className="font-semibold text-muted line-through">Captura en WhatsApp</p>
+                  <p className="mt-1 text-muted">Fácil de editar y te obliga a revisar tu banca a mano.</p>
+                </div>
+                <div className="rounded-2xl border border-codi/35 bg-codi/8 p-3.5">
+                  <p className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                    <span className="size-2 rounded-full bg-codi payvro-isotipo-pulso" aria-hidden="true" />
+                    Evidencia bancaria
+                  </p>
+                  <p className="mt-1 text-muted">Solo pasa a Liberado cuando el banco confirma el pago.</p>
+                </div>
+              </div>
+            </div>
             <DemoFlujoLanding />
           </RevelarScroll>
         </section>
@@ -140,15 +213,18 @@ export default function HomePage() {
         <section id="demo-video" aria-labelledby="video-titulo" className="bg-fondo py-16 sm:py-24">
           <RevelarScroll className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6 px-5 sm:px-8">
             <div className="max-w-2xl">
+              <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
+                Recorrido real
+              </p>
               <h2
                 id="video-titulo"
-                className="font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl"
+                className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl"
               >
                 Míralo en 15 segundos.
               </h2>
-              <p className="mt-3 text-base text-muted">Del QR al pedido liberado.</p>
+              <p className="mt-2 text-base text-muted">Del QR al pedido liberado, paso a paso.</p>
             </div>
-            <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-line bg-tarjeta p-1.5 shadow-[0_24px_50px_-32px_rgba(12,20,26,0.45)] sm:p-2">
+            <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-line bg-tarjeta p-1.5 shadow-[0_24px_50px_-32px_rgba(12,20,26,0.35)] sm:p-2">
               <video
                 controls
                 playsInline
@@ -165,27 +241,37 @@ export default function HomePage() {
         <section id="como-funciona" className="bg-tarjeta py-16 sm:py-24">
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
             <RevelarScroll className="mb-12 max-w-2xl">
-              <h2 className="font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl">
+              <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
+                Cómo te ayudamos
+              </p>
+              <h2 className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl">
                 Cómo funciona en 3 pasos.
               </h2>
             </RevelarScroll>
-            <ol className="relative grid gap-10 md:grid-cols-3 md:gap-8">
+            <ol className="relative grid gap-6 md:grid-cols-3 md:gap-7">
               <span
                 aria-hidden="true"
-                className="absolute top-7 bottom-7 left-7 w-px -translate-x-1/2 bg-line md:top-7 md:right-[16%] md:bottom-auto md:left-[16%] md:h-px md:w-auto md:translate-x-0"
+                className="hidden md:block md:absolute md:top-9 md:right-[16%] md:left-[16%] md:h-px md:bg-line"
               >
-                <span className="payvro-recorre-y absolute left-1/2 size-2 -translate-x-1/2 rounded-full bg-petroleo md:hidden" />
-                <span className="payvro-recorre absolute top-1/2 hidden size-2 -translate-y-1/2 rounded-full bg-petroleo md:block" />
+                <span className="payvro-recorre absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full bg-petroleo shadow-[0_0_12px_var(--petroleo)]" />
               </span>
               {PASOS.map((paso, indice) => (
                 <li key={paso.titulo} className="relative z-10 min-w-0">
-                  <RevelarScroll retrasoMs={indice * 70} className="flex items-start gap-4 md:flex-col">
-                    <span className="flex size-14 shrink-0 items-center justify-center rounded-full border border-line bg-fondo text-petroleo">
-                      <IconoPaso tipo={paso.icono} />
-                    </span>
-                    <div className="min-w-0 pt-1">
+                  <RevelarScroll
+                    retrasoMs={indice * 80}
+                    className="flex h-full flex-col gap-4 rounded-3xl border border-line bg-fondo p-6 transition-transform duration-300 hover:-translate-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-tarjeta text-petroleo shadow-xs">
+                        <IconoPaso tipo={paso.icono} />
+                      </span>
+                      <span className="rounded-full border border-line bg-tarjeta px-3 py-1 font-mono text-[11px] font-semibold text-petroleo">
+                        {paso.numero} · {paso.meta}
+                      </span>
+                    </div>
+                    <div>
                       <h3 className="font-display text-xl font-semibold tracking-tight text-ink">{paso.titulo}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-muted">{paso.linea}</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted">{paso.linea}</p>
                     </div>
                   </RevelarScroll>
                 </li>
@@ -197,7 +283,10 @@ export default function HomePage() {
         <section id="para-quien" className="bg-fondo py-16 sm:py-24">
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
             <RevelarScroll className="mb-10 max-w-2xl">
-              <h2 className="font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl">
+              <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
+                Negocios reales
+              </p>
+              <h2 className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl">
                 Para el día a día en México.
               </h2>
             </RevelarScroll>
@@ -206,12 +295,22 @@ export default function HomePage() {
                 <article key={caso.titulo} className="min-w-0">
                   <RevelarScroll
                     retrasoMs={indice * 60}
-                    className="flex h-full flex-col gap-4 overflow-hidden rounded-3xl border border-line bg-tarjeta p-4"
+                    className="flex h-full flex-col gap-4 overflow-hidden rounded-3xl border border-line bg-tarjeta p-5 transition-transform duration-300 hover:-translate-y-1"
                   >
-                    <div className="overflow-hidden rounded-2xl bg-fondo px-3 py-2">
-                      <VisualCaso tipo={caso.visual} />
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-fondo px-4 py-3.5">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[11px] font-semibold text-muted">{caso.folio} · CoDi QR</p>
+                        <p className="truncate font-display text-sm font-semibold text-ink">{caso.concepto}</p>
+                        <p className="mt-0.5 font-display text-lg font-bold tracking-tight text-ink tabular-nums">
+                          {caso.monto} <span className="text-xs font-semibold text-muted">MXN</span>
+                        </p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-codi/30 bg-codi/12 px-3 py-1.5 text-xs font-semibold text-codi">
+                        <span className="size-2 rounded-full bg-codi payvro-isotipo-pulso" aria-hidden="true" />
+                        {caso.etiqueta}
+                      </span>
                     </div>
-                    <div className="px-1 pb-1">
+                    <div className="px-0.5">
                       <h3 className="font-display text-xl font-semibold tracking-tight text-ink">{caso.titulo}</h3>
                       <p className="mt-1 text-sm leading-relaxed text-muted">{caso.beneficio}</p>
                     </div>
@@ -222,12 +321,19 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="bg-tarjeta py-16 sm:py-20">
+        <section className="bg-tarjeta py-16 sm:py-22">
           <RevelarScroll className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-5 text-center sm:px-8">
             <h2 className="font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl">
               Crea un cobro y míralo pasar a Liberado.
             </h2>
-            <EnlacePanel grande>Abrir panel</EnlacePanel>
+            <p className="max-w-xl text-base leading-relaxed text-muted">
+              Entra directo al panel para probar el flujo completo ahora mismo, o clona el repositorio para correrlo con
+              tu propia llave bancaria.
+            </p>
+            <div className="flex flex-col items-center gap-3 sm:flex-row">
+              <EnlacePanel grande>Abrir panel</EnlacePanel>
+              <EnlaceRepositorio conTexto />
+            </div>
           </RevelarScroll>
         </section>
       </main>
@@ -279,8 +385,8 @@ function EnlaceRepositorio({ conTexto = false }: { conTexto?: boolean }) {
       rel="noopener noreferrer"
       aria-label={conTexto ? undefined : "Ver repositorio"}
       className={cn(
-        "payvro-btn inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-tarjeta font-semibold text-ink shadow-[0_1px_0_rgba(255,255,255,0.45)_inset,0_10px_24px_-16px_rgba(12,20,26,0.55)] hover:border-petroleo",
-        conTexto ? "px-5 text-sm" : "px-2.5",
+        "payvro-btn inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-tarjeta font-semibold text-ink shadow-[0_1px_0_rgba(255,255,255,0.45)_inset,0_10px_24px_-16px_rgba(12,20,26,0.35)] hover:border-petroleo",
+        conTexto ? "min-h-12 px-6 text-sm" : "px-2.5",
       )}
     >
       <MarcaGitHub />
@@ -301,72 +407,39 @@ function MarcaGitHub() {
 function IconoPaso({ tipo }: { tipo: (typeof PASOS)[number]["icono"] }) {
   if (tipo === "banco") {
     return (
-      <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+      <svg
+        viewBox="0 0 32 32"
+        className="size-6"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      >
         <path d="M6 13h20M8 13v9M13 13v9M19 13v9M24 13v9M6 22h20M7 26h18M16 6l11 7H5l11-7Z" />
       </svg>
     );
   }
   if (tipo === "ok") {
     return (
-      <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <svg
+        viewBox="0 0 32 32"
+        className="size-6"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      >
         <circle cx="16" cy="16" r="9" />
         <path d="m12 16.5 3 3 5.5-6" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true" fill="currentColor">
+    <svg viewBox="0 0 32 32" className="size-6" aria-hidden="true" fill="currentColor">
       <path d="M8 8h6v2H10v4H8V8Zm10 0h6v6h-2v-4h-4V8ZM8 18h2v4h4v2H8v-6Zm14 4v-4h2v6h-6v-2h4Z" />
       <path d="M13 13h2v2h-2v-2Zm4 0h2v2h-2v-2Zm-4 4h2v2h-2v-2Zm4 0h2v2h-2v-2Z" />
-    </svg>
-  );
-}
-
-function VisualCaso({ tipo }: { tipo: (typeof CASOS)[number]["visual"] }) {
-  if (tipo === "curso") {
-    return (
-      <svg viewBox="0 0 160 72" className="h-16 w-full" aria-hidden="true">
-        <rect x="28" y="10" width="104" height="52" rx="8" fill="var(--tarjeta)" stroke="var(--line)" />
-        <polygon points="74,28 74,48 92,38" fill="var(--petroleo)" />
-        <rect x="40" y="52" width="80" height="4" rx="2" fill="var(--line)" />
-        <rect x="40" y="52" width="80" height="4" rx="2" fill="var(--codi)" className="payvro-barra" />
-      </svg>
-    );
-  }
-  if (tipo === "taller") {
-    return (
-      <svg viewBox="0 0 160 72" className="h-16 w-full" aria-hidden="true" fill="none">
-        <path d="M28 50C52 16 92 62 132 22" stroke="var(--line)" strokeWidth="3" strokeLinecap="round" />
-        <path
-          d="M28 50C52 16 92 62 132 22"
-          stroke="var(--petroleo)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          className="payvro-trazo"
-        />
-        <circle cx="132" cy="22" r="4" fill="var(--orange)" />
-      </svg>
-    );
-  }
-  if (tipo === "cita") {
-    return (
-      <svg viewBox="0 0 160 72" className="h-16 w-full" aria-hidden="true">
-        <rect x="54" y="12" width="52" height="48" rx="8" fill="var(--tarjeta)" stroke="var(--line)" />
-        <path d="M54 26h52" stroke="var(--line)" />
-        <circle cx="68" cy="36" r="2.2" fill="var(--muted)" />
-        <circle cx="80" cy="36" r="2.2" fill="var(--muted)" />
-        <circle cx="92" cy="36" r="2.2" fill="var(--muted)" />
-        <circle cx="68" cy="48" r="2.2" fill="var(--muted)" />
-        <circle cx="92" cy="48" r="2.2" fill="var(--muted)" />
-        <path d="M74 44l5 5 11-12" fill="none" stroke="var(--codi)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="payvro-check" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 160 72" className="h-16 w-full" aria-hidden="true">
-      <path d="M36 34h88l-8 10H44Z" fill="var(--petroleo)" />
-      <rect x="52" y="44" width="56" height="18" rx="2" fill="var(--tarjeta)" stroke="var(--line)" />
-      <rect x="74" y="48" width="12" height="14" rx="1" fill="var(--codi)" className="payvro-isotipo-pulso" />
     </svg>
   );
 }
