@@ -18,7 +18,8 @@ test("de /panel a Liberado contra el motor, en DEMO", async ({ page, context }) 
   await page.getByRole("button", { name: "Crear cobro" }).click();
   await expect(page).toHaveURL(/\/panel\/cobros\/cob_/, { timeout: 20_000 });
   const publicId = publicIdDe(page.url());
-  const folio = (await page.getByText(/^#\d+$/).textContent())?.trim() ?? "";
+  await expect(page.getByRole("heading", { name: "Pedido de prueba", exact: true })).toBeVisible();
+  await expect(page.locator("main header")).not.toContainText(/#\d+/);
   await expect(page.getByText("Esperando pago", { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(demo(page)).toBeVisible();
 
@@ -26,6 +27,12 @@ test("de /panel a Liberado contra el motor, en DEMO", async ({ page, context }) 
   await expect(page.getByRole("button", { name: "Copiado" })).toBeVisible();
   const enlace = await page.evaluate(() => navigator.clipboard.readText());
   expect(enlace).toBe(`http://127.0.0.1:3105/pagar/${publicId}`);
+
+  await page.getByRole("button", { name: "Copiar resumen" }).click();
+  const leerResumen = () => page.evaluate(() => navigator.clipboard.readText());
+  await expect.poll(leerResumen).toMatch(/Cobro PAYVRO #\d+/);
+  const folio = Number((await leerResumen()).match(/Cobro PAYVRO #(\d+)/)?.[1]);
+  expect(folio).toBeGreaterThan(0);
 
   const pagador = await context.newPage();
   const enviados: string[] = [];
@@ -51,7 +58,7 @@ test("de /panel a Liberado contra el motor, en DEMO", async ({ page, context }) 
     has: page.locator(`a[href="/panel/cobros/${publicId}"]`),
   });
   await expect(fila).toContainText("Liberado");
-  await expect(fila.getByRole("link", { name: folio ?? "", exact: true })).toBeVisible();
+  await expect(fila.getByRole("link", { name: `#${folio}`, exact: true })).toBeVisible();
   await expect(demo(page)).toBeVisible();
 });
 
