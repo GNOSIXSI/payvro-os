@@ -19,37 +19,22 @@ export const PREGUNTAS = [
   {
     pregunta: "¿PAYVRO cobra comisión?",
     respuesta:
-      "No calcula, no guarda y no muestra una comisión sobre el pago. El dinero va de quien paga a la cuenta del negocio. CoDi no pasa por una pasarela que retenga el depósito.",
+      "No. Cobras con QR CoDi sin comisión y el dinero llega directo a tu cuenta bancaria, sin intermediarios ni retenciones.",
   },
   {
-    pregunta: "¿Cómo sabe que el pago llegó?",
+    pregunta: "¿Cómo confirma que el pago llegó?",
     respuesta:
-      "Consulta a pey con la llave de esa instalación. El cobro solo queda verificado si esa lectura coincide en el payable, el monto base, la moneda, el método y el destino. Una captura, una página de regreso o un dato del navegador no son prueba.",
+      "Consulta directo al API de pey desde tu servidor. Solo libera el pedido cuando coinciden el monto exacto, moneda MXN y método CoDi, nunca por una captura.",
   },
   {
-    pregunta: "¿Qué pasa si algo no coincide?",
+    pregunta: "¿Qué pasa si un pago no coincide?",
     respuesta:
-      "El cobro entra en cuarentena, en el estado En revisión, y no se libera solo. Una persona del negocio resuelve ese caso.",
+      "Entra en cuarentena en el estado En revisión y no se libera solo, para que una persona de tu negocio lo revise con seguridad.",
   },
   {
-    pregunta: "¿PAYVRO guarda o mueve el dinero?",
+    pregunta: "¿Puedo probarlo o instalarlo en mi servidor?",
     respuesta:
-      "No. No retiene, no enruta y no dispersa fondos. Cada instalación es un solo negocio, con su propia llave.",
-  },
-  {
-    pregunta: "¿Puedo probarlo sin llave y sin dinero real?",
-    respuesta:
-      "Sí. En DEMO el pago lo simula la propia instalación, la pantalla muestra la etiqueta DEMO y no llama a pey.",
-  },
-  {
-    pregunta: "¿El asistente puede liberar un cobro?",
-    respuesta:
-      "No. El asistente es de solo lectura y no verifica ni libera. Antes de enviar texto al proveedor configurado, PAYVRO aplica filtros para ocultar correos, CLABEs válidas, teléfonos, credenciales reconocidas y el nombre del negocio. Estos filtros no garantizan eliminar todos los datos personales. No introduzcas información sensible en el asistente.",
-  },
-  {
-    pregunta: "¿Dónde está el código?",
-    respuesta:
-      "En el repositorio público GNOSIXSI/payvro-os, con licencia FSL-1.1-ALv2. El motor de estados y de montos es TypeScript puro, separado de la interfaz.",
+      "Sí. Puedes probar la demo sin registro aquí mismo o auto-hospedarlo desde GitHub (GNOSIXSI/payvro-os, licencia FSL-1.1-ALv2) en tu propio servidor.",
   },
 ] as const;
 
@@ -118,20 +103,6 @@ function organizacion(): DocumentoJsonLd {
   };
 }
 
-function video(base: URL): DocumentoJsonLd {
-  return {
-    "@context": "https://schema.org",
-    "@type": "VideoObject",
-    name: "Recorrido de PAYVRO en 30 segundos",
-    description: "Del QR CoDi al pedido liberado, con panel en vivo y recibo PDF.",
-    thumbnailUrl: new URL("/media/payvro-os-poster.png", base).href,
-    contentUrl: new URL("/media/payvro-os-intro.mp4", base).href,
-    uploadDate: "2026-12-12T16:00:00-06:00",
-    duration: "PT30S",
-    inLanguage: "es-MX",
-  };
-}
-
 function faq(): DocumentoJsonLd {
   return {
     "@context": "https://schema.org",
@@ -149,5 +120,5 @@ function faq(): DocumentoJsonLd {
 
 export function documentosJsonLd(origen?: string | null): DocumentoJsonLd[] {
   const base = resolverMetadataBase(origen ?? process.env.NEXT_PUBLIC_APP_URL);
-  return [aplicacion(base), codigoFuente(), organizacion(), video(base), faq()];
+  return [aplicacion(base), codigoFuente(), organizacion(), faq()];
 }

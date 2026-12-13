@@ -80,14 +80,14 @@ export function LandingHome() {
             <a href="#por-que-codi" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
               Por qué CoDi
             </a>
-            <a href="#demo-video" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
-              Video
-            </a>
             <a href="#como-funciona" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
               Cómo funciona
             </a>
             <a href="#para-quien" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
               Casos
+            </a>
+            <a href="#preguntas" className="rounded-full px-3.5 py-2 text-xs font-semibold text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink">
+              Preguntas
             </a>
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -257,35 +257,6 @@ export function LandingHome() {
           </RevelarScroll>
         </section>
 
-        <section id="demo-video" aria-labelledby="video-titulo" className="bg-tarjeta py-16 sm:py-24">
-          <RevelarScroll className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6 px-5 sm:px-8">
-            <div className="max-w-2xl">
-              <p className="font-mono text-xs font-semibold tracking-wider text-petroleo uppercase">
-                Recorrido real
-              </p>
-              <h2
-                id="video-titulo"
-                className="mt-2 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance text-ink sm:text-4xl"
-              >
-                Míralo en 30 segundos.
-              </h2>
-              <p className="mt-2 text-base text-muted">Del QR al pedido liberado, con panel en vivo y recibo PDF.</p>
-            </div>
-            <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-line bg-fondo p-1.5 shadow-[0_24px_50px_-32px_rgba(12,20,26,0.35)] sm:p-2">
-              <video
-                controls
-                playsInline
-                loop
-                preload="metadata"
-                poster="/media/payvro-os-poster.png"
-                src="/media/payvro-os-intro.mp4"
-                aria-label="Recorrido de 30 segundos de PAYVRO"
-                className="aspect-video w-full rounded-[1.25rem] bg-ink object-cover"
-              />
-            </div>
-          </RevelarScroll>
-        </section>
-
         <section id="como-funciona" className="bg-fondo py-16 sm:py-24">
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
             <RevelarScroll className="mb-12 max-w-2xl">
@@ -362,12 +333,23 @@ export function LandingHome() {
             </RevelarScroll>
             <div className="mt-8 flex min-w-0 flex-col gap-4">
               {PREGUNTAS.map((item) => (
-                <article key={item.pregunta} className="min-w-0 rounded-3xl border border-line bg-tarjeta px-5 py-5 sm:px-6">
-                  <h3 className="font-display text-lg font-semibold tracking-tight text-balance text-ink">
-                    {item.pregunta}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-pretty text-muted">{item.respuesta}</p>
-                </article>
+                <details key={item.pregunta} className="group min-w-0 rounded-3xl border border-line bg-tarjeta px-5 sm:px-6">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-xl py-4 font-display text-lg font-semibold tracking-tight text-balance text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-petroleo focus-visible:ring-offset-2 focus-visible:ring-offset-tarjeta [&::-webkit-details-marker]:hidden">
+                    <span>{item.pregunta}</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      className="size-5 shrink-0 text-petroleo transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    >
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </summary>
+                  <p className="pb-5 text-sm leading-relaxed text-pretty text-muted">{item.respuesta}</p>
+                </details>
               ))}
             </div>
           </div>
@@ -417,7 +399,7 @@ export function LandingHome() {
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-muted">
               <a href="#producto" className="hover:text-ink">Producto</a>
               <a href="#por-que-codi" className="hover:text-ink">Por qué CoDi</a>
-              <a href="#demo-video" className="hover:text-ink">Video</a>
+              <a href="#como-funciona" className="hover:text-ink">Cómo funciona</a>
               <a href="#preguntas" className="hover:text-ink">Preguntas</a>
               <a href={REPOSITORIO} target="_blank" rel="noopener noreferrer" className="hover:text-ink">
                 GitHub

@@ -68,13 +68,13 @@ describe("resolverMetadataBase", () => {
 });
 
 describe("documentos JSON-LD", () => {
-  it("publica SoftwareApplication, Organization, VideoObject y FAQPage con los campos exigidos", () => {
+  it("publica los cuatro tipos JSON-LD exigidos, sin VideoObject", () => {
     delete process.env.NEXT_PUBLIC_APP_URL;
     const documentos = documentosJsonLd();
     const porTipo = new Map(documentos.map((documento) => [documento["@type"], documento]));
 
     expect([...porTipo.keys()].sort()).toEqual(
-      ["FAQPage", "Organization", "SoftwareApplication", "SoftwareSourceCode", "VideoObject"].sort(),
+      ["FAQPage", "Organization", "SoftwareApplication", "SoftwareSourceCode"].sort(),
     );
 
     for (const documento of documentos) {
@@ -106,13 +106,6 @@ describe("documentos JSON-LD", () => {
       url: "https://gnosix.io",
     });
 
-    expect(porTipo.get("VideoObject")).toMatchObject({
-      contentUrl: `${ORIGEN}/media/payvro-os-intro.mp4`,
-      thumbnailUrl: `${ORIGEN}/media/payvro-os-poster.png`,
-      uploadDate: "2026-12-12T16:00:00-06:00",
-      duration: "PT30S",
-    });
-
     const faq = porTipo.get("FAQPage");
     const entidades = faq?.mainEntity;
     expect(Array.isArray(entidades)).toBe(true);
@@ -136,7 +129,29 @@ describe("documentos JSON-LD", () => {
   });
 
   it("usa el mismo texto de preguntas que la portada y no escribe PAYVRO OS", () => {
-    expect(PREGUNTAS.length).toBeGreaterThan(0);
+    expect(PREGUNTAS).toEqual([
+      {
+        pregunta: "¿PAYVRO cobra comisión?",
+        respuesta:
+          "No. Cobras con QR CoDi sin comisión y el dinero llega directo a tu cuenta bancaria, sin intermediarios ni retenciones.",
+      },
+      {
+        pregunta: "¿Cómo confirma que el pago llegó?",
+        respuesta:
+          "Consulta directo al API de pey desde tu servidor. Solo libera el pedido cuando coinciden el monto exacto, moneda MXN y método CoDi, nunca por una captura.",
+      },
+      {
+        pregunta: "¿Qué pasa si un pago no coincide?",
+        respuesta:
+          "Entra en cuarentena en el estado En revisión y no se libera solo, para que una persona de tu negocio lo revise con seguridad.",
+      },
+      {
+        pregunta: "¿Puedo probarlo o instalarlo en mi servidor?",
+        respuesta:
+          "Sí. Puedes probar la demo sin registro aquí mismo o auto-hospedarlo desde GitHub (GNOSIXSI/payvro-os, licencia FSL-1.1-ALv2) en tu propio servidor.",
+      },
+    ]);
+    expect(PREGUNTAS).toHaveLength(4);
     for (const item of PREGUNTAS) {
       expect(item.pregunta.length).toBeGreaterThan(8);
       expect(item.respuesta.length).toBeGreaterThan(20);
@@ -250,15 +265,7 @@ describe("guías para modelos y superficie pública", () => {
     expect(guia).toMatch(/BYOK|llave propia/i);
     expect(texto("llms.txt")).toMatch(/1 prompt|un prompt/i);
     const documentos = documentosJsonLd().map((documento) => serializarJsonLd(documento));
-    const faqJsonLd = documentosJsonLd().find((documento) => documento["@type"] === "FAQPage");
-    for (const pieza of [
-      texto("README.md"),
-      texto("llms.txt"),
-      texto("public/llms.txt"),
-      guia,
-      PREGUNTAS.map((item) => item.respuesta).join("\n"),
-      ...(faqJsonLd ? [serializarJsonLd(faqJsonLd)] : []),
-    ]) {
+    for (const pieza of [texto("README.md"), texto("llms.txt"), texto("public/llms.txt"), guia]) {
       expect(pieza).toContain(politicaPrivacidad);
     }
     for (const pieza of [...documentos, texto("README.md"), texto("llms.txt"), texto("public/llms.txt"), guia]) {
