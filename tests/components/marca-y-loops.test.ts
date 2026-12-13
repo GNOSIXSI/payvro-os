@@ -19,6 +19,15 @@ describe("logo oscuro del sidebar y loops de la landing", () => {
     expect(css).toMatch(/payvro-hero-respira[^;]*infinite/);
     expect(css).toMatch(/payvro-escaneo[^;]*infinite/);
     const flujo = readFileSync(resolve(root, "components/flujo-pasos-landing.tsx"), "utf8");
+    expect(flujo).toContain("}, 3200);");
     expect(flujo).not.toContain("onMouseEnter={() => setPausado(true)}");
+    expect(flujo).not.toContain('onFocus={() => setPausado(true)}');
+    expect(flujo).not.toContain('onBlur={() => setPausado(false)}');
+    expect(flujo).toContain('type="button"');
+    expect(flujo).toContain("aria-pressed={pausado}");
+    expect(flujo).toContain('"Pausar animación"');
+    expect(flujo).toContain('"Reanudar animación"');
+    expect(flujo).toContain("onClick={() => setPausado((actual) => !actual)}");
+    expect(flujo).toContain("animationPlayState: pausado ? \"paused\" : \"running\"");
   });
 });

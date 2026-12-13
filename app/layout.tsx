@@ -33,7 +33,6 @@ export const metadata: Metadata = {
   authors: [{ name: "GNOSIX", url: "https://gnosix.io" }],
   creator: "GNOSIX",
   category: "finance",
-  alternates: { canonical: "/" },
   openGraph: {
     title: TITULO,
     description: DESCRIPCION,

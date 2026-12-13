@@ -38,11 +38,18 @@ export function FlujoPasosLanding() {
   }, [pausado]);
 
   return (
-    <ol
-      className="flex flex-col items-stretch gap-3 md:flex-row md:items-stretch md:gap-0"
-      onFocus={() => setPausado(true)}
-      onBlur={() => setPausado(false)}
-    >
+    <Fragment>
+      <div className="mb-3 flex justify-end">
+        <button
+          type="button"
+          aria-pressed={pausado}
+          onClick={() => setPausado((actual) => !actual)}
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-tarjeta px-4 text-xs font-semibold text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-petroleo"
+        >
+          {pausado ? "Reanudar animación" : "Pausar animación"}
+        </button>
+      </div>
+    <ol className="flex flex-col items-stretch gap-3 md:flex-row md:items-stretch md:gap-0">
       {PASOS_FLUJO.map((paso, idx) => {
         const enfocado = idx === activo;
         const completado = idx < activo;
@@ -63,7 +70,7 @@ export function FlujoPasosLanding() {
               )}
             >
               <div className="relative flex h-44 items-center justify-center overflow-hidden border-b border-line bg-tarjeta/80 px-5 py-4">
-                <EscenaMini tipo={paso.tipo} activo={enfocado} />
+                <EscenaMini tipo={paso.tipo} activo={enfocado} pausado={pausado} />
               </div>
 
               <div className="flex flex-1 flex-col justify-between gap-3 p-6">
@@ -82,6 +89,7 @@ export function FlujoPasosLanding() {
                 <div aria-hidden="true" className="h-1 w-full overflow-hidden rounded-full bg-line/70">
                   <div
                     key={`${paso.numero}-${enfocado ? "on" : "off"}`}
+                    style={{ animationPlayState: pausado ? "paused" : "running" }}
                     className={cn(
                       "h-full rounded-full transition-all duration-300",
                       enfocado
@@ -128,10 +136,11 @@ export function FlujoPasosLanding() {
         );
       })}
     </ol>
+  </Fragment>
   );
 }
 
-function EscenaMini({ tipo, activo }: { tipo: "qr" | "escaneo" | "recibo"; activo: boolean }) {
+function EscenaMini({ tipo, activo, pausado }: { tipo: "qr" | "escaneo" | "recibo"; activo: boolean; pausado: boolean }) {
   if (tipo === "qr") {
     return (
       <div className="flex w-full max-w-[238px] items-center justify-between gap-3 rounded-2xl border border-line bg-fondo p-3.5 shadow-xs">
@@ -139,7 +148,10 @@ function EscenaMini({ tipo, activo }: { tipo: "qr" | "escaneo" | "recibo"; activ
           <p className="text-[11px] font-medium text-muted">Consulta</p>
           <p className="font-display text-lg font-bold tracking-tight text-ink tabular-nums">$650.00</p>
           <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-codi/15 px-2 py-0.5 text-[10px] font-semibold text-codi">
-            <span className={cn("size-1.5 rounded-full bg-codi", activo && "payvro-isotipo-pulso")} />
+            <span
+              style={{ animationPlayState: pausado ? "paused" : "running" }}
+              className={cn("size-1.5 rounded-full bg-codi", activo && "payvro-isotipo-pulso")}
+            />
             WhatsApp · QR
           </span>
         </div>
@@ -175,6 +187,7 @@ function EscenaMini({ tipo, activo }: { tipo: "qr" | "escaneo" | "recibo"; activ
           </svg>
           <span
             aria-hidden="true"
+            style={{ animationPlayState: pausado ? "paused" : "running" }}
             className={cn(
               "absolute inset-x-1 top-2 h-0.5 rounded-full bg-[#00B8B2] shadow-[0_0_8px_#00B8B2]",
               activo && "payvro-escaneo",
@@ -195,7 +208,10 @@ function EscenaMini({ tipo, activo }: { tipo: "qr" | "escaneo" | "recibo"; activ
       <div className="flex items-center justify-between gap-2">
         <span className="font-display text-base font-bold text-ink tabular-nums">$650.00 MXN</span>
         <span className="inline-flex items-center gap-1 rounded-full bg-codi/15 px-2.5 py-0.5 text-[11px] font-bold text-codi">
-          <span className={cn("size-1.5 rounded-full bg-codi", activo && "payvro-isotipo-pulso")} />
+          <span
+            style={{ animationPlayState: pausado ? "paused" : "running" }}
+            className={cn("size-1.5 rounded-full bg-codi", activo && "payvro-isotipo-pulso")}
+          />
           Liberado
         </span>
       </div>

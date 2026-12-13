@@ -7,7 +7,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: ["/", "/llms.txt", "/llms-full.txt"],
-      disallow: ["/panel/", "/pagar/", "/entrar/", "/bienvenida/"],
     },
     sitemap: new URL("/sitemap.xml", base).href,
   };

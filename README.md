@@ -9,7 +9,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-FSL--1.1--ALv2-076B76" alt="Licencia FSL-1.1-ALv2"></a>
   <img src="https://img.shields.io/badge/node-24-339933" alt="Node 24">
   <a href="https://payvro-os.vercel.app"><img src="https://img.shields.io/badge/demo-en_vivo-076B76" alt="Demo en vivo"></a>
-  <img src="https://img.shields.io/badge/pruebas-320%2B38-076B76" alt="Pruebas 320+38">
 </p>
 
 # PAYVRO
@@ -127,13 +126,13 @@ DEMO y LIVE comparten el motor de estados y verificación; DEMO usa un simulador
 | Destino del dinero | La cuenta del negocio | La pasarela retiene y después deposita | La cuenta del negocio, sin comprobación automática |
 | Prueba para liberar | Lectura autenticada a pey que coincide | El aviso de la pasarela | La imagen que alguien envía |
 | Si algo no coincide | Queda **En revisión** y no se libera solo | Lo define la pasarela | Lo revisa una persona, a mano |
-| Código | Self-hosted, un negocio, [FSL-1.1-ALv2](LICENSE) | Servicio cerrado | No hay |
+| Código | Código disponible, self-hosted, un negocio, [FSL-1.1-ALv2](LICENSE) | Servicio cerrado | No hay |
 
 ## Agente con llave propia
 
 El panel incluye un asistente de solo lectura sobre los cobros de esta instalación. Puede preparar un borrador que abre `/panel/nuevo`; el dueño confirma ahí. No verifica un pago y no libera un pedido.
 
-La llave del modelo la pone el dueño en su deployment (BYOK). Antes de enviar el texto, PAYVRO anonimiza correo, CLABE válida, teléfono, credenciales y el nombre del negocio. La URL del proveedor tiene que ser HTTPS y no puede ser un host local o privado. En DEMO hay límite de sesiones, borrados y mensajes; con la llave configurada también hay límite de llamadas al modelo. El detalle está en [SECURITY.md](SECURITY.md).
+La llave del modelo la pone el dueño en su deployment (BYOK). Antes de enviar texto al proveedor configurado, PAYVRO aplica filtros para ocultar correos, CLABEs válidas, teléfonos, credenciales reconocidas y el nombre del negocio. Estos filtros no garantizan eliminar todos los datos personales. No introduzcas información sensible en el asistente. La URL del proveedor tiene que ser HTTPS y no puede ser un host local o privado. En DEMO hay límite de sesiones, borrados y mensajes; con la llave configurada también hay límite de llamadas al modelo. El detalle está en [SECURITY.md](SECURITY.md).
 
 ## Seguridad, en corto
 

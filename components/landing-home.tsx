@@ -446,9 +446,9 @@ function useAterrizaje() {
   return aterrizo;
 }
 
-function CtaPrincipal({ modo }: { modo: "demo" | "live" | undefined }) {
+export function CtaPrincipal({ modo }: { modo: "demo" | "live" | undefined }) {
   if (modo !== "demo" && modo !== "live") {
-    return <span className="inline-flex min-h-12 min-w-44" aria-hidden="true" />;
+    return <EnlacePanel grande>Entrar a PAYVRO</EnlacePanel>;
   }
   return <EnlacePanel grande>{modo === "demo" ? "Probar demo en vivo" : "Entrar al panel"}</EnlacePanel>;
 }

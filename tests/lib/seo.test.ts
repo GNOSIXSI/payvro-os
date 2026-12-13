@@ -1,6 +1,9 @@
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { CtaPrincipal } from "../../components/landing-home";
 import manifest from "../../app/manifest";
 import robots from "../../app/robots";
 import sitemap from "../../app/sitemap";
@@ -71,7 +74,7 @@ describe("documentos JSON-LD", () => {
     const porTipo = new Map(documentos.map((documento) => [documento["@type"], documento]));
 
     expect([...porTipo.keys()].sort()).toEqual(
-      ["FAQPage", "Organization", "SoftwareApplication", "VideoObject"].sort(),
+      ["FAQPage", "Organization", "SoftwareApplication", "SoftwareSourceCode", "VideoObject"].sort(),
     );
 
     for (const documento of documentos) {
@@ -86,9 +89,16 @@ describe("documentos JSON-LD", () => {
     expect(aplicacion).toMatchObject({
       name: "PAYVRO",
       operatingSystem: "Web",
-      license: "FSL-1.1-ALv2",
+      license: "https://github.com/GNOSIXSI/payvro-os/blob/main/LICENSE",
+    });
+    expect(aplicacion).not.toHaveProperty("offers");
+    expect(aplicacion).not.toHaveProperty("codeRepository");
+    expect(porTipo.get("SoftwareSourceCode")).toMatchObject({
+      "@id": "https://github.com/GNOSIXSI/payvro-os#source",
+      name: "PAYVRO",
       codeRepository: "https://github.com/GNOSIXSI/payvro-os",
-      offers: { "@type": "Offer", price: "0", priceCurrency: "MXN" },
+      programmingLanguage: "TypeScript",
+      license: "https://github.com/GNOSIXSI/payvro-os/blob/main/LICENSE",
     });
 
     expect(porTipo.get("Organization")).toMatchObject({
@@ -99,6 +109,8 @@ describe("documentos JSON-LD", () => {
     expect(porTipo.get("VideoObject")).toMatchObject({
       contentUrl: `${ORIGEN}/media/payvro-os-intro.mp4`,
       thumbnailUrl: `${ORIGEN}/media/payvro-os-poster.png`,
+      uploadDate: "2026-12-12T16:00:00-06:00",
+      duration: "PT30S",
     });
 
     const faq = porTipo.get("FAQPage");
@@ -136,6 +148,10 @@ describe("documentos JSON-LD", () => {
     expect(portada).toContain("PREGUNTAS");
     expect(portada).toContain("Probar demo en vivo");
     expect(portada).toContain("Entrar al panel");
+    const ctaSinModo = renderToStaticMarkup(React.createElement(CtaPrincipal, { modo: undefined }));
+    expect(ctaSinModo).toContain('href="/panel"');
+    expect(ctaSinModo).toContain("Entrar a PAYVRO");
+    expect(ctaSinModo).not.toContain('aria-hidden="true"');
     expect(portada).not.toContain("PAYVRO OS");
     expect(pagina).not.toMatch(/^\s*"use client"/m);
     expect(pagina).toContain("application/ld+json");
@@ -145,7 +161,7 @@ describe("documentos JSON-LD", () => {
 });
 
 describe("metadatos, robots, sitemap y manifest", () => {
-  it("declara las palabras clave y el layout las publica con canonical y categoría", () => {
+  it("declara palabras clave precisas y canonical solo en la portada", () => {
     expect(PALABRAS_CLAVE).toEqual(
       expect.arrayContaining([
         "CoDi",
@@ -155,28 +171,31 @@ describe("metadatos, robots, sitemap y manifest", () => {
         "pagos sin comisión",
         "API pey",
         "self-hosted",
-        "open source",
+        "source-available",
         "verificación bancaria",
         "Next.js",
         "Convex",
       ]),
     );
     const layout = texto("app/layout.tsx");
+    const pagina = texto("app/page.tsx");
     expect(layout).toContain("PAYVRO — Cobra con QR CoDi y verifica directo en banco");
     expect(layout).toContain("resolverMetadataBase(process.env.NEXT_PUBLIC_APP_URL)");
     expect(layout).toContain("PALABRAS_CLAVE");
-    expect(layout).toContain('canonical: "/"');
+    expect(layout).not.toContain('canonical: "/"');
     expect(layout).toContain('category: "finance"');
     expect(layout).toContain('creator: "GNOSIX"');
     expect(layout).toContain("authors:");
+    expect(pagina).toContain('export const metadata: Metadata = { alternates: { canonical: "/" } };');
   });
 
-  it("permite la portada y las guías, bloquea el panel y apunta al sitemap", () => {
+  it("permite rastrear todas las rutas y apunta al sitemap", () => {
     delete process.env.NEXT_PUBLIC_APP_URL;
     const regla = reglas();
     expect(regla.userAgent).toBe("*");
-    expect(comoLista(regla.allow).sort()).toEqual(["/", "/llms-full.txt", "/llms.txt"]);
-    expect(comoLista(regla.disallow).sort()).toEqual(["/bienvenida/", "/entrar/", "/pagar/", "/panel/"]);
+    expect(comoLista(regla.allow)).toContain("/");
+    expect(comoLista(regla.allow)).toEqual(expect.arrayContaining(["/llms-full.txt", "/llms.txt"]));
+    expect(comoLista(regla.disallow)).toEqual([]);
     expect(robots().sitemap).toBe(`${ORIGEN}/sitemap.xml`);
 
     process.env.NEXT_PUBLIC_APP_URL = "https://pay.example/algo";
@@ -192,7 +211,7 @@ describe("metadatos, robots, sitemap y manifest", () => {
       changeFrequency: "weekly",
       priority: 1,
     });
-    expect(mapa[0]?.lastModified).toBeInstanceOf(Date);
+    expect(mapa[0]).not.toHaveProperty("lastModified");
   });
 
   it("publica el manifest con el nombre, los colores y el icono claro", () => {
@@ -220,15 +239,32 @@ describe("guías para modelos y superficie pública", () => {
       PREGUNTAS.map((item) => `${item.pregunta}\n${item.respuesta}`).join("\n"),
     ];
     const guia = texto("public/llms-full.txt");
+    const politicaPrivacidad =
+      "Antes de enviar texto al proveedor configurado, PAYVRO aplica filtros para ocultar correos, CLABEs válidas, teléfonos, credenciales reconocidas y el nombre del negocio. Estos filtros no garantizan eliminar todos los datos personales. No introduzcas información sensible en el asistente.";
     expect(guia).toMatch(/En revisión/);
     expect(guia).toMatch(/FSL-1\.1-ALv2/);
     expect(guia).toMatch(/packages\/engine/);
     expect(guia).toMatch(/Stripe/);
     expect(guia).toMatch(/PayPal/);
     expect(guia).toMatch(/WhatsApp/);
-    expect(guia).toMatch(/anonim/i);
     expect(guia).toMatch(/BYOK|llave propia/i);
     expect(texto("llms.txt")).toMatch(/1 prompt|un prompt/i);
+    const documentos = documentosJsonLd().map((documento) => serializarJsonLd(documento));
+    const faqJsonLd = documentosJsonLd().find((documento) => documento["@type"] === "FAQPage");
+    for (const pieza of [
+      texto("README.md"),
+      texto("llms.txt"),
+      texto("public/llms.txt"),
+      guia,
+      PREGUNTAS.map((item) => item.respuesta).join("\n"),
+      ...(faqJsonLd ? [serializarJsonLd(faqJsonLd)] : []),
+    ]) {
+      expect(pieza).toContain(politicaPrivacidad);
+    }
+    for (const pieza of [...documentos, texto("README.md"), texto("llms.txt"), texto("public/llms.txt"), guia]) {
+      expect(pieza).not.toMatch(/open[- ]source|código abierto/i);
+    }
+    expect(texto("README.md")).not.toContain("pruebas-320%2B38");
 
     for (const pieza of piezas) {
       for (const patron of PROHIBIDO) expect(pieza).not.toMatch(patron);
@@ -237,13 +273,23 @@ describe("guías para modelos y superficie pública", () => {
 
   it("refuerza HSTS, el referrer público y noindex en la configuración", () => {
     const config = texto("next.config.ts");
-    expect(config).toContain("max-age=63072000; includeSubDomains");
+    expect(config).toContain("max-age=63072000");
+    expect(config).not.toContain("includeSubDomains");
     expect(config).toContain("strict-origin-when-cross-origin");
     expect(config).toContain('value: "no-referrer"');
     expect(config).toContain('value: "no-store"');
     expect(config).toContain('value: "noindex, nofollow"');
-    for (const ruta of ["/panel/:ruta*", "/pagar/:ruta*", "/entrar/:ruta*", "/bienvenida/:ruta*"]) {
-      expect(config).toContain(ruta);
+    for (const ruta of [
+      "/panel",
+      "/panel/:ruta*",
+      "/pagar",
+      "/pagar/:ruta*",
+      "/entrar",
+      "/entrar/:ruta*",
+      "/bienvenida",
+      "/bienvenida/:ruta*",
+    ]) {
+      expect(config).toContain(`source: "${ruta}"`);
     }
   });
 

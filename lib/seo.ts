@@ -9,7 +9,7 @@ export const PALABRAS_CLAVE = [
   "pagos sin comisión",
   "API pey",
   "self-hosted",
-  "open source",
+  "source-available",
   "verificación bancaria",
   "Next.js",
   "Convex",
@@ -44,7 +44,7 @@ export const PREGUNTAS = [
   {
     pregunta: "¿El asistente puede liberar un cobro?",
     respuesta:
-      "No. Lee los cobros de esta instalación y puede preparar un borrador. No verifica ni libera. Si configuras tu propia llave de modelo, el texto sale con correo, CLABE, teléfono y nombre del negocio anonimizados, y hay un límite de llamadas.",
+      "No. El asistente es de solo lectura y no verifica ni libera. Antes de enviar texto al proveedor configurado, PAYVRO aplica filtros para ocultar correos, CLABEs válidas, teléfonos, credenciales reconocidas y el nombre del negocio. Estos filtros no garantizan eliminar todos los datos personales. No introduzcas información sensible en el asistente.",
   },
   {
     pregunta: "¿Dónde está el código?",
@@ -88,18 +88,24 @@ function aplicacion(base: URL): DocumentoJsonLd {
     url: new URL("/", base).href,
     description:
       "Cobra con QR CoDi de monto fijo y verifica el pago directo en el banco antes de liberar el pedido.",
-    codeRepository: REPOSITORIO,
-    license: "FSL-1.1-ALv2",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "MXN",
-    },
+    license: `${REPOSITORIO}/blob/main/LICENSE`,
     author: {
       "@type": "Organization",
       name: "GNOSIX",
       url: "https://gnosix.io",
     },
+  };
+}
+
+function codigoFuente(): DocumentoJsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "@id": `${REPOSITORIO}#source`,
+    name: "PAYVRO",
+    codeRepository: REPOSITORIO,
+    programmingLanguage: "TypeScript",
+    license: `${REPOSITORIO}/blob/main/LICENSE`,
   };
 }
 
@@ -120,7 +126,7 @@ function video(base: URL): DocumentoJsonLd {
     description: "Del QR CoDi al pedido liberado, con panel en vivo y recibo PDF.",
     thumbnailUrl: new URL("/media/payvro-os-poster.png", base).href,
     contentUrl: new URL("/media/payvro-os-intro.mp4", base).href,
-    uploadDate: "2026-12-12",
+    uploadDate: "2026-12-12T16:00:00-06:00",
     duration: "PT30S",
     inLanguage: "es-MX",
   };
@@ -143,5 +149,5 @@ function faq(): DocumentoJsonLd {
 
 export function documentosJsonLd(origen?: string | null): DocumentoJsonLd[] {
   const base = resolverMetadataBase(origen ?? process.env.NEXT_PUBLIC_APP_URL);
-  return [aplicacion(base), organizacion(), video(base), faq()];
+  return [aplicacion(base), codigoFuente(), organizacion(), video(base), faq()];
 }

@@ -53,6 +53,33 @@ test("home auto-advances the phone demo through the four cobro phases", async ({
   await expect(actual).not.toHaveAttribute("data-fase", antes ?? "", { timeout: 8_000 });
 });
 
+test("the landing flow can be paused and resumed with an accessible control", async ({ page }) => {
+  await page.goto("/");
+
+  const flujo = page.locator("#como-funciona");
+  await flujo.scrollIntoViewIfNeeded();
+  const pausar = page.getByRole("button", { name: "Pausar animación" });
+  await expect(pausar).toBeVisible();
+  await expect(pausar).toHaveAttribute("aria-pressed", "false");
+  await pausar.focus();
+  await page.keyboard.press("Enter");
+
+  const reanudar = page.getByRole("button", { name: "Reanudar animación" });
+  await expect(reanudar).toHaveAttribute("aria-pressed", "true");
+  const pasoActivo = () =>
+    flujo.locator('ol > li[tabindex="0"]').evaluateAll((pasos) =>
+      pasos.findIndex((paso) => paso.querySelector(".payvro-progreso") !== null),
+    );
+  const pasoPausado = await pasoActivo();
+  expect(pasoPausado).toBeGreaterThanOrEqual(0);
+  await page.waitForTimeout(3_500);
+  expect(await pasoActivo()).toBe(pasoPausado);
+
+  await reanudar.click();
+  await expect(pausar).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(pasoActivo, { timeout: 6_000 }).not.toBe(pasoPausado);
+});
+
 test("home theme toggle stores the choice and flips the document", async ({ page }) => {
   await page.goto("/");
 
@@ -124,7 +151,8 @@ test("la portada publica descubrimiento e impide indexar el panel", async ({ pag
   }
 
   const robots = await (await request.get("/robots.txt")).text();
-  expect(robots).toContain("Disallow: /panel/");
+  expect(robots).toContain("Allow: /");
+  expect(robots).not.toContain("Disallow:");
   expect(robots).toContain("Sitemap:");
 
   const mapa = await (await request.get("/sitemap.xml")).text();
@@ -137,8 +165,23 @@ test("la portada publica descubrimiento e impide indexar el panel", async ({ pag
   expect(manifest.background_color).toBe("#F7F5F0");
 
   const inicio = await request.get("/");
-  expect(inicio.headers()["strict-transport-security"]).toBe("max-age=63072000; includeSubDomains");
+  expect(inicio.headers()["strict-transport-security"]).toBe("max-age=63072000");
   expect(inicio.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+
+  for (const ruta of [
+    "/panel",
+    "/panel/no-existe",
+    "/pagar/cob_e2e-no-existe",
+    "/entrar",
+    "/bienvenida",
+  ]) {
+    const respuesta = await request.get(ruta);
+    expect(respuesta.headers()["x-robots-tag"], ruta).toBe("noindex, nofollow");
+    if (ruta.startsWith("/panel") || ruta.startsWith("/pagar")) {
+      expect(respuesta.headers()["referrer-policy"], ruta).toBe("no-referrer");
+      expect(respuesta.headers()["cache-control"], ruta).toContain("no-store");
+    }
+  }
 
   const panel = await request.get("/panel");
   expect(panel.headers()["x-robots-tag"]).toBe("noindex, nofollow");
@@ -161,12 +204,12 @@ test("la portada publica descubrimiento e impide indexar el panel", async ({ pag
       if (typeof nodo["@type"] === "string") tipos.add(nodo["@type"]);
     }
   }
-  for (const tipo of ["SoftwareApplication", "FAQPage", "VideoObject", "Organization"]) {
+  for (const tipo of ["SoftwareApplication", "SoftwareSourceCode", "FAQPage", "VideoObject", "Organization"]) {
     expect(tipos.has(tipo)).toBe(true);
   }
 });
 
-test("home embeds the 15-second PAYVRO OS intro video", async ({ page }) => {
+test("home embeds the 30-second PAYVRO intro video", async ({ page }) => {
   await page.goto("/");
 
   const titulo = page.getByRole("heading", { name: "Míralo en 30 segundos." });
