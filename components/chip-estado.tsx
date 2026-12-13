@@ -28,14 +28,48 @@ export function ChipEstado({ etiqueta, chip }: VistaEstado) {
       <style>{ESTILOS}</style>
       <span
         className={cn(
-          "inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium",
+          "inline-flex min-h-8 items-center gap-2 rounded-full px-3 py-1 text-sm font-medium",
           "motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out",
           CLASE[chip],
         )}
       >
-        <span className="size-2 shrink-0 rounded-full bg-current" aria-hidden="true" />
+        <IconoEstado chip={chip} />
         {etiqueta}
       </span>
     </>
+  );
+}
+
+function IconoEstado({ chip }: { chip: VistaEstado["chip"] }) {
+  const animar = chip === "amber" ? "motion-safe:animate-pulse" : "";
+  if (chip === "amber") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 20 20" className={cn("size-4 shrink-0", animar)} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="10" cy="10" r="7.2" />
+        <path d="M10 5.8v4.5l2.8 1.7" />
+      </svg>
+    );
+  }
+  if (chip === "orange") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M10 2.5 1.8 17h16.4L10 2.5Z" />
+        <path d="M10 7v4m0 2.5h.01" />
+      </svg>
+    );
+  }
+  if (chip === "neutral") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="10" cy="10" r="7.2" />
+        <path d="M10 6.5v4.2m0 2.8h.01" />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="10" cy="10" r="7.2" />
+      <path d="m6.3 10.2 2.4 2.4 5-5.2" />
+    </svg>
   );
 }
