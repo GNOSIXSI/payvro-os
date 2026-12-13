@@ -51,7 +51,7 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
   const [error, setError] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [confirmarId, setConfirmarId] = useState<Id<"sesionesAgente"> | null>(null);
-  const finMensajesRef = useRef<HTMLDivElement | null>(null);
+  const historialRef = useRef<HTMLDivElement | null>(null);
   const [pista, setPista] = useState<PistaAnimacion>({ clave: "", lista: false, vistos: [], animandoId: null });
 
   const sesionActivaId: Id<"sesionesAgente"> | null =
@@ -99,8 +99,15 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
   const listaMensajes = mensajes ?? [];
 
   useEffect(() => {
-    finMensajesRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [mensajes?.length, animandoId]);
+    const historial = historialRef.current;
+    if (!historial) return;
+    const reducido = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const seguir = () => historial.scrollTo({ top: historial.scrollHeight, behavior: reducido.matches ? "instant" : "smooth" });
+    seguir();
+    const observador = new ResizeObserver(seguir);
+    if (historial.lastElementChild) observador.observe(historial.lastElementChild);
+    return () => observador.disconnect();
+  }, [sesionClave, mensajes?.length, animandoId, enviando]);
 
   if (!HAY_CONVEX) {
     return <ConfiguraConvex />;
@@ -148,8 +155,8 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
         destino = creada.sesionId;
         setSesionSeleccionada(destino);
       }
-      setEntrada("");
       await enviarMensaje({ sesionId: destino, texto: limpio });
+      setEntrada("");
     } catch (fallo) {
       setError(mensajeDeError(fallo));
     } finally {
@@ -168,27 +175,33 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
       <label htmlFor="consulta-agente" className="sr-only">
         Escribe tu consulta al Agente
       </label>
-      <div className="flex min-w-0 items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 shadow-sm transition-colors focus-within:border-ink/45 sm:px-4">
+      <div className="flex min-w-0 items-center gap-2 rounded-full border border-line bg-tarjeta py-1.5 pr-1.5 pl-4 shadow-sm focus-within:border-petroleo focus-within:ring-2 focus-within:ring-petroleo/25">
         <input
           id="consulta-agente"
           name="consulta"
           maxLength={PROMPT_AGENTE_MAX}
+          aria-describedby={entrada.length >= PROMPT_AGENTE_MAX - 40 ? "contador-agente" : undefined}
           disabled={enviando}
           value={entrada}
           onChange={(evento) => setEntrada(filtrarTextoEntrada(evento.target.value, PROMPT_AGENTE_MAX))}
           placeholder="Pregunta por tus cobros…"
           className="min-h-11 w-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted"
         />
-        <Button type="submit" disabled={enviando || entrada.trim().length === 0} className="h-11 min-h-11 shrink-0 rounded-full px-3 sm:px-4">
-          {enviando ? "Enviando…" : "Enviar"}
+        {entrada.length >= PROMPT_AGENTE_MAX - 40 && (
+          <span id="contador-agente" className="text-xs text-muted tabular-nums">{entrada.length}/{PROMPT_AGENTE_MAX}</span>
+        )}
+        <Button type="submit" aria-label="Enviar" aria-busy={enviando} disabled={enviando || !sanitizarTexto(entrada, PROMPT_AGENTE_MAX)} className="size-11 shrink-0 rounded-full p-0! dark:bg-teal-800 dark:hover:bg-teal-700">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 20V4m-7 7 7-7 7 7" />
+          </svg>
         </Button>
       </div>
     </form>
   );
 
   return (
-    <div className="relative mx-auto flex min-h-[calc(100dvh-8rem)] w-full min-w-0 max-w-2xl flex-col">
-      <header className="flex items-center justify-end gap-2 py-1">
+    <div className="relative mx-auto flex h-[calc(100dvh-15rem)] min-h-96 w-full min-w-0 max-w-2xl flex-col md:h-[calc(100dvh-8rem)]">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line pb-2">
         <button
           type="button"
           aria-expanded={drawer}
@@ -208,8 +221,9 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
       </header>
 
       {vacio ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-10 text-center">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-4 overflow-y-auto py-5 text-center">
           <Image src="/brand/payvro-isotipo-color.svg" alt="" aria-hidden="true" width={48} height={48} className="size-12" />
+          <p className="text-sm text-muted">Hola, soy el agente de PAYVRO. Puedo ayudarte con CoDi y tu negocio.</p>
           <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">¿En qué te ayudo con tus cobros hoy?</h1>
           <div className="flex max-w-xl flex-wrap justify-center gap-2">
             {CHIPS_INICIO.map((chip) => (
@@ -227,12 +241,12 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
           {enviando ? <Pildora texto="Revisando tus cobros…" /> : null}
         </div>
       ) : (
-        <div className="flex flex-1 flex-col gap-4 py-6">
+        <div ref={historialRef} role="log" aria-label="Conversación" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto py-4 [scrollbar-gutter:stable] [&>*]:shrink-0">
           <h1 className="sr-only">Agente PAYVRO</h1>
           {listaMensajes.map((mensaje) =>
             mensaje.rol === "dueno" ? (
               <div key={mensaje.mensajeId} className="flex min-w-0 justify-end">
-                <div className="max-w-[85%] break-words rounded-2xl bg-ink px-4 py-2.5 text-sm leading-relaxed text-white [overflow-wrap:anywhere]">
+                <div className="max-w-[85%] break-words rounded-2xl bg-[#142B3B] px-4 py-2.5 text-sm leading-relaxed text-white dark:bg-teal-900 [overflow-wrap:anywhere]">
                   {mensaje.texto}
                 </div>
               </div>
@@ -246,11 +260,10 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
             ),
           )}
           {enviando && animandoId === null ? <Pildora texto="Revisando tus cobros…" /> : null}
-          <div ref={finMensajesRef} />
         </div>
       )}
 
-      <div className="sticky bottom-0 mt-auto bg-paper/95 py-3 backdrop-blur-sm">
+      <div className="mt-auto shrink-0 bg-paper py-3">
         {error ? (
           <div className="mb-3">
             <MensajeOperacion texto={error} />
@@ -279,12 +292,12 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
             {sesiones.length === 0 ? (
               <p className="text-sm text-muted">Aún no hay sesiones guardadas.</p>
             ) : (
-              <ul className="flex flex-col gap-2 overflow-y-auto">
+              <ul className="flex flex-col gap-1 overflow-y-auto">
                 {sesiones.map((sesion) => {
                   const activa = sesion.sesionId === sesionActivaId;
                   const confirmar = confirmarId === sesion.sesionId;
                   return (
-                    <li key={sesion.sesionId} className="rounded-xl border border-line p-2">
+                    <li key={sesion.sesionId} className="border-b border-line py-1">
                       <div className="flex items-center gap-1">
                         <button
                           type="button"

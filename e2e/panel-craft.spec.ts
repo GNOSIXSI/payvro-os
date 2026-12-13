@@ -9,8 +9,21 @@ test("guía, tema, borrado de sesión y cierre de sesión", async ({ page }) => 
   const cuenta = page.getByRole("button", { name: /^PAYVRO · / });
   await expect(page.getByRole("complementary").getByRole("link", { name: "Ajustes", exact: true })).toHaveCount(0);
 
+  const barra = page.getByRole("complementary");
+  const logo = barra.getByRole("link", { name: "PAYVRO", exact: true });
+  const contraer = barra.getByRole("button", { name: "Contraer menú" });
+  await expect(contraer).toBeVisible();
+  expect((await contraer.boundingBox())!.x).toBeGreaterThan((await logo.boundingBox())!.x);
+  await contraer.click();
+  const expandir = barra.getByRole("button", { name: "Expandir menú" });
+  expect((await expandir.boundingBox())!.y).toBeLessThan((await logo.boundingBox())!.y);
+  await expect(barra).toHaveCSS("overflow-x", "hidden");
   await cuenta.click();
   const menu = page.getByRole("menu", { name: "Cuenta" });
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expandir.click();
+  await cuenta.click();
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "Ajustes" })).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "Cerrar sesión" })).toBeVisible();

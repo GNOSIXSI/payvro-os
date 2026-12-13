@@ -12,7 +12,7 @@ export const PASOS_GUIA = [
   },
   {
     titulo: "Crea un cobro CoDi",
-    texto: "El monto va de $0.01 a $50,000.00 MXN y el concepto admite hasta 40 caracteres.",
+    texto: "El monto va de $0.01 a $8,000.00 MXN y el concepto admite hasta 40 caracteres.",
   },
   {
     titulo: "Pregunta al Agente",

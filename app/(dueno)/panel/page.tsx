@@ -100,7 +100,7 @@ function InicioListo({
           destacado={resumen.enRevision > 0}
           pie={
             resumen.enRevision > 0 ? (
-              <Link href="/panel/cobros?estado=en_revision" className="font-semibold text-[#7A3500] underline">
+              <Link href="/panel/cobros?estado=en_revision" className="font-semibold text-[#7A3500] underline dark:text-amber-200">
                 Revisar en cuarentena
               </Link>
             ) : undefined

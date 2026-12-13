@@ -77,9 +77,11 @@ test("con nombre, /panel no redirige y muestra inicio, grafica, tarjetas y DEMO"
   await expect(page.getByText("Modo DEMO: estos cobros son de práctica y no se mueve dinero real.")).toBeVisible();
   await expect(page.getByText("DEMO", { exact: true }).first()).toBeVisible();
 
-  const grafica = page.getByRole("region", { name: "Cobros liberados por día de creación" });
+  const grafica = page.getByRole("region", { name: "Cobros verificados (últimos 7 días)" });
   await expect(grafica).toBeVisible();
-  await expect(grafica).toContainText("Suma por día de creación:");
+  await expect(grafica).not.toContainText("Suma por día de creación:");
+  await expect(grafica.getByRole("listitem")).toHaveCount(0);
+  await expect(grafica).toHaveAccessibleDescription(/^Total: /);
 
   for (const entrada of NUBE) {
     await expect(page.getByRole("link", { name: entrada, exact: true })).toHaveCount(0);

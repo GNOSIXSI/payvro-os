@@ -240,7 +240,7 @@ export function LandingHome() {
                     <span aria-hidden="true" className="mt-0.5 font-bold text-[#147A40] dark:text-[#4ADE80]">✓</span>
                     <span>
                       <strong>Sin comisiones de pasarela ni tarifas por tarjeta</strong> en cobros CoDi (límites según tu
-                      banco y MTU, hasta $50,000 MXN en PAYVRO).
+                      banco y MTU, hasta $8,000 MXN en PAYVRO).
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">

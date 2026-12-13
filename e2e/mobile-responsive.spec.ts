@@ -28,7 +28,12 @@ test("interfaces móviles y progresión reactiva de estados del cobro", async ({
       await esperarSinDesborde(page);
       await cajon.getByRole("button", { name: "Cerrar" }).click();
       await page.getByRole("button", { name: "+ Nueva" }).click();
-      await page.getByLabel("Escribe tu consulta al Agente").fill("Resumen de hoy");
+      const entrada = page.getByLabel("Escribe tu consulta al Agente");
+      await entrada.fill("a".repeat(275));
+      await expect(page.getByText("275/280")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Enviar" }).locator("svg")).toBeVisible();
+      await entrada.fill("Resumen de hoy");
+      await expect(page.getByText("275/280")).toHaveCount(0);
       await page.getByRole("button", { name: "Enviar" }).click();
       await expect(page.getByText("Total registrados:")).toBeVisible({ timeout: 15_000 });
       await esperarSinDesborde(page);
@@ -42,7 +47,12 @@ test("interfaces móviles y progresión reactiva de estados del cobro", async ({
   await esperarSinDesborde(page);
   await page.goto(`/panel/cobros/${cobroPagado}`);
   const progresoDueno = page.getByRole("region", { name: "Progreso del cobro" });
-  await expect(progresoDueno).toContainText("Esperando pago CoDi");
+  await expect(progresoDueno.locator('[aria-current="step"]')).toContainText("Esperando pago CoDi");
+  await expect(page.locator("main header")).not.toContainText(/#\d+/);
+  for (const nombre of ["Copiar link", "Copiar resumen", "Descargar QR (PNG)", "Ocultar QR", "Exportar PDF", "Enviar por WhatsApp"]) {
+    const accion = page.getByRole(nombre.includes("WhatsApp") ? "link" : "button", { name: nombre, exact: true });
+    await expect(accion).toHaveCSS("height", "44px");
+  }
   await esperarSinDesborde(page);
 
   const pagadorPagado = await context.newPage();
@@ -55,7 +65,7 @@ test("interfaces móviles y progresión reactiva de estados del cobro", async ({
 
   await pagadorPagado.getByRole("button", { name: "Simular pago", exact: true }).click();
   await expect(progresoPagador).toContainText("Confirmado", { timeout: 20_000 });
-  await expect(progresoDueno).toContainText("Liberado", { timeout: 20_000 });
+  await expect(progresoDueno).toContainText("Liberado ✓ — completado", { timeout: 20_000 });
   await esperarSinDesborde(page);
   await esperarSinDesborde(pagadorPagado);
   await pagadorPagado.close();

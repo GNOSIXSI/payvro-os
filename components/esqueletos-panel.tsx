@@ -8,7 +8,7 @@ type RegionProps = {
 
 function RegionEsqueleto({ mensaje, className = "", children }: RegionProps) {
   return (
-    <section role="status" aria-live="polite" aria-busy="true" className={className}>
+    <section role="status" aria-live="polite" aria-busy="true" className={`min-w-0 overflow-x-clip motion-safe:animate-[esqueleto-entrada_180ms_ease-out_both] ${className}`}>
       <span className="sr-only">{mensaje}</span>
       {children}
     </section>

@@ -18,7 +18,7 @@ export function BotonCopiar({
   }
 
   return (
-    <Button type="button" onClick={() => void copiar()} className="min-h-11">
+    <Button type="button" onClick={() => void copiar()} variant="outline" className="h-11 rounded-lg">
       {copiado ? "Copiado" : etiqueta}
     </Button>
   );

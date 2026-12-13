@@ -89,7 +89,7 @@ test.describe("Inicio montado", () => {
     });
     await abrir(page, frontera);
     await expect(page.getByRole("table")).toContainText("Esperando pago");
-    await expect(grafica(page)).toContainText(textoTotal(0));
+    await comprobarTotal(page, 0);
 
     publicar(
       frontera,
@@ -99,7 +99,7 @@ test.describe("Inicio montado", () => {
     );
 
     await expect(page.getByRole("row", { name: /Mesa uno/ })).toContainText("Liberado");
-    await expect(grafica(page)).toContainText(textoTotal(MONTO_MESA));
+    await comprobarTotal(page, MONTO_MESA);
   });
 
   test("mantiene viva la primera página después de cargar la segunda", async ({ page }) => {
@@ -110,12 +110,12 @@ test.describe("Inicio montado", () => {
     });
     await abrir(page, frontera);
     await expect(page.getByRole("row", { name: /Mesa uno/ })).toContainText("Esperando pago");
-    await expect(grafica(page)).toContainText(textoTotal(MONTO_FILA));
+    await comprobarTotal(page, MONTO_FILA);
 
     publicar(frontera, null, liberarPrimero(primera));
 
     await expect(page.getByRole("row", { name: /Mesa uno/ })).toContainText("Liberado");
-    await expect(grafica(page)).toContainText(textoTotal(MONTO_FILA * 2));
+    await comprobarTotal(page, MONTO_FILA * 2);
   });
 });
 
@@ -145,9 +145,11 @@ test.describe("Gráfica en el borde del calendario de la ciudad de México", () 
     });
     await abrir(page, frontera, ahora);
 
-    await expect(grafica(page)).toContainText(textoTotal(111 + 333));
-    await expect(dia(page, "14 nov")).toContainText(formatoMXN(111));
-    await expect(dia(page, "20 nov")).toContainText(formatoMXN(333));
+    await comprobarTotal(page, 111 + 333);
+    const detalle = await grafica(page).locator("span[hidden]").textContent();
+    expect(detalle).toContain(`14 nov: ${formatoMXN(111)}`);
+    expect(detalle).toContain(`20 nov: ${formatoMXN(333)}`);
+    expect(detalle).not.toMatch(/13 nov|21 nov/);
     await expect(grafica(page).getByText("13 nov")).toHaveCount(0);
     await expect(grafica(page).getByText("21 nov")).toHaveCount(0);
   });
@@ -372,15 +374,12 @@ function esRegistro(valor: unknown): valor is Record<string, unknown> {
 }
 
 function grafica(page: Page) {
-  return page.getByRole("region", { name: "Cobros liberados por día de creación" });
+  return page.getByRole("region", { name: "Cobros verificados (últimos 7 días)" });
 }
 
-function dia(page: Page, etiqueta: string) {
-  return grafica(page).getByRole("listitem").filter({ hasText: etiqueta });
-}
-
-function textoTotal(centavos: number): string {
-  return `Suma por día de creación: ${formatoMXN(centavos)}`;
+async function comprobarTotal(page: Page, centavos: number) {
+  await expect(grafica(page).locator("span[hidden]")).toContainText(`Total: ${formatoMXN(centavos)}.`);
+  await expect(grafica(page)).toHaveAccessibleDescription(/^Total: /);
 }
 
 function resumen(verificadoHoyCentavos: number): Resumen {
