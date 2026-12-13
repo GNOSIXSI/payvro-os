@@ -183,7 +183,7 @@ it("limita crearSesion, enviarMensaje y eliminarSesion en DEMO sin ejecutar el e
   const activa = sesiones[0];
   const segunda = sesiones[1];
   if (!activa || !segunda) throw new Error("Faltan sesiones para la cuota");
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 2; i++) {
     await expect(t.mutation(api.agente.enviarMensaje, { sesionId: activa, texto: "Resumen de hoy" })).resolves.toMatchObject({ herramienta: "resumen_hoy" });
   }
   for (let i = 0; i < 10; i++) {

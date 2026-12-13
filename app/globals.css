@@ -545,6 +545,11 @@ select:focus-visible {
   animation: payvro-entrada-suave 280ms var(--ease-out) 80ms both;
 }
 
+@keyframes esqueleto-entrada {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @keyframes payvro-panel-llegada {
   from {
     opacity: 0.01;

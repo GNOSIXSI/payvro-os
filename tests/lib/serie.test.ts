@@ -8,20 +8,17 @@ const HOY_0030_MEXICO = new Date("2026-11-15T06:30:00.000Z");
 describe("rotuloIngresos", () => {
   it("does not present creation-day buckets as daily income or a weekly total", () => {
     expect(rotuloIngresos({ porCreacion: true, parcial: false })).toEqual({
-      titulo: "Cobros liberados por día de creación",
-      prefijo: "Suma por día de creación",
+      titulo: "Cobros verificados (últimos 7 días)",
       aviso: null,
     });
     expect(rotuloIngresos({ porCreacion: true, parcial: true })).toEqual({
-      titulo: "Cobros liberados por día de creación",
-      prefijo: "Suma por día de creación",
+      titulo: "Cobros verificados (últimos 7 días)",
       aviso: "Datos parciales",
     });
-    expect(rotuloIngresos({ porCreacion: false, parcial: true }).prefijo).toBe("Suma de la muestra");
+    expect(rotuloIngresos({ porCreacion: false, parcial: true }).titulo).toBe("Muestra de cobros liberados");
     expect(rotuloIngresos({ porCreacion: false, parcial: true }).aviso).toBe("Datos parciales");
     expect(rotuloIngresos({ porCreacion: false, parcial: false })).toEqual({
       titulo: "Ingresos de los últimos 7 días",
-      prefijo: "Total de la semana",
       aviso: null,
     });
   });

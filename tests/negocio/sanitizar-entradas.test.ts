@@ -31,7 +31,7 @@ describe("entradas sanitizadas", () => {
     await expect(
       t.mutation(api.cobros.crear, {
         concepto: "Pedido de ejemplo",
-        montoCentavos: 5_000_001,
+        montoCentavos: 800_001,
         claveIdempotencia: "monto-sobre-codi-001",
         tipo: "qr",
       }),
@@ -39,17 +39,17 @@ describe("entradas sanitizadas", () => {
 
     const creado = await t.mutation(api.cobros.crear, {
       concepto: "  Consulta   <b>dental</b>  ",
-      montoCentavos: 5_000_000,
+      montoCentavos: 800_000,
       claveIdempotencia: "concepto-limpio-0001",
     });
     await expect(t.query(api.cobros.obtener, { publicId: creado.publicId })).resolves.toMatchObject({
       concepto: "Consulta bdental/b",
-      montoCentavos: 5_000_000,
+      montoCentavos: 800_000,
     });
 
     const enlace = await t.mutation(api.cobros.crear, {
       concepto: "Pedido de ejemplo",
-      montoCentavos: 5_000_001,
+      montoCentavos: 800_001,
       tipo: "link",
       claveIdempotencia: "link-sobre-codi-0001",
     });

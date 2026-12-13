@@ -86,6 +86,7 @@ export function ProgresoEstadoCobro({
         {pasos.map((paso, indice) => {
           const completado = revision ? indice < 2 : indice < indiceActual;
           const actual = !revision && indice === indiceActual;
+          const finalizado = completado && indice === pasos.length - 1;
           const descripcion = revision && indice === 2
             ? "El pago requiere revisión antes de confirmarse."
             : revision && indice === 3
@@ -100,21 +101,30 @@ export function ProgresoEstadoCobro({
             <li
               key={paso.etiqueta}
               aria-current={actual ? "step" : undefined}
-              className="flex min-w-0 items-start gap-3"
+              className="relative flex min-w-0 items-start gap-3"
             >
+              {indice < pasos.length - 1 && (
+                <span aria-hidden="true" className="absolute top-7 -bottom-3 left-3.5 w-px bg-line">
+                  <span className={cn("block h-full origin-top bg-petroleo motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out", completado ? "scale-y-100" : "scale-y-0")} />
+                </span>
+              )}
               <span
                 aria-hidden="true"
                 className={cn(
-                  "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out",
+                  "relative mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out",
                   completado
-                    ? "border-petroleo bg-petroleo text-white"
+                    ? finalizado
+                      ? "border-emerald-700 bg-emerald-700 text-white ring-4 ring-emerald-500/15"
+                      : "border-petroleo bg-petroleo text-white"
                     : actual
                       ? "border-petroleo bg-petroleo/10 text-petroleo dark:border-[#00B8B2] dark:bg-[#00B8B2]/15 dark:text-[#7BF4EF]"
                       : "border-line bg-tarjeta text-muted",
                 )}
               >
                 {completado ? <IconoListo /> : actual && estado === "esperando_pago" && indice === 1 ? (
-                  <span className="size-2.5 rounded-full bg-current motion-safe:animate-pulse" />
+                  <span className="relative size-2.5 rounded-full bg-current">
+                    <span className="absolute inset-0 rounded-full bg-current motion-safe:animate-ping" />
+                  </span>
                 ) : (
                   indice + 1
                 )}
@@ -122,8 +132,8 @@ export function ProgresoEstadoCobro({
               <div className="min-w-0 flex-1 pb-1">
                 <p
                   className={cn(
-                    "break-words text-sm font-semibold",
-                    completado || actual ? "text-ink" : "text-muted",
+                    "break-words text-sm font-semibold motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out",
+                    finalizado ? "text-emerald-800 dark:text-emerald-300" : completado || actual ? "text-ink" : "text-muted",
                     actual && estado === "esperando_pago" ? "text-petroleo dark:text-[#7BF4EF]" : "",
                   )}
                 >

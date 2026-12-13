@@ -29,7 +29,7 @@ export function Sidebar({ children }: { children: ReactNode }) {
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-line bg-white md:flex",
+        "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-line bg-white md:flex",
         colapsado ? "w-[68px]" : "w-64",
       )}
     >
@@ -48,7 +48,7 @@ export function SidebarTrigger() {
   return (
     <button
       type="button"
-      className="payvro-btn inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-paper hover:text-ink"
+      className="payvro-btn inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-paper hover:text-ink"
       aria-pressed={colapsado}
       aria-label={etiqueta}
       title={etiqueta}

@@ -51,8 +51,8 @@ export function MenuPerfil({
           role="menu"
           aria-label="Cuenta"
           className={cn(
-            "absolute z-30 w-56 rounded-xl border border-line bg-white p-1 shadow-lg",
-            compacto && hacia === "arriba" ? "bottom-0 left-full ml-2" : undefined,
+            "z-30 w-56 rounded-xl border border-line bg-white p-1 shadow-lg",
+            compacto && hacia === "arriba" ? "fixed bottom-4 left-[76px]" : "absolute",
             compacto && hacia === "abajo" ? "top-full right-0 mt-2" : undefined,
             !compacto && hacia === "arriba" ? "bottom-full left-0 mb-2 w-full" : undefined,
             !compacto && hacia === "abajo" ? "top-full right-0 mt-2" : undefined,

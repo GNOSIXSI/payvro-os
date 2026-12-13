@@ -35,7 +35,7 @@ export function LineaDeTiempo({ entradas }: { entradas: readonly EntradaBitacora
         const esUltimoHito = idx === HITOS.length - 1;
 
         return (
-          <li key={hito.tipo} className="relative flex gap-3.5 pb-5 last:pb-0">
+          <li key={hito.tipo} className="relative flex gap-3 pb-3 last:pb-0">
             {!esUltimoHito ? (
               <span
                 aria-hidden="true"
