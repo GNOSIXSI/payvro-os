@@ -79,8 +79,8 @@ export function PantallaCarga({
 
 export function CargaPayvro({ mensaje = "Preparando tu panel…" }: { mensaje?: string }) {
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-paper px-6 py-12">
-      <div role="status" className="payvro-entrada flex max-w-sm flex-col items-center gap-4 text-center">
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#F7F5F0] px-6 py-12">
+      <div role="status" className="payvro-entrar-tarjeta flex max-w-sm flex-col items-center gap-6 text-center">
         <Image
           src="/brand/payvro-isotipo-color.svg"
           alt=""
@@ -90,8 +90,23 @@ export function CargaPayvro({ mensaje = "Preparando tu panel…" }: { mensaje?: 
           priority
           className="payvro-isotipo-pulso size-12 shrink-0"
         />
-        <p className="text-sm font-medium text-ink">{mensaje}</p>
+        <p className="text-sm font-medium text-[#142B3B]">{mensaje}</p>
+        <div className="h-0.5 w-28 overflow-hidden rounded-full bg-[#142B3B]/10" aria-hidden="true">
+          <div
+            className="payvro-progreso h-full w-full rounded-full"
+            style={{ backgroundImage: "linear-gradient(90deg, #00B8B2, #EF006D, #FFC400, #FF7900)" }}
+          />
+        </div>
       </div>
+    </div>
+  );
+}
+
+export function CargaAcceso() {
+  return (
+    <div role="status" className="flex flex-col items-center">
+      <p className="sr-only">Cargando acceso…</p>
+      <span aria-hidden="true" className="payvro-carga-minima" />
     </div>
   );
 }

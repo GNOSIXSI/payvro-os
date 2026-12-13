@@ -31,7 +31,7 @@ export function ShellPanel({
           <SidebarInset>
             {modo === "demo" ? <BandaDemo /> : null}
             <EncabezadoMovil nombre={nombre} />
-            <main className="payvro-entrada min-w-0 px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-10">{children}</main>
+            <main className="payvro-panel-llegada min-w-0 px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-10">{children}</main>
           </SidebarInset>
         </div>
         <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white/95 backdrop-blur-sm md:hidden">
