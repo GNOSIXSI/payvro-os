@@ -4,6 +4,17 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+const mocks = vi.hoisted(() => ({
+  auth: { isLoaded: false, isSignedIn: false },
+  replace: vi.fn(),
+}));
+
+vi.mock("@clerk/react", () => ({ useAuth: () => mocks.auth }));
+vi.mock("@clerk/nextjs", () => ({
+  SignIn: () => React.createElement("div", { "data-component": "clerk-sign-in" }),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }) }));
+
 vi.mock("next/image", () => ({
   default: (props: Record<string, unknown>) =>
     React.createElement("img", {
@@ -15,6 +26,7 @@ vi.mock("next/image", () => ({
 }));
 
 import { CargaAcceso, CargaPayvro } from "../../components/carga-payvro";
+import { EntrarClerk } from "../../components/entrar-clerk";
 
 const root = resolve(process.cwd());
 const leer = (ruta: string) => readFileSync(resolve(root, ruta), "utf8");
@@ -51,6 +63,42 @@ describe("pantalla /entrar", () => {
     expect(reducido).toContain(".payvro-entrar-tarjeta");
     expect(reducido).toContain(".payvro-panel-llegada");
     expect(reducido).toContain(".payvro-carga-minima");
+  });
+});
+
+describe("transición desde /entrar", () => {
+  it("mientras Clerk hidrata muestra solo el esqueleto estructural, no el formulario oculto", () => {
+    mocks.auth.isLoaded = false;
+    mocks.auth.isSignedIn = false;
+    const html = renderToStaticMarkup(React.createElement(EntrarClerk));
+
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+    expect(html).toContain("Cargando formulario de acceso…");
+    expect(html).not.toContain('data-component="clerk-sign-in"');
+    expect(html).not.toContain("payvro-carga-minima");
+    expect(html).not.toContain("Abriendo PAYVRO…");
+  });
+
+  it("cuando la sesión ya existe muestra una sola transición y no monta Clerk ni su redirect", () => {
+    mocks.auth.isLoaded = true;
+    mocks.auth.isSignedIn = true;
+    const html = renderToStaticMarkup(React.createElement(EntrarClerk));
+    const source = leer("components/entrar-clerk.tsx");
+
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+    expect(html).toContain("Abriendo PAYVRO…");
+    expect(html).not.toContain('data-component="clerk-sign-in"');
+    expect(html).not.toContain("Cargando acceso…");
+    expect(source).not.toContain("forceRedirectUrl");
+  });
+
+  it("cuando Clerk está listo muestra el formulario sin otro loader", () => {
+    mocks.auth.isLoaded = true;
+    mocks.auth.isSignedIn = false;
+    const html = renderToStaticMarkup(React.createElement(EntrarClerk));
+
+    expect(html).toContain('data-component="clerk-sign-in"');
+    expect(html).not.toContain('role="status"');
   });
 });
 

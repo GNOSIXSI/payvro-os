@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "convex/react";
-import { CargaSeccion } from "@/components/carga-payvro";
+import { EsqueletoInicio } from "@/components/esqueletos-panel";
 import { ConfiguraConvex } from "@/components/configura-convex";
 import { GraficaIngresos } from "@/components/grafica-ingresos";
 import { Monto } from "@/components/monto";
@@ -40,8 +40,8 @@ export default function PanelPage() {
   return (
     <>
       <SuscripcionesCobros cursores={serie.cursores} onPagina={serie.reportar} />
-      {resumenRemoto === undefined || !serie.estado.completo ? (
-        <CargaSeccion mensaje="Cargando cobros…" />
+      {negocio === undefined || resumenRemoto === undefined || !serie.estado.completo ? (
+        <EsqueletoInicio />
       ) : (
         <InicioListo
           negocio={negocio ?? undefined}

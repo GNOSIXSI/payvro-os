@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { CargaSeccion } from "@/components/carga-payvro";
+import { EsqueletoDetalleCobro } from "@/components/esqueletos-panel";
 import { ConfiguraConvex } from "@/components/configura-convex";
 import { DetalleCobro, type DetalleCobroDatos } from "@/components/detalle-cobro";
 import type { EntradaBitacora } from "@/components/linea-de-tiempo";
@@ -32,7 +32,7 @@ export default function CobroDetallePage() {
     return <ConfiguraConvex />;
   }
   if (remoto === undefined || bitacoraRemota === undefined) {
-    return <CargaSeccion mensaje="Cargando cobro…" />;
+    return <EsqueletoDetalleCobro />;
   }
   if (!cobro) {
     return <h1 className="text-ink">Este cobro no existe o ya no está disponible.</h1>;

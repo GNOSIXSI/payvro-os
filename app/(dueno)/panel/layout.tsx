@@ -27,7 +27,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
     }
   }, [foto.lista, decision.mostrarAsistente, router]);
 
-  if (foto.lista && ((HAY_CONVEX && negocio === undefined) || decision.mostrarAsistente)) {
+  if (foto.lista && decision.mostrarAsistente && (!HAY_CONVEX || negocio !== undefined)) {
     return <PantallaCarga mensaje="Abriendo tu panel…" />;
   }
 

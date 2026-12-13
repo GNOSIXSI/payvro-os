@@ -17,7 +17,7 @@ vi.mock("next/link", () => ({
     React.createElement("a", { href, ...rest }, children),
 }));
 
-import { CargaPayvro, CargaSeccion, PantallaCarga } from "../../components/carga-payvro";
+import { CargaAcceso, CargaPayvro, CargaSeccion, PantallaCarga } from "../../components/carga-payvro";
 
 describe("PantallaCarga", () => {
   it("renders the PAYVRO isotipo and status without escape clutter on initial load", () => {
@@ -64,12 +64,21 @@ describe("CargaPayvro", () => {
   it("muestra el isotipo y Preparando tu panel sin salida de reintento", () => {
     const html = renderToStaticMarkup(React.createElement(CargaPayvro));
 
-    expect(html).toContain('role="status"');
+    expect(html.match(/role="status"/g)).toHaveLength(1);
     expect(html).toContain("/brand/payvro-isotipo-color.svg");
     expect(html).toContain("payvro-isotipo-pulso");
     expect(html).toContain("Preparando tu panel…");
     expect(html).not.toContain("Reintentar");
     expect(html).not.toContain("Volver al inicio");
+  });
+});
+
+describe("CargaAcceso", () => {
+  it("conserva la exportación compacta accesible para callers existentes", () => {
+    const html = renderToStaticMarkup(React.createElement(CargaAcceso));
+
+    expect(html).toContain('role="status"');
+    expect(html).toContain("Cargando acceso…");
   });
 });
 
