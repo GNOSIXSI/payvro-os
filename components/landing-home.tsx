@@ -386,15 +386,6 @@ export function LandingHome() {
               <span className="font-display text-sm font-semibold tracking-[0.14em] text-ink">
                 PAYVRO · Hecho en México
               </span>
-              <span aria-hidden="true" className="text-line">·</span>
-              <a
-                href="https://gnosix.io"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-semibold tracking-wide text-muted transition-colors hover:text-ink"
-              >
-                Powered by <span className="text-ink">GNOSIX</span>
-              </a>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-muted">
               <a href="#producto" className="hover:text-ink">Producto</a>
