@@ -16,12 +16,12 @@ export default async function EntrarPage() {
     }
   }
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#F7F5F0] px-5 py-12 text-ink">
-      <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#F7F5F0] px-5 py-16 text-ink">
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center">
+        <Link href="/" className="payvro-entrar-marca inline-flex min-h-11 items-center gap-2.5">
           <Image
             src="/brand/payvro-isotipo-color.svg"
-            alt="PAYVRO"
+            alt=""
             width={34}
             height={34}
             className="size-[34px] shrink-0"
@@ -29,16 +29,18 @@ export default async function EntrarPage() {
           />
           <span className="font-display text-lg font-semibold tracking-[0.14em] text-ink">PAYVRO</span>
         </Link>
-        <h1 className="text-center font-display text-lg font-semibold tracking-tight text-muted">
-          Entrar al panel
-        </h1>
-        {disponible ? (
-          <ProveedorClerk>
-            <EntrarClerk />
-          </ProveedorClerk>
-        ) : (
-          <p className="text-center text-sm text-muted">El acceso al panel todavía no está configurado.</p>
-        )}
+        <h1 className="sr-only">Inicia sesión en PAYVRO</h1>
+        <div className="mt-8 w-full">
+          {disponible ? (
+            <ProveedorClerk>
+              <EntrarClerk />
+            </ProveedorClerk>
+          ) : (
+            <p className="payvro-entrar-tarjeta text-center text-sm text-muted">
+              El acceso al panel todavía no está configurado.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

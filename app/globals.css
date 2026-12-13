@@ -526,6 +526,71 @@ select:focus-visible {
   animation: payvro-isotipo-pulso 1.8s ease-in-out infinite;
 }
 
+@keyframes payvro-entrada-suave {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.payvro-entrar-marca {
+  animation: payvro-entrada-suave 260ms var(--ease-out) both;
+}
+
+.payvro-entrar-tarjeta {
+  animation: payvro-entrada-suave 280ms var(--ease-out) 80ms both;
+}
+
+@keyframes payvro-panel-llegada {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.payvro-panel-llegada {
+  animation: payvro-panel-llegada 280ms var(--ease-out) 40ms both;
+}
+
+.payvro-carga-minima {
+  position: relative;
+  display: block;
+  width: 4.5rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(20 43 59 / 10%);
+}
+
+.payvro-carga-minima::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 40%;
+  border-radius: inherit;
+  background: #076b76;
+  animation: payvro-carga-minima 1.1s var(--ease-out) infinite;
+}
+
+@keyframes payvro-carga-minima {
+  from {
+    transform: translate3d(-120%, 0, 0);
+  }
+  to {
+    transform: translate3d(280%, 0, 0);
+  }
+}
+
 .payvro-btn {
   transition:
     transform 160ms var(--ease-out),
@@ -544,6 +609,9 @@ select:focus-visible {
   }
 
   .payvro-entrada,
+  .payvro-entrar-marca,
+  .payvro-entrar-tarjeta,
+  .payvro-panel-llegada,
   .payvro-hero-respira,
   .payvro-hero-sube,
   .payvro-isotipo-pulso,
@@ -569,6 +637,16 @@ select:focus-visible {
     opacity: 0;
   }
 
+  .payvro-entrar-tarjeta .payvro-progreso {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .payvro-carga-minima::after {
+    animation: none;
+  }
+
   .payvro-trazo {
     stroke-dashoffset: 0;
   }
@@ -579,6 +657,9 @@ select:focus-visible {
     transform: none;
   }
 
+  .payvro-entrar-marca,
+  .payvro-entrar-tarjeta,
+  .payvro-panel-llegada,
   .revelar-scroll,
   .revelar-scroll[data-revelado="no"],
   .revelar-scroll[data-revelado="si"] {

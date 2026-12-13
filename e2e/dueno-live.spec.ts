@@ -174,7 +174,9 @@ test("la sesión Clerk abre el panel solo si Convex autoriza al dueño; el pagad
       const page = await context.newPage();
       await page.goto("/panel/nuevo");
       await expect(page).toHaveURL(/\/entrar(?:\?|$)/);
-      await expect(page.getByRole("heading", { name: "Entrar al panel" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Inicia sesión en PAYVRO" })).toHaveCount(1);
+      await expect(page.getByRole("link", { name: "PAYVRO" })).toBeVisible();
+      await expect(page.getByText("Entrar al panel")).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Crear cobro" })).toHaveCount(0);
       const antesDelPagador = consultas.length;
       await page.goto(`/pagar/cob_${"0".repeat(25)}1`);

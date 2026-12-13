@@ -4,7 +4,7 @@ import { SignIn } from "@clerk/nextjs";
 import { useAuth } from "@clerk/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { CargaPayvro, CargaSeccion } from "@/components/carga-payvro";
+import { CargaAcceso, CargaPayvro } from "@/components/carga-payvro";
 
 const APARIENCIA_CLERK = {
   variables: {
@@ -35,25 +35,28 @@ export function EntrarClerk() {
 
   if (isLoaded && isSignedIn) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F7F5F0]">
-        <CargaPayvro mensaje="Abriendo tu panel…" />
+      <div className="fixed inset-0 z-50 overflow-hidden bg-[#F7F5F0]">
+        <CargaPayvro mensaje="Abriendo PAYVRO…" />
       </div>
     );
   }
 
   return (
-    <div className="relative flex min-h-[380px] w-full items-center justify-center">
+    <div className="relative min-h-[30rem] w-full">
       {!isLoaded ? (
-        <div className="absolute inset-0 z-10 flex items-center justify-center">
-          <CargaSeccion mensaje="Cargando acceso…" />
+        <div className="absolute inset-x-0 top-16 z-10 flex justify-center">
+          <CargaAcceso />
         </div>
       ) : null}
-      <div className={isLoaded ? "opacity-100 transition-opacity duration-200" : "opacity-0"}>
-        <SignIn
-          routing="hash"
-          forceRedirectUrl="/panel"
-          appearance={APARIENCIA_CLERK}
-        />
+      <div
+        className={
+          isLoaded
+            ? "payvro-entrar-tarjeta flex w-full justify-center"
+            : "pointer-events-none flex w-full justify-center opacity-0"
+        }
+        aria-hidden={isLoaded ? undefined : true}
+      >
+        <SignIn routing="hash" forceRedirectUrl="/panel" appearance={APARIENCIA_CLERK} />
       </div>
     </div>
   );
