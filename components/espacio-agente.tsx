@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { CargaSeccion } from "@/components/carga-payvro";
+import { EsqueletoAsistente } from "@/components/esqueletos-panel";
 import { ConfiguraConvex } from "@/components/configura-convex";
 import { MensajeOperacion } from "@/components/mensaje-operacion";
 import { TarjetaDatosAgente, type DatosAgente } from "@/components/tarjetas-agente";
@@ -107,7 +107,7 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
   }
 
   if (sesiones === undefined) {
-    return <CargaSeccion mensaje="Cargando sesiones del Agente…" />;
+    return <EsqueletoAsistente />;
   }
 
   async function manejarNuevaSesion() {

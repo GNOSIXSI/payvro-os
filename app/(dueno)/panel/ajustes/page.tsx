@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "convex/react";
-import { CargaSeccion } from "@/components/carga-payvro";
+import { EsqueletoAjustes } from "@/components/esqueletos-panel";
 import { ConfiguraConvex } from "@/components/configura-convex";
 import { FormaAjustes } from "@/components/forma-ajustes";
 import { api } from "@/convex/_generated/api";
@@ -14,7 +14,7 @@ export default function AjustesPage() {
     return <ConfiguraConvex />;
   }
   if (remoto === undefined) {
-    return <CargaSeccion mensaje="Cargando ajustes…" />;
+    return <EsqueletoAjustes />;
   }
   const negocio = remoto;
   if (!negocio) {

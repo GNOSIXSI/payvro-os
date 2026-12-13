@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CargaSeccion } from "@/components/carga-payvro";
+import { EsqueletoCobros } from "@/components/esqueletos-panel";
 import { ConfiguraConvex } from "@/components/configura-convex";
 import { TablaCobros, type CobroLista } from "@/components/tabla-cobros";
 import { Button } from "@/components/ui/button";
@@ -84,7 +84,7 @@ export function DirectorioCobros({ filtroInicial }: { filtroInicial?: string }) 
     <>
       <SuscripcionesCobros cursores={serie.cursores} onPagina={serie.reportar} />
       {!serie.estado.completo ? (
-        <CargaSeccion mensaje="Cargando cobros…" />
+        <EsqueletoCobros />
       ) : (
         <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-5 sm:gap-6">
           <header className="flex flex-wrap items-end justify-between gap-4">
