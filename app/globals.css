@@ -448,7 +448,7 @@ select:focus-visible {
 
 .payvro-progreso {
   transform-origin: left center;
-  animation: payvro-progreso 4s linear forwards;
+  animation: payvro-progreso 3.2s linear forwards;
 }
 
 .payvro-escaneo {

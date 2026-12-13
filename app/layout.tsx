@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Noto_Sans, Noto_Sans_Display } from "next/font/google";
 import type { ReactNode } from "react";
+import { PALABRAS_CLAVE, resolverMetadataBase } from "@/lib/seo";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -24,10 +25,14 @@ const DESCRIPCION =
 const SCRIPT_TEMA = `(function(){try{if(localStorage.getItem("payvro_tema")==="oscuro")document.documentElement.classList.add("dark");}catch(e){}})();`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://payvro-os.vercel.app"),
+  metadataBase: resolverMetadataBase(process.env.NEXT_PUBLIC_APP_URL),
   title: TITULO,
   description: DESCRIPCION,
   applicationName: "PAYVRO",
+  keywords: [...PALABRAS_CLAVE],
+  authors: [{ name: "GNOSIX", url: "https://gnosix.io" }],
+  creator: "GNOSIX",
+  category: "finance",
   openGraph: {
     title: TITULO,
     description: DESCRIPCION,

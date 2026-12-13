@@ -228,6 +228,7 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
         </div>
       ) : (
         <div className="flex flex-1 flex-col gap-4 py-6">
+          <h1 className="sr-only">Agente PAYVRO</h1>
           {listaMensajes.map((mensaje) =>
             mensaje.rol === "dueno" ? (
               <div key={mensaje.mensajeId} className="flex justify-end">
