@@ -204,23 +204,42 @@ test("la portada publica descubrimiento e impide indexar el panel", async ({ pag
       if (typeof nodo["@type"] === "string") tipos.add(nodo["@type"]);
     }
   }
-  for (const tipo of ["SoftwareApplication", "SoftwareSourceCode", "FAQPage", "VideoObject", "Organization"]) {
+  for (const tipo of ["SoftwareApplication", "SoftwareSourceCode", "FAQPage", "Organization"]) {
     expect(tipos.has(tipo)).toBe(true);
   }
 });
 
-test("home embeds the 30-second PAYVRO intro video", async ({ page }) => {
+test("home no muestra el video y las cuatro preguntas se pueden abrir y cerrar", async ({ page }) => {
   await page.goto("/");
 
-  const titulo = page.getByRole("heading", { name: "Míralo en 30 segundos." });
-  await titulo.evaluate((elemento) => elemento.scrollIntoView({ block: "center" }));
-  await expect(titulo).toBeVisible();
-  const video = page.locator('video[src="/media/payvro-os-intro.mp4"]');
-  await expect(video).toBeVisible();
-  await expect(video).toHaveAttribute("poster", "/media/payvro-os-poster.png");
-  await expect(video).toHaveAttribute("controls", "");
-  await expect(video).toHaveAttribute("playsinline", "");
-  await expect(video).toHaveAttribute("preload", "metadata");
+  await expect(page.locator("#demo-video")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link")).toHaveText([
+    "Producto",
+    "Por qué CoDi",
+    "Cómo funciona",
+    "Casos",
+    "Preguntas",
+  ]);
+  await expect(
+    page.locator("footer").locator(
+      'a[href="#producto"], a[href="#por-que-codi"], a[href="#como-funciona"], a[href="#preguntas"], a[href="https://github.com/GNOSIXSI/payvro-os"]',
+    ),
+  ).toHaveText(["Producto", "Por qué CoDi", "Cómo funciona", "Preguntas", "GitHub"]);
+
+  const preguntas = page.locator("#preguntas");
+  const acordeon = preguntas.locator("details");
+  await expect(acordeon).toHaveCount(4);
+
+  const primera = preguntas.locator("summary").first();
+  const respuesta = preguntas.getByText(
+    "No. Cobras con QR CoDi sin comisión y el dinero llega directo a tu cuenta bancaria, sin intermediarios ni retenciones.",
+    { exact: true },
+  );
+  await expect(respuesta).toBeHidden();
+  await primera.click();
+  await expect(respuesta).toBeVisible();
+  await primera.click();
+  await expect(respuesta).toBeHidden();
 });
 
 test("panel v2 navigation covers all 4 routes, cobros search/filter, grounded agent sessions, and sign-out", async ({ page }) => {
