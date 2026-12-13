@@ -50,8 +50,8 @@ export function FormaNuevoCobro({
     if (montoCentavos === null) {
       setError(
         motivoMontoCobro(monto) === "alto"
-          ? "El máximo CoDi es $50,000.00 MXN."
-          : "Escribe un monto entre $0.01 y $50,000.00 MXN.",
+          ? "El máximo CoDi es $8,000.00 MXN."
+          : "Escribe un monto entre $0.01 y $8,000.00 MXN.",
       );
       return;
     }
@@ -108,7 +108,7 @@ export function FormaNuevoCobro({
         </p>
       ) : null}
 
-      <form className="flex min-w-0 flex-col gap-5 rounded-2xl border border-line bg-white p-4 sm:p-6" onSubmit={(evento) => void enviar(evento)}>
+      <form className="flex min-w-0 flex-col gap-6 rounded-2xl border border-line bg-tarjeta p-4 shadow-sm sm:p-6" onSubmit={(evento) => void enviar(evento)}>
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <Label htmlFor="concepto">Concepto</Label>
@@ -131,21 +131,22 @@ export function FormaNuevoCobro({
             <input
               id="monto"
               name="monto"
+              aria-describedby="rango-monto"
               inputMode="decimal"
               autoComplete="off"
               value={monto}
               onChange={(evento) => setMonto(limpiarEntradaMonto(evento.target.value))}
               required
-              className="min-h-11 w-full min-w-0 flex-1 bg-transparent px-2 text-base text-ink tabular-nums outline-none"
+              className="min-h-11 w-full min-w-0 flex-1 bg-transparent px-2 text-xl font-semibold text-ink tabular-nums outline-none"
             />
             <span className="pr-3 text-xs font-semibold tracking-wide text-muted">MXN</span>
           </div>
-          <p className="text-xs text-muted">$0.01 – $50,000.00 MXN</p>
+          <p id="rango-monto" className="text-xs text-muted">$0.01 – $8,000.00 MXN · límite oficial CoDi</p>
           {motivo === "bajo" ? (
-            <p className="text-sm font-medium text-[#7A3500]" role="status">El mínimo es $0.01 MXN.</p>
+            <p className="text-sm font-medium text-[#7A3500] dark:text-amber-200" role="status">El mínimo es $0.01 MXN.</p>
           ) : null}
           {motivo === "alto" ? (
-            <p className="text-sm font-medium text-[#7A3500]" role="status">El máximo CoDi es $50,000.00 MXN.</p>
+            <p className="text-sm font-medium text-[#7A3500] dark:text-amber-200" role="status">El máximo CoDi es $8,000.00 MXN.</p>
           ) : null}
         </div>
         {error ? <MensajeOperacion texto={error} /> : null}

@@ -240,7 +240,7 @@ export function LandingHome() {
                     <span aria-hidden="true" className="mt-0.5 font-bold text-[#147A40] dark:text-[#4ADE80]">✓</span>
                     <span>
                       <strong>Sin comisiones de pasarela ni tarifas por tarjeta</strong> en cobros CoDi (límites según tu
-                      banco y MTU, hasta $50,000 MXN en PAYVRO).
+                      banco y MTU, hasta $8,000 MXN en PAYVRO).
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
@@ -386,15 +386,6 @@ export function LandingHome() {
               <span className="font-display text-sm font-semibold tracking-[0.14em] text-ink">
                 PAYVRO · Hecho en México
               </span>
-              <span aria-hidden="true" className="text-line">·</span>
-              <a
-                href="https://gnosix.io"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-semibold tracking-wide text-muted transition-colors hover:text-ink"
-              >
-                Powered by <span className="text-ink">GNOSIX</span>
-              </a>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-muted">
               <a href="#producto" className="hover:text-ink">Producto</a>

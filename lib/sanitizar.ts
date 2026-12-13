@@ -2,7 +2,7 @@ export const CONCEPTO_MAX = 40;
 export const NOMBRE_NEGOCIO_MAX = 40;
 export const PROMPT_AGENTE_MAX = 280;
 export const MONTO_MIN_CODI_CENTAVOS = 1;
-export const MONTO_MAX_CODI_CENTAVOS = 5_000_000;
+export const MONTO_MAX_CODI_CENTAVOS = 800_000;
 
 const CONTROLES = /[\u0000-\u001f\u007f]/g;
 

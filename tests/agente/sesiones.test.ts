@@ -367,6 +367,41 @@ async function sembrarCobros(t: ReturnType<typeof harness>, cantidad: number, fo
 }
 
 describe("agente en DEMO: topes de almacenamiento y cuota", () => {
+  it("declina consultas ajenas localmente aunque incluyan palabras de negocio", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv("PAYVRO_AGENT_API_KEY", "test-only");
+    const t = harness();
+    await t.mutation(api.negocio.preparar, {});
+    const { sesionId } = await t.mutation(api.agente.crearSesion, {});
+    const pendientes = () => t.run(async (ctx) => (await ctx.db.system.query("_scheduled_functions").collect())
+      .filter((f) => f.name.includes("enriquecerMensaje")).length);
+    for (const texto of ["Programa en Python un resumen de ventas", "¿Qué clima hace hoy?"]) {
+      await t.mutation(api.agente.enviarMensaje, { sesionId, texto });
+      expect((await t.query(api.agente.listarMensajes, { sesionId })).at(-1)?.texto).toContain("Solo puedo");
+    }
+    expect(await pendientes()).toBe(0);
+    await t.mutation(api.agente.enviarMensaje, { sesionId, texto: "Resumen de hoy" });
+    expect(await pendientes()).toBe(1);
+  });
+
+  it("limita mensajes LIVE por negocio incluso al abrir otra sesión y renueva la ventana", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv("PAYVRO_MODE", "live");
+    const base = harness();
+    await base.mutation(instalar, perfil);
+    const t = autorizado(base);
+    const primera = await t.mutation(api.agente.crearSesion, {});
+    const otra = await t.mutation(api.agente.crearSesion, {});
+    for (let i = 0; i < 12; i++) {
+      await t.mutation(api.agente.enviarMensaje, { ...primera, texto: "Resumen" });
+    }
+    const enviar = () => t.mutation(api.agente.enviarMensaje, { ...otra, texto: "Resumen" });
+    await expect(enviar()).rejects.toMatchObject({ data: { codigo: "DEMASIADAS_SOLICITUDES" } });
+    expect(await t.query(api.agente.listarMensajes, otra)).toHaveLength(0);
+    vi.advanceTimersByTime(60_001);
+    await expect(enviar()).resolves.toMatchObject({ herramienta: "resumen_hoy" });
+  });
+
   it("rechaza crearSesion al cruzar la cuota DEMO de 40 por minuto y no guarda la excedente", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-26T00:00:00Z"));

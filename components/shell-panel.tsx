@@ -55,17 +55,20 @@ function BarraLateral({ nombre }: { nombre: string }) {
   const { colapsado } = useSidebar();
 
   return (
-    <div className="flex h-full flex-col gap-4 px-3 py-4">
-      <Link href="/panel" aria-label="PAYVRO" className="inline-flex min-h-10 items-center rounded-md px-1">
-        {colapsado ? (
-          <Image src="/brand/payvro-isotipo-color.svg" alt="" width={32} height={32} className="size-8 shrink-0" priority />
-        ) : (
-          <>
-            <Image src="/brand/payvro-logo-claro.svg" alt="" width={126} height={26} className="h-[25px] w-auto shrink-0 dark:hidden" priority />
-            <Image src="/brand/payvro-logo-oscuro.svg" alt="" width={126} height={26} className="hidden h-[25px] w-auto shrink-0 dark:block" priority />
-          </>
-        )}
-      </Link>
+    <div className="flex min-h-full min-w-0 shrink-0 flex-col gap-4 overflow-x-hidden px-2.5 py-4">
+      <div className={colapsado ? "flex flex-col-reverse items-center gap-2" : "flex items-center justify-between gap-2"}>
+        <Link href="/panel" aria-label="PAYVRO" className="inline-flex min-h-11 items-center rounded-md px-1">
+          {colapsado ? (
+            <Image src="/brand/payvro-isotipo-color.svg" alt="" width={32} height={32} className="size-8 shrink-0" priority />
+          ) : (
+            <>
+              <Image src="/brand/payvro-logo-claro.svg" alt="" width={126} height={26} className="h-[25px] w-auto shrink-0 dark:hidden" priority />
+              <Image src="/brand/payvro-logo-oscuro.svg" alt="" width={126} height={26} className="hidden h-[25px] w-auto shrink-0 dark:block" priority />
+            </>
+          )}
+        </Link>
+        <SidebarTrigger />
+      </div>
 
       <BotonNuevoCobro compacto={colapsado} />
 
@@ -74,9 +77,6 @@ function BarraLateral({ nombre }: { nombre: string }) {
       </nav>
 
       <div className="mt-auto flex flex-col gap-2">
-        <div className={colapsado ? "flex justify-center" : "flex justify-end px-1"}>
-          <SidebarTrigger />
-        </div>
         <MenuPerfil nombre={nombre} compacto={colapsado} hacia="arriba" />
       </div>
     </div>

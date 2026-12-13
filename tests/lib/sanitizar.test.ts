@@ -27,18 +27,18 @@ describe("sanitizarTexto", () => {
 });
 
 describe("montos CoDi", () => {
-  it("acepta $0.01 y $50,000.00 y rechaza negativos, letras y $50,000.01", () => {
+  it("acepta $0.01 y $8,000.00 y rechaza negativos, letras y $8,000.01", () => {
     expect(MONTO_MIN_CODI_CENTAVOS).toBe(1);
-    expect(MONTO_MAX_CODI_CENTAVOS).toBe(5_000_000);
-    expect(limpiarEntradaMonto("$50,000.01")).toBe("50000.01");
+    expect(MONTO_MAX_CODI_CENTAVOS).toBe(800_000);
+    expect(limpiarEntradaMonto("$8,000.01")).toBe("8000.01");
     expect(limpiarEntradaMonto("12abc.3.99x")).toBe("12.39");
     expect(limpiarEntradaMonto("-0.5")).toBe("0.5");
     expect(centavosDeMontoCobro("$0.01")).toBe(1);
     expect(centavosDeMontoCobro("0.01")).toBe(1);
-    expect(centavosDeMontoCobro("50000")).toBe(5_000_000);
-    expect(centavosDeMontoCobro("50,000.00")).toBe(5_000_000);
-    expect(centavosDeMontoCobro("$50,000.01")).toBeNull();
-    expect(centavosDeMontoCobro("50000.01")).toBeNull();
+    expect(centavosDeMontoCobro("8000")).toBe(800_000);
+    expect(centavosDeMontoCobro("8,000.00")).toBe(800_000);
+    expect(centavosDeMontoCobro("$8,000.01")).toBeNull();
+    expect(centavosDeMontoCobro("8000.01")).toBeNull();
     expect(centavosDeMontoCobro("-1")).toBeNull();
     expect(centavosDeMontoCobro("abc")).toBeNull();
     expect(centavosDeMontoCobro("0")).toBeNull();

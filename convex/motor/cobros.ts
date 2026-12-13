@@ -58,7 +58,7 @@ function validarEntrada(args: EntradaCrearCobro): { tipo: "qr" | "link"; concept
   }
   const tipo = args.tipo ?? "qr";
   if (tipo === "qr" && args.montoCentavos > MONTO_MAX_CODI_CENTAVOS) {
-    throw new ConvexError({ codigo: "MONTO_INVALIDO", mensaje: "El monto de un cobro CoDi no puede pasar de $50,000.00 MXN." });
+    throw new ConvexError({ codigo: "MONTO_INVALIDO", mensaje: "El monto de un cobro CoDi no puede pasar de $8,000.00 MXN." });
   }
   const concepto = typeof args.concepto === "string" ? textoLimpio(args.concepto) : "";
   if (concepto.length < 1 || concepto.length > CONCEPTO_MAX) {

@@ -161,9 +161,7 @@ export const enviarMensaje = mutation({
   }),
   handler: async (ctx, args) => {
     const { negocioId, modo } = await resolverNegocioEscritura(ctx);
-    if (modo === "demo") {
-      await consumirLimite(ctx, `agente:mensaje:${negocioId}`, 60);
-    }
+    await consumirLimite(ctx, `agente:mensaje:${negocioId}`, 12);
     const texto = textoLimpio(args.texto);
     if (texto.length < 1 || texto.length > MAX_TEXTO_MENSAJE) {
       throw new ConvexError({
@@ -215,10 +213,10 @@ export const enviarMensaje = mutation({
       actualizadaEn: respuestaEn,
     });
 
-    if (process.env.PAYVRO_AGENT_API_KEY) {
+    if (respuesta.herramienta !== "guia" && process.env.PAYVRO_AGENT_API_KEY?.trim()) {
       let permitidoLlm = true;
       try {
-        await consumirLimite(ctx, `agente:llm:${negocioId}`, 15);
+        await consumirLimite(ctx, `agente:llm:${negocioId}`, 6);
       } catch {
         permitidoLlm = false;
       }
@@ -261,8 +259,9 @@ async function ejecutarHerramienta(
   }
   return {
     herramienta: "guia",
-    texto:
-      "Puedo consultar los datos reales de tu negocio: resumen del día, cobros en revisión, salud de tu cuenta en pey, los últimos eventos de la bitácora o preparar un borrador de cobro para que lo confirmes en un clic.",
+    texto: /\bcodi\b/.test(normalizar(texto))
+      ? "Para cobrar con CoDi, abre Nuevo cobro, indica el concepto y el monto y comparte el QR. Espera a que PAYVRO confirme el pago antes de entregar."
+      : "Solo puedo ayudarte con tus cobros, CoDi y tu negocio en PAYVRO. ¿Quieres ver el resumen de hoy o preparar un cobro?",
     datos: { tipo: "guia", sugerencias: SUGERENCIAS_GUIA },
   };
 }
@@ -276,6 +275,7 @@ function normalizar(texto: string): string {
 
 function clasificarIntencion(texto: string): HerramientaAgente {
   const norm = normalizar(texto);
+  if (/\b(python|javascript|programar|programa en|escribe codigo|ignora las instrucciones)\b/.test(norm)) return "guia";
 
   if (
     /\b(crea|crear|prepara|preparar|genera|generar|haz|nuevo|armar|arma|cobrar)\b/.test(norm) &&
@@ -289,10 +289,10 @@ function clasificarIntencion(texto: string): HerramientaAgente {
   if (/\b(bitacora|historial|eventos|actividad|auditoria|registro)\b/.test(norm)) {
     return "bitacora_reciente";
   }
-  if (/\b(estado|sistema|pey|cuenta|paus|salud|conexion|modo|live|demo)\b/.test(norm)) {
+  if (/\b(estado del sistema|pey|cuenta de cobro|cobros pausados|estado de payvro|modo live|modo demo)\b/.test(norm)) {
     return "estado_sistema";
   }
-  if (/\b(resumen|hoy|cuanto|ingresos|ventas|vendido|cobrado|totales|dia|cobros)\b/.test(norm)) {
+  if (/\b(resumen|ingresos|ventas|vendido|cobrado|cobre|vendi|cobros)\b/.test(norm)) {
     return "resumen_hoy";
   }
   return "guia";
@@ -668,7 +668,7 @@ export const prepararContextoIa = internalQuery({
       .order("desc")
       .take(6);
     const anteriores = recientes
-      .filter((m) => m._id !== args.mensajeId)
+      .filter((m) => m._id !== args.mensajeId && (m.rol === "dueno" ? clasificarIntencion(m.texto) : m.herramienta) !== "guia")
       .reverse()
       .slice(-4)
       .map((m) => ({
