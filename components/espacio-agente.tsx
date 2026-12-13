@@ -164,11 +164,11 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
 
   const vacio = listaMensajes.length === 0;
   const compositor = (
-    <form onSubmit={manejarSubmit} className="w-full">
+    <form onSubmit={manejarSubmit} className="w-full min-w-0">
       <label htmlFor="consulta-agente" className="sr-only">
         Escribe tu consulta al Agente
       </label>
-      <div className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 shadow-sm transition-colors focus-within:border-ink/45">
+      <div className="flex min-w-0 items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 shadow-sm transition-colors focus-within:border-ink/45 sm:px-4">
         <input
           id="consulta-agente"
           name="consulta"
@@ -177,9 +177,9 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
           value={entrada}
           onChange={(evento) => setEntrada(filtrarTextoEntrada(evento.target.value, PROMPT_AGENTE_MAX))}
           placeholder="Pregunta por tus cobros…"
-          className="min-h-11 w-full flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted"
+          className="min-h-11 w-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted"
         />
-        <Button type="submit" disabled={enviando || entrada.trim().length === 0} className="h-10 min-h-10 shrink-0 rounded-full px-4">
+        <Button type="submit" disabled={enviando || entrada.trim().length === 0} className="h-11 min-h-11 shrink-0 rounded-full px-3 sm:px-4">
           {enviando ? "Enviando…" : "Enviar"}
         </Button>
       </div>
@@ -187,13 +187,13 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
   );
 
   return (
-    <div className="relative mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-2xl flex-col">
+    <div className="relative mx-auto flex min-h-[calc(100dvh-8rem)] w-full min-w-0 max-w-2xl flex-col">
       <header className="flex items-center justify-end gap-2 py-1">
         <button
           type="button"
           aria-expanded={drawer}
           onClick={() => setDrawer(true)}
-          className="payvro-btn inline-flex min-h-10 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-paper hover:text-ink"
+          className="payvro-btn inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-paper hover:text-ink"
         >
           Sesiones ({sesiones.length})
         </button>
@@ -201,7 +201,7 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
           type="button"
           disabled={enviando}
           onClick={() => void manejarNuevaSesion()}
-          className="payvro-btn inline-flex min-h-10 cursor-pointer items-center rounded-full border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-petroleo"
+          className="payvro-btn inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-petroleo"
         >
           + Nueva
         </button>
@@ -218,7 +218,7 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
                 type="button"
                 disabled={enviando}
                 onClick={() => void enviarTexto(chip)}
-                className="payvro-btn inline-flex min-h-10 cursor-pointer items-center rounded-full border border-line bg-white px-4 text-xs font-semibold text-ink hover:border-petroleo disabled:opacity-50"
+                className="payvro-btn inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-white px-4 text-xs font-semibold text-ink hover:border-petroleo disabled:opacity-50"
               >
                 {chip}
               </button>
@@ -231,8 +231,8 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
           <h1 className="sr-only">Agente PAYVRO</h1>
           {listaMensajes.map((mensaje) =>
             mensaje.rol === "dueno" ? (
-              <div key={mensaje.mensajeId} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl bg-ink px-4 py-2.5 text-sm leading-relaxed text-white">
+              <div key={mensaje.mensajeId} className="flex min-w-0 justify-end">
+                <div className="max-w-[85%] break-words rounded-2xl bg-ink px-4 py-2.5 text-sm leading-relaxed text-white [overflow-wrap:anywhere]">
                   {mensaje.texto}
                 </div>
               </div>
@@ -271,7 +271,7 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
               <button
                 type="button"
                 onClick={() => setDrawer(false)}
-                className="payvro-btn inline-flex min-h-10 cursor-pointer items-center px-2 text-sm font-medium text-muted"
+                className="payvro-btn inline-flex min-h-11 cursor-pointer items-center px-2 text-sm font-medium text-muted"
               >
                 Cerrar
               </button>
@@ -306,7 +306,7 @@ export function EspacioAgente({ consultaInicial = "" }: { consultaInicial?: stri
                             type="button"
                             aria-label={`Eliminar sesión ${sesion.titulo}`}
                             onClick={() => setConfirmarId(sesion.sesionId)}
-                            className="payvro-btn inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-paper hover:text-ink"
+                            className="payvro-btn inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-paper hover:text-ink"
                           >
                             <IconoBasura />
                           </button>
@@ -344,14 +344,14 @@ export function ConfirmacionBorradoSesion({
         <button
           type="button"
           onClick={onCancelar}
-          className="payvro-btn inline-flex min-h-10 cursor-pointer items-center rounded-lg px-3 text-sm font-semibold text-ink"
+          className="payvro-btn inline-flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm font-semibold text-ink"
         >
           Cancelar
         </button>
         <button
           type="button"
           onClick={onEliminar}
-          className="payvro-btn inline-flex min-h-10 cursor-pointer items-center rounded-lg bg-[#B42318] px-3 text-sm font-semibold text-white"
+          className="payvro-btn inline-flex min-h-11 cursor-pointer items-center rounded-lg bg-[#B42318] px-3 text-sm font-semibold text-white"
         >
           Eliminar
         </button>
@@ -380,13 +380,13 @@ function RespuestaAgente({
   }, [animar]);
 
   return (
-    <div className="flex items-start gap-2.5">
+    <div className="flex min-w-0 items-start gap-2.5">
       <Image src="/brand/payvro-isotipo-color.svg" alt="" aria-hidden="true" width={28} height={28} className="mt-0.5 size-7 shrink-0" />
       <div className="min-w-0 flex-1">
         {animar && paso !== "texto" ? <Pildora texto={paso === "listo" ? "Listo" : "Consultando cobros en Convex…"} /> : null}
         {paso === "texto" ? (
-          <div className="rounded-2xl border border-line bg-white p-4">
-            <p className="text-sm leading-relaxed text-ink">
+          <div className="min-w-0 rounded-2xl border border-line bg-white p-3 sm:p-4">
+            <p className="break-words text-sm leading-relaxed text-ink [overflow-wrap:anywhere]">
               <TextoRevelado texto={mensaje.texto} animar={animar} />
             </p>
             {mensaje.datos ? (

@@ -86,7 +86,7 @@ export function DirectorioCobros({ filtroInicial }: { filtroInicial?: string }) 
       {!serie.estado.completo ? (
         <CargaSeccion mensaje="Cargando cobros…" />
       ) : (
-        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6">
+        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-5 sm:gap-6">
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
               <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Cobros</h1>
@@ -96,12 +96,12 @@ export function DirectorioCobros({ filtroInicial }: { filtroInicial?: string }) 
                   : `${filas.length} ${filas.length === 1 ? "cobro registrado" : "cobros registrados"} en tu panel.`}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               {filtrados.length > 0 ? (
                 <Button
                   type="button"
                   variant="outline"
-                  className="min-h-11 gap-2"
+                  className="min-h-11 w-full gap-2 sm:w-auto"
                   onClick={() => {
                     const etiquetaFiltro = FILTROS.find((f) => f.clave === filtro)?.etiqueta ?? "Todos";
                     exportarCortePdf(
@@ -121,7 +121,7 @@ export function DirectorioCobros({ filtroInicial }: { filtroInicial?: string }) 
               ) : null}
               <Link
                 href="/panel/nuevo"
-                className="payvro-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-petroleo px-4 text-sm font-semibold text-white hover:bg-ink"
+                className="payvro-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-petroleo px-4 text-sm font-semibold text-white hover:bg-ink sm:w-auto"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                   <path d="M12 5v14M5 12h14" />
@@ -131,7 +131,7 @@ export function DirectorioCobros({ filtroInicial }: { filtroInicial?: string }) 
             </div>
           </header>
 
-          <section aria-label="Filtros de cobros" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
+          <section aria-label="Filtros de cobros" className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-white p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative w-full sm:max-w-sm">
                 <label htmlFor="buscar-cobros" className="sr-only">
@@ -143,7 +143,7 @@ export function DirectorioCobros({ filtroInicial }: { filtroInicial?: string }) 
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
                   placeholder="Buscar por concepto o folio (#1)…"
-                  className="bg-paper/45 pr-9 text-sm"
+                  className="min-h-11 min-w-0 bg-paper/45 pr-9 text-sm"
                 />
               </div>
 
@@ -152,7 +152,7 @@ export function DirectorioCobros({ filtroInicial }: { filtroInicial?: string }) 
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
+            <div className="flex min-w-0 flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
               {FILTROS.map((opcion) => {
                 const activo = filtro === opcion.clave;
                 return (
@@ -162,7 +162,7 @@ export function DirectorioCobros({ filtroInicial }: { filtroInicial?: string }) 
                     aria-pressed={activo}
                     onClick={() => setFiltro(opcion.clave)}
                     className={cn(
-                      "payvro-btn inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-xs font-semibold",
+                      "payvro-btn inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3 text-xs font-semibold",
                       activo
                         ? "border-petroleo bg-petroleo text-white"
                         : "border-line bg-paper/60 text-ink hover:border-petroleo hover:bg-paper",
@@ -192,7 +192,7 @@ export function DirectorioCobros({ filtroInicial }: { filtroInicial?: string }) 
                   setFiltro("todos");
                   setBusqueda("");
                 }}
-                className="payvro-btn inline-flex min-h-10 cursor-pointer items-center rounded-md border border-line bg-paper px-3.5 text-sm font-semibold text-ink hover:border-petroleo"
+                className="payvro-btn inline-flex min-h-11 cursor-pointer items-center rounded-md border border-line bg-paper px-3.5 text-sm font-semibold text-ink hover:border-petroleo"
               >
                 Limpiar filtros
               </button>

@@ -38,7 +38,7 @@ test("de /panel a Liberado contra el motor, en DEMO", async ({ page, context }) 
   await expect(demo(pagador)).toBeVisible();
   await expect.poll(() => enviados.join("\n")).toContain("publico:vigilar");
 
-  await pagador.getByRole("button", { name: "Simular pago" }).click();
+  await pagador.getByRole("button", { name: "Simular pago", exact: true }).click();
   await expect(pagador.getByText("Pago verificado", { exact: true })).toBeVisible({ timeout: 20_000 });
 
   await expect(page.getByText("Liberado", { exact: true }).first()).toBeVisible({ timeout: 20_000 });

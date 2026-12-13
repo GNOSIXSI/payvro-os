@@ -42,7 +42,7 @@ export function TablaCobros({
       <div className="max-md:hidden">
         <TablaEscritorio cobros={cobros} mostrarAccionCopiar={mostrarAccionCopiar} />
       </div>
-      <ul className="flex flex-col gap-3 md:hidden">
+      <ul className="flex min-w-0 flex-col gap-3 md:hidden">
         {cobros.map((cobro) => (
           <li key={cobro.publicId}>
             <TarjetaCobro cobro={cobro} mostrarAccionCopiar={mostrarAccionCopiar} />
@@ -82,7 +82,7 @@ function BotonCopiarEnlaceCobro({ publicId, folio }: { publicId: string; folio: 
       type="button"
       onClick={() => void copiar()}
       aria-label={`Copiar link del cobro #${folio}`}
-      className="payvro-btn inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-white px-2.5 text-xs font-semibold text-ink hover:border-petroleo hover:text-petroleo"
+      className="payvro-btn inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-white px-2.5 text-xs font-semibold text-ink hover:border-petroleo hover:text-petroleo"
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="9" y="9" width="13" height="13" rx="2" />
@@ -146,20 +146,20 @@ function TarjetaCobro({
   mostrarAccionCopiar: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4">
-      <Link href={`/panel/cobros/${cobro.publicId}`} className="flex min-h-11 flex-col gap-2">
-        <div className="flex items-center justify-between gap-3">
+    <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-line bg-white p-4">
+      <Link href={`/panel/cobros/${cobro.publicId}`} className="flex min-h-11 min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 items-center justify-between gap-3">
           <span className="font-semibold text-petroleo">#{cobro.folio}</span>
           <Monto centavos={cobro.montoCentavos} className="font-semibold tabular-nums" />
         </div>
-        <p className="text-sm text-ink">{cobro.concepto}</p>
+        <p className="break-words text-sm text-ink [overflow-wrap:anywhere]">{cobro.concepto}</p>
         <div>
           <ChipEstado {...estadoParaDueno(cobro.estado)} />
         </div>
       </Link>
       {mostrarAccionCopiar ? (
-        <div className="flex items-center justify-between border-t border-line/70 pt-2.5">
-          <Link href={`/panel/cobros/${cobro.publicId}`} className="text-xs font-semibold text-petroleo hover:underline">
+        <div className="flex min-w-0 items-center justify-between gap-2 border-t border-line/70 pt-2.5">
+          <Link href={`/panel/cobros/${cobro.publicId}`} className="inline-flex min-h-11 items-center text-xs font-semibold text-petroleo hover:underline">
             Ver detalle
           </Link>
           <BotonCopiarEnlaceCobro publicId={cobro.publicId} folio={cobro.folio} />

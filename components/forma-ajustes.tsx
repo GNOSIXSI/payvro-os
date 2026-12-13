@@ -53,13 +53,13 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
   const nombreVisible = nombre.trim() || "Mi negocio";
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-6">
       <header>
         <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Ajustes</h1>
         <p className="mt-1 text-sm text-muted">Cómo te ven tus clientes y cómo está tu cuenta para cobrar.</p>
       </header>
 
-      <section aria-labelledby="identidad-titulo" className="flex flex-col gap-6 rounded-2xl border border-line bg-white p-6">
+      <section aria-labelledby="identidad-titulo" className="flex min-w-0 flex-col gap-6 rounded-2xl border border-line bg-white p-4 sm:p-6">
         <div>
           <h2 id="identidad-titulo" className="font-display text-lg font-semibold text-ink">
             Identidad del negocio
@@ -67,7 +67,7 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
           <p className="mt-0.5 text-sm text-muted">Nombre, giro y color que aparecen en el cobro.</p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
               <Label htmlFor="nombre">Nombre</Label>
@@ -82,7 +82,7 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
                 setGuardado(false);
                 setNombre(filtrarTextoEntrada(evento.target.value, NOMBRE_NEGOCIO_MAX));
               }}
-              className="flex min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink shadow-sm outline-none transition-colors focus:border-ink/45"
+              className="flex min-h-11 w-full min-w-0 rounded-md border border-line bg-white px-3 py-2 text-base text-ink shadow-sm outline-none transition-colors focus:border-ink/45"
             />
           </div>
           <fieldset className="flex flex-col gap-2">
@@ -90,7 +90,7 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
             <select
               id="giro"
               aria-label="Giro"
-              className="min-h-11 rounded-md border border-line bg-white px-3 text-base text-ink"
+              className="min-h-11 w-full min-w-0 rounded-md border border-line bg-white px-3 text-base text-ink"
               value={giro}
               onChange={(evento) => {
                 if (esGiro(evento.target.value)) {
@@ -124,7 +124,7 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
               aria-pressed={tema === "claro"}
               onClick={() => aplicarTema("claro")}
               className={cn(
-                "payvro-btn min-h-10 cursor-pointer rounded-full px-4 text-sm font-semibold",
+                "payvro-btn min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold",
                 tema === "claro" ? "bg-ink text-white" : "text-muted",
               )}
             >
@@ -135,7 +135,7 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
               aria-pressed={tema === "oscuro"}
               onClick={() => aplicarTema("oscuro")}
               className={cn(
-                "payvro-btn min-h-10 cursor-pointer rounded-full px-4 text-sm font-semibold",
+                "payvro-btn min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold",
                 tema === "oscuro" ? "bg-ink text-white" : "text-muted",
               )}
             >
@@ -149,7 +149,7 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
             <p className="truncate text-sm font-semibold">{nombreVisible}</p>
             <p className="text-xs opacity-80">{etiquetaGiro}</p>
           </div>
-          <div className="flex items-end justify-between gap-3 bg-paper px-4 py-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 bg-paper px-4 py-4">
             <div>
               <p className="text-sm text-muted">Consulta</p>
               <p className="font-display text-2xl font-bold tabular-nums text-ink">$450.00</p>
@@ -165,9 +165,10 @@ export function FormaAjustes({ negocio }: { negocio: NegocioAjustes }) {
           </p>
         ) : null}
 
-        <div className="flex items-center justify-end">
+        <div className="flex flex-col justify-end sm:flex-row">
           <Button
             type="button"
+            className="min-h-11 w-full sm:w-auto"
             disabled={pendiente}
             onClick={() =>
               void guardarPerfil({ nombre, giro, color, actualizar, setError, setGuardado, setPendiente })
@@ -210,7 +211,7 @@ function MuestrasColor({ color, onColor }: { color: ColorMarca; onColor: (valor:
 
 function EstadoCuentaYPausa({ negocio }: { negocio: NegocioAjustes }) {
   return (
-    <section aria-labelledby="cuenta-pey-titulo" className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-6">
+    <section aria-labelledby="cuenta-pey-titulo" className="flex min-w-0 flex-col gap-5 rounded-2xl border border-line bg-white p-4 sm:p-6">
       <div>
         <h2 id="cuenta-pey-titulo" className="font-display text-lg font-semibold text-ink">
           Estado de cuenta Pey
@@ -318,7 +319,7 @@ function PausaOperativa({ pausados }: { pausados: boolean }) {
       </p>
       {error ? <MensajeOperacion texto={error} /> : null}
       <div>
-        <Button type="button" variant="outline" disabled={pendiente} onClick={() => void cambiar()}>
+        <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto" disabled={pendiente} onClick={() => void cambiar()}>
           {pendiente ? "Guardando…" : pausados ? "Reanudar cobros" : "Pausar cobros"}
         </Button>
       </div>

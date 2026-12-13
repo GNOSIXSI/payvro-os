@@ -96,7 +96,7 @@ export function FormaNuevoCobro({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-lg flex-col gap-6">
       <div>
         <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Nuevo cobro</h1>
         <p className="mt-1 text-sm text-muted">Un QR CoDi de monto fijo. El concepto cabe en 40 caracteres.</p>
@@ -108,9 +108,9 @@ export function FormaNuevoCobro({
         </p>
       ) : null}
 
-      <form className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-6" onSubmit={(evento) => void enviar(evento)}>
+      <form className="flex min-w-0 flex-col gap-5 rounded-2xl border border-line bg-white p-4 sm:p-6" onSubmit={(evento) => void enviar(evento)}>
         <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <Label htmlFor="concepto">Concepto</Label>
             <span className="text-xs tabular-nums text-muted">{concepto.length}/40</span>
           </div>
@@ -121,7 +121,7 @@ export function FormaNuevoCobro({
             value={concepto}
             onChange={(evento) => setConcepto(filtrarTextoEntrada(evento.target.value, CONCEPTO_MAX))}
             required
-            className="flex min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink shadow-sm outline-none transition-colors focus:border-ink/45"
+            className="flex min-h-11 w-full min-w-0 rounded-md border border-line bg-white px-3 py-2 text-base text-ink shadow-sm outline-none transition-colors focus:border-ink/45"
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -136,7 +136,7 @@ export function FormaNuevoCobro({
               value={monto}
               onChange={(evento) => setMonto(limpiarEntradaMonto(evento.target.value))}
               required
-              className="min-h-11 w-full flex-1 bg-transparent px-2 text-base text-ink tabular-nums outline-none"
+              className="min-h-11 w-full min-w-0 flex-1 bg-transparent px-2 text-base text-ink tabular-nums outline-none"
             />
             <span className="pr-3 text-xs font-semibold tracking-wide text-muted">MXN</span>
           </div>
