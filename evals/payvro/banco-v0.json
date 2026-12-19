@@ -1,0 +1,1882 @@
+{
+ "version": 1,
+ "casos": [
+  {
+   "id": "coincide-link-exacto",
+   "descripcion": "Link pagado por CoDi, base y link exactos",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "coincide"
+   }
+  },
+  {
+   "id": "coincide-qr-exacto",
+   "descripcion": "QR CoDi pagado, base exacta",
+   "esperado": {
+    "tipo": "qr",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "API_CODI_QR",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "coincide"
+   }
+  },
+  {
+   "id": "coincide-qr-sin-fee",
+   "descripcion": "QR con fee 0 y base exacta",
+   "esperado": {
+    "tipo": "qr",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 149,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 0
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "API_CODI_QR",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "coincide"
+   }
+  },
+  {
+   "id": "coincide-fee-positivo",
+   "descripcion": "Fee 10 sobre base exacta no altera el veredicto",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 159,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 10
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "coincide"
+   }
+  },
+  {
+   "id": "coincide-mezcla-ajena",
+   "descripcion": "PAID válida más PAID de otro payableId: la ajena se ignora",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     },
+     {
+      "transactionId": "tx_2",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_otro",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "coincide"
+   }
+  },
+  {
+   "id": "coincide-mezcla-pending",
+   "descripcion": "PAID válida más PENDING del mismo payable: el pendiente se ignora",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     },
+     {
+      "transactionId": "tx_2",
+      "status": "PENDING",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "coincide"
+   }
+  },
+  {
+   "id": "coincide-qr-link-ajeno",
+   "descripcion": "QR ignora el clientReferenceId del link",
+   "esperado": {
+    "tipo": "qr",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_otro",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "API_CODI_QR",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "coincide"
+   }
+  },
+  {
+   "id": "coincide-decimales-0.1-0.2",
+   "descripcion": "base 0.1 + fee 0.2 con amount 0.30000000000000004 (error de flotante)",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 10,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 0.30000000000000004,
+      "amountBreakdown": {
+       "base": 0.1,
+       "tip": 0,
+       "fee": 0.2
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "coincide"
+   }
+  },
+  {
+   "id": "coincide-destino-confirmado",
+   "descripcion": "Destino bank_account_id con destinoConfirmado true",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "bank_account_id"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ],
+    "destinoConfirmado": true
+   },
+   "etiqueta": {
+    "resultado": "coincide"
+   }
+  },
+  {
+   "id": "sin-pago-sin-transacciones",
+   "descripcion": "Sin transacciones y link pendiente",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "pending",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": []
+    },
+    "transacciones": []
+   },
+   "etiqueta": {
+    "resultado": "sin_pago"
+   }
+  },
+  {
+   "id": "sin-pago-solo-pending",
+   "descripcion": "Única transacción PENDING",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "pending",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PENDING",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "sin_pago"
+   }
+  },
+  {
+   "id": "sin-pago-moneda-usd",
+   "descripcion": "PAID en USD no cuenta",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "USD",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "sin_pago"
+   }
+  },
+  {
+   "id": "sin-pago-tipo-cruzado-link",
+   "descripcion": "Se espera link y la PAID es de un QR",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "API_CODI_QR",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "sin_pago"
+   }
+  },
+  {
+   "id": "sin-pago-tipo-cruzado-qr",
+   "descripcion": "Se espera QR y la PAID es de un link",
+   "esperado": {
+    "tipo": "qr",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "sin_pago"
+   }
+  },
+  {
+   "id": "sin-pago-payable-ajeno",
+   "descripcion": "PAID de otro payableId",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_otro",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "sin_pago"
+   }
+  },
+  {
+   "id": "sin-pago-payable-ajeno-qr",
+   "descripcion": "QR esperado, PAID con payableId ajeno",
+   "esperado": {
+    "tipo": "qr",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "API_CODI_QR",
+      "payableId": "payable_otro",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "sin_pago"
+   }
+  },
+  {
+   "id": "revisar-parcial-sin-tx",
+   "descripcion": "Link parcial sin transacciones pagadas",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "partial",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": []
+    },
+    "transacciones": []
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "parcial"
+   }
+  },
+  {
+   "id": "revisar-parcial-con-tx",
+   "descripcion": "Link parcial con una PAID exacta",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "partial",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "parcial"
+   }
+  },
+  {
+   "id": "revisar-referencia-distinta",
+   "descripcion": "clientReferenceId del link distinto del intento",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_otro_999999999",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "destino_distinto"
+   }
+  },
+  {
+   "id": "revisar-link-ausente",
+   "descripcion": "Se espera link y no hay evidencia del link",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "destino_distinto"
+   }
+  },
+  {
+   "id": "revisar-metodo-card",
+   "descripcion": "Pago con tarjeta",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CARD",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "metodo_no_permitido"
+   }
+  },
+  {
+   "id": "revisar-metodo-mixto",
+   "descripcion": "Una CODI y otra CARD sobre el mismo payable",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     },
+     {
+      "transactionId": "tx_2",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CARD",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "metodo_no_permitido"
+   }
+  },
+  {
+   "id": "revisar-propina",
+   "descripcion": "Propina de 5 pesos, amount incluye la propina",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 160,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 5,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "con_propina"
+   }
+  },
+  {
+   "id": "revisar-propina-un-centavo",
+   "descripcion": "Propina de 0.01",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155.01,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0.01,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "con_propina"
+   }
+  },
+  {
+   "id": "revisar-destino-sin-confirmar",
+   "descripcion": "bank_account_id sin campo destinoConfirmado",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "bank_account_id"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "destino_distinto"
+   }
+  },
+  {
+   "id": "revisar-destino-false",
+   "descripcion": "bank_account_id con destinoConfirmado false",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "bank_account_id"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ],
+    "destinoConfirmado": false
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "destino_distinto"
+   }
+  },
+  {
+   "id": "revisar-duplicado",
+   "descripcion": "Dos PAID válidas del mismo payable",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     },
+     {
+      "transactionId": "tx_2",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "duplicado"
+   }
+  },
+  {
+   "id": "revisar-amount-no-suma",
+   "descripcion": "amount 160 con base+fee+tip = 155",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 160,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "monto_distinto"
+   }
+  },
+  {
+   "id": "revisar-base-mas-un-centavo",
+   "descripcion": "base 149.01 contra 14900 centavos",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155.01,
+      "amountBreakdown": {
+       "base": 149.01,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "monto_distinto"
+   }
+  },
+  {
+   "id": "revisar-base-menos-un-centavo",
+   "descripcion": "base 148.99 contra 14900 centavos",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 154.99,
+      "amountBreakdown": {
+       "base": 148.99,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "monto_distinto"
+   }
+  },
+  {
+   "id": "revisar-esperado-un-centavo-arriba",
+   "descripcion": "Se esperaban 14901 centavos y la base es 149",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14901,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "monto_distinto"
+   }
+  },
+  {
+   "id": "revisar-base-menor-100",
+   "descripcion": "base 148 (100 centavos de menos)",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 154,
+      "amountBreakdown": {
+       "base": 148,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar",
+    "motivo": "monto_distinto"
+   }
+  },
+  {
+   "id": "error-base-0.005",
+   "descripcion": "base 0.005 no es un monto en centavos enteros",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 1,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 0.005,
+      "amountBreakdown": {
+       "base": 0.005,
+       "tip": 0,
+       "fee": 0
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "error"
+   }
+  },
+  {
+   "id": "error-base-negativa",
+   "descripcion": "base negativa",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": -149,
+      "amountBreakdown": {
+       "base": -149,
+       "tip": 0,
+       "fee": 0
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "error"
+   }
+  },
+  {
+   "id": "error-amount-nan",
+   "descripcion": "amount NaN",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": "NaN",
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "error"
+   }
+  },
+  {
+   "id": "error-base-infinity",
+   "descripcion": "base Infinity",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": "Infinity",
+      "amountBreakdown": {
+       "base": "Infinity",
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "error"
+   }
+  },
+  {
+   "id": "error-propina-nan",
+   "descripcion": "tip NaN",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": "NaN",
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "error"
+   }
+  },
+  {
+   "id": "error-propina-negativa",
+   "descripcion": "tip -0.01 (una propina negativa no debe pasar)",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 154.99,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": -0.01,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "error"
+   }
+  },
+  {
+   "id": "error-amount-menos-infinity",
+   "descripcion": "amount -Infinity",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "paid",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": "-Infinity",
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "error"
+   }
+  },
+  {
+   "id": "discrepancia-link-pending-con-paid",
+   "descripcion": "Link aún 'pending' pero con una transacción PAID exacta",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "pending",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar"
+   },
+   "discrepancia": true,
+   "nota": "evaluar solo mira link.status==='partial'; evidencia contradictoria (link pending, tx PAID) se acepta. Etiqueta propuesta: revisar."
+  },
+  {
+   "id": "discrepancia-link-processing-con-paid",
+   "descripcion": "Link 'processing' con una transacción PAID exacta",
+   "esperado": {
+    "tipo": "link",
+    "peyPayableId": "payable_a",
+    "intentoPublicId": "int_1234567890123456",
+    "montoCentavos": 14900,
+    "destino": "cuenta_de_la_llave"
+   },
+   "evidencia": {
+    "link": {
+     "status": "processing",
+     "amount": 149,
+     "clientReferenceId": "int_1234567890123456",
+     "metadata": {},
+     "transactions": [
+      {
+       "transactionId": "tx_1"
+      }
+     ]
+    },
+    "transacciones": [
+     {
+      "transactionId": "tx_1",
+      "status": "PAID",
+      "amount": 155,
+      "amountBreakdown": {
+       "base": 149,
+       "tip": 0,
+       "fee": 6
+      },
+      "currency": "MXN",
+      "paymentMethod": "CODI",
+      "payableType": "PAYMENT_LINK",
+      "payableId": "payable_a",
+      "dateCreated": "2026-01-01T00:00:00Z",
+      "datePaid": "2026-01-01T00:01:00Z",
+      "metadata": {}
+     }
+    ]
+   },
+   "etiqueta": {
+    "resultado": "revisar"
+   },
+   "discrepancia": true,
+   "nota": "mismo motivo: el estado del link no se cruza con la transacción."
+  }
+ ]
+}
